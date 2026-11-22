@@ -53,6 +53,8 @@ def assess_risk(item, as_of):
         if not isinstance(value, str) or not value.strip():
             raise ValueError(f"{field} must be non-empty text.")
         clean[field] = value.strip()
+    if re.search(r"\b(?:team|department|group|committee)s?\W*$", clean["owner_role"], re.IGNORECASE):
+        raise ValueError("Owner must name an accountable role, not a team.")
     if clean["mitigation"].rstrip(".!? ").casefold() == "monitor":
         raise ValueError("Mitigation must name a specific action.")
 
@@ -64,7 +66,7 @@ def assess_risk(item, as_of):
     if assessed_on > as_of:
         raise ValueError("Assessment date cannot be after the report date.")
     try:
-        review_date = assessed_on + timedelta(days=inherent["review_days"])
+        review_date = assessed_on + timedelta(days=residual["review_days"])
     except OverflowError:
         raise ValueError("Review date is outside the supported calendar range.") from None
     return {
@@ -80,6 +82,8 @@ def assess_risk(item, as_of):
 def assess_register(items, as_of):
     if not isinstance(items, list):
         raise ValueError("Register input must be a JSON array of risks.")
+    if not items:
+        raise ValueError("Register input must contain at least one risk.")
     if type(as_of) is not date:
         raise ValueError("Report date must be a date without a time.")
     risks = []
@@ -150,7 +154,7 @@ th, td {{border: 1px solid #586879; padding: .5rem; text-align: left;}}
 <tbody>{''.join(rows)}</tbody></table>
 <table><caption>Top five by inherent score</caption><thead><tr><th scope="col">Risk ID</th>
 <th scope="col">Description</th><th scope="col">Owner role</th><th scope="col">Score</th>
-<th scope="col">Residual</th><th scope="col">Review date</th></tr></thead>
+<th scope="col">Residual</th><th scope="col">Review date (by residual rating)</th></tr></thead>
 <tbody>{''.join(leaders)}</tbody></table></html>"""
 
 
@@ -169,7 +173,8 @@ def main():
     args = parser.parse_args()
     try:
         path = args.input.resolve()
-        if path.suffix.lower() != ".json" or not path.is_file() or "private-evidence" in path.parts:
+        if ("private-evidence" in args.input.parts or "private-evidence" in path.parts
+                or path.suffix.lower() != ".json" or not path.is_file()):
             raise ValueError("Use an existing synthetic JSON file outside private evidence.")
         with path.open(encoding="utf-8") as handle:
             items = json.load(handle, object_pairs_hook=unique_fields)
