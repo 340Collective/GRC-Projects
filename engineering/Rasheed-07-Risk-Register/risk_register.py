@@ -66,7 +66,7 @@ def assess_risk(item, as_of):
     if assessed_on > as_of:
         raise ValueError("Assessment date cannot be after the report date.")
     try:
-        review_date = assessed_on + timedelta(days=inherent["review_days"])
+        review_date = assessed_on + timedelta(days=residual["review_days"])
     except OverflowError:
         raise ValueError("Review date is outside the supported calendar range.") from None
     return {
@@ -154,7 +154,7 @@ th, td {{border: 1px solid #586879; padding: .5rem; text-align: left;}}
 <tbody>{''.join(rows)}</tbody></table>
 <table><caption>Top five by inherent score</caption><thead><tr><th scope="col">Risk ID</th>
 <th scope="col">Description</th><th scope="col">Owner role</th><th scope="col">Score</th>
-<th scope="col">Residual</th><th scope="col">Review date</th></tr></thead>
+<th scope="col">Residual</th><th scope="col">Review date (by residual rating)</th></tr></thead>
 <tbody>{''.join(leaders)}</tbody></table></html>"""
 
 

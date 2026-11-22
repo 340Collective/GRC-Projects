@@ -41,8 +41,9 @@ class RiskRegisterTests(unittest.TestCase):
 
     def test_workbook_fixed_medium_label_does_not_override_low_cadence(self):
         row = rr.assess_risk(self.items[6], AS_OF)
-        self.assertEqual((6, "Low", "2027-04-18"), (
-            row["inherent"]["value"], row["inherent"]["rating"], row["review_date"],
+        self.assertEqual((6, "Low", "Low", "2027-04-18"), (
+            row["inherent"]["value"], row["inherent"]["rating"],
+            row["residual"]["rating"], row["review_date"],
         ))
 
     def test_invalid_factors_are_rejected(self):
@@ -94,13 +95,24 @@ class RiskRegisterTests(unittest.TestCase):
                 risk = rr.assess_register([{**self.items[0], "owner_role": f" {owner} "}], AS_OF)["risks"][0]
                 self.assertEqual(owner, risk["owner_role"])
 
+    def test_review_dates_follow_residual_rating(self):
+        rows = {r["risk_id"]: r for r in rr.assess_register(self.items, AS_OF)["risks"]}
+        # All three start High. Only their remaining exposure sets the interval.
+        cases = (("R-006", "High", "2026-11-19"),     # 30 days from Oct 20
+                 ("R-001", "Medium", "2027-01-09"),  # 90 days from Oct 11
+                 ("R-002", "Low", "2027-04-09"))     # 180 days from Oct 11
+        for risk_id, residual_rating, due_date in cases:
+            with self.subTest(risk_id=risk_id):
+                row = rows[risk_id]
+                self.assertEqual(("High", residual_rating, due_date),
+                                 (row["inherent"]["rating"], row["residual"]["rating"], row["review_date"]))
+
     def test_review_due_starts_on_the_review_date(self):
-        first = self.items[0]
-        before = rr.assess_register([first], date(2026, 11, 9))
-        on_date = rr.assess_register([first], AS_OF)
-        self.assertEqual("2026-11-10", on_date["risks"][0]["review_date"])
+        seed = next(item for item in self.items if item["risk_id"] == "R-002")
+        before = rr.assess_register([seed], date(2027, 4, 8))
+        on_date = rr.assess_register([seed], date(2027, 4, 9))
         self.assertEqual([], before["review_due_ids"])
-        self.assertEqual(["R-001"], on_date["review_due_ids"])
+        self.assertEqual(["R-002"], on_date["review_due_ids"])
 
     def test_invalid_or_future_assessment_dates_are_rejected(self):
         for invalid in ("2026-02-30", "20261110", "2026-11-11"):
