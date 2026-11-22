@@ -12,7 +12,7 @@
 - **Scope:** AWS only. The ISSM limited assessments to AWS and excluded GitHub on Oct 21 (#41). GitHub process items are listed separately in section 6 as observations, not findings.
 - **Projects:** Shared foundation (Faris, partner Adam), 06 Evidence Automation (Maria, partner Adam), 13 BC/DR and IR (Rasheed, partner Jason), 14 Identity and Access (Abdifatah, partner Adam).
 - **Partner assessed:** I wrote the 13 requirements and am the 13 partner. My assessment of 13 is partner assessed, so readers should weigh it with that in mind.
-- **Method:** Read only AWS console review in us-east-1 with the GRC-Auditor access (MFA), Nov 21, 2026. Services checked: CloudFormation, CloudTrail, AWS Config, S3, Billing and Cost Management. Repository files were read to compare what is documented with what is running.
+- Method: Read only AWS console review in us-east-1, Nov 21 to 22, 2026, using the Internal Auditor IAM user. That user is not the GRC-Auditor seat described in GOVERNANCE: it has the AWS managed ReadOnlyAccess policy, no permissions boundary, and console access without MFA. Reported to the ISSM on Nov 22. Because the assessor does not review his own access, this is reported, not assessed as a finding here.
 - **Limits:** Cost and usage data was not visible to the auditor role (see A1). Project 14 is mostly Okta, which is outside AWS.
 - **Data handling:** No account IDs, ARNs, or real resource names appear in this file. Resources are described by role.
 
