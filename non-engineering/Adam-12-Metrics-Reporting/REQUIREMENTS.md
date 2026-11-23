@@ -35,7 +35,7 @@ Each metric definition stores: ID, source, query, unit, target, thresholds, owne
 
 Metric owner for all metrics: ISSO (Adam). ISSM (Faris) is informed of every red.
 
-## 4. Build requirements (Rasheed)
+## 4. Build requirements (ISSE)
 1. A daily run calculates every metric in section 3 from its source.
 2. One snapshot per metric per day is kept as history, so trends are visible.
 3. Values and status post to the GRC Metrics Jira issue.
@@ -60,4 +60,4 @@ Results go in RESULTS.md under Test results.
 This repo is public. Board pack exports are sanitized: no account IDs, ARNs, real resource names, personal emails or client data.
 
 ## 8. Sign-off
-Day 7: Rasheed commits FINAL-REPORT.md. Adam compares it with RESULTS.md and signs off on the Final report item ("Accepted by: Adam", or findings). Faris merges after sign-off.
+Day 7: the ISSE commits FINAL-REPORT.md. the ISSO compares it with RESULTS.md and signs off on the Final report item ("Accepted by: the ISSO", or findings). the ISSM merges after sign-off.
