@@ -2,7 +2,7 @@
 
 **Validator:** Adam (ISSO)
 **Date:** 2026-11-18
-**Build tested:** Rasheed's offline prototype, PR #180 (`engineering/Rasheed-07-Risk-Register/risk_register.py`), run in CloudShell with Python 3. The prototype reads a local JSON file and makes no network or AWS calls.
+**Build tested:** the ISSE's offline prototype, PR #180 (`engineering/Rasheed-07-Risk-Register/risk_register.py`), run in CloudShell with Python 3. The prototype reads a local JSON file and makes no network or AWS calls.
 **Scope note:** the prototype is offline only. Jira tickets (one per risk) and the scheduled review alerts are not part of this build, so those tests are recorded as not yet testable.
 
 ## Test results
@@ -47,6 +47,6 @@ Also confirmed:
 
 ## Comparison with FINAL-REPORT.md
 
-Pending: Rasheed has not yet committed FINAL-REPORT.md for project 07. I will compare it with these results and sign off on the Final report item (#87).
+Pending: the ISSE has not yet committed FINAL-REPORT.md for project 07. I will compare it with these results and sign off on the Final report item (#87).
 
 Validated by: Adam (ISSO), 2026-11-18
