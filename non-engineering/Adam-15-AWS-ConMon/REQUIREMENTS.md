@@ -46,9 +46,9 @@ Security Hub and Config findings keep the severity Security Hub assigns.
 | High | 30 days |
 | Medium | 90 days |
 
-Each Jira issue carries the severity, resource, SLA due date and owner. Owner: Faris for misconfigurations (project 11 guardrails); the owning engineer for vulnerabilities. A risk accepted instead of fixed needs written ISSM acceptance and becomes a POA&M item.
+Each Jira issue carries the severity, resource, SLA due date and owner. Owner: the ISSM for misconfigurations (project 11 guardrails); the owning engineer for vulnerabilities. A risk accepted instead of fixed needs written ISSM acceptance and becomes a POA&M item.
 
-## 6. Build requirements (Rasheed)
+## 6. Build requirements (ISSE)
 1. Rules for the sources in section 2 and the events in section 3, routed per section 4.
 2. One Jira issue per finding with the SLA due date from section 5, and dedupe on repeat.
 3. Real-time email for Critical and High only; one daily digest.
@@ -76,4 +76,4 @@ Results go in RESULTS.md under Test results.
 This repo is public. No account IDs, ARNs, real resource names or email addresses. Reports committed here are sanitized.
 
 ## 10. Sign-off
-Day 7: Rasheed commits FINAL-REPORT.md. Adam compares it with RESULTS.md and signs off on the Final report item ("Accepted by: Adam", or findings). Faris merges after sign-off.
+Day 7: the ISSE commits FINAL-REPORT.md. the ISSO compares it with RESULTS.md and signs off on the Final report item ("Accepted by: the ISSO", or findings). the ISSM merges after sign-off.
