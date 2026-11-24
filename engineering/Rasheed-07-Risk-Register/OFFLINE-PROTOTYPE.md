@@ -16,13 +16,13 @@ Inputs are a JSON array. Each risk has `risk_id` (`R-001` to `R-999`), `category
 
 Empty registers are rejected with an error and no report. Owner labels ending in Team, Department, Group or Committee are rejected, including plurals and case or punctuation variants. Job titles such as Team Lead remain valid. The operator must still confirm that the role exists and is accountable. Paths through `private-evidence`, including resolved symlink targets, are refused before reading the input.
 
-`R-004` explicitly models loss of synthetic client files from an incomplete backup, covering that minimum-content example in the requirements. It contains no actual client data.
+`R-004` models loss of synthetic client files after an incomplete backup. Per the [ISSO decision on R-004](https://github.com/340Collective/GRC-Projects/issues/193#issuecomment-7121700763), it follows workbook row `R-04`: Business, 3 x 4 = 12 (Medium) before mitigation and 2 x 2 = 4 (Low) after mitigation.
 
 ## Scoring model
 
 Use one official score: **Likelihood x Impact**, as specified in the merged [ISSO requirements](../../non-engineering/Adam-07-Risk-Register/REQUIREMENTS.md). Both factors are integers from 1 to 5. The same method scores the residual risk; it cannot exceed the inherent score. High residual risk is flagged for written ISSM acceptance.
 
-The first three synthetic records reproduce the numeric inputs and expected results from the [seed workbook](../../non-engineering/Adam-07-Risk-Register/07-risk-register-lab.xlsx). The workbook formulas use a Medium cutoff of 8; the requirements specify 7. No pair of valid factors produces 7, so the formulas classify all 25 cells the same way. The examples use the requirements' three-digit ID format.
+The first four synthetic records reproduce the scoring factors, scores and ratings from the [seed workbook](../../non-engineering/Adam-07-Risk-Register/07-risk-register-lab.xlsx). The workbook formulas use a Medium cutoff of 8; the requirements specify 7. No pair of valid factors produces 7, so the formulas classify all 25 cells the same way. The examples use the requirements' three-digit ID format.
 
 All 12 filled workbook rows were checked for the baseline. `Risk Register!G11` was the only typed rating cell; the other 23 were formulas. G11 incorrectly marked `R-07` Medium although 2 x 3 = 6 is Low under both sets of rules. The [ISSO decision](https://github.com/340Collective/GRC-Projects/issues/35#issuecomment-6782801021) confirms that error. The synthetic `R-007` has an inherent score of 6 and a residual score of 4. Its residual Low rating sets its 180-day interval. The partner's workbook correction is in [PR #189](https://github.com/340Collective/GRC-Projects/pull/189).
 
