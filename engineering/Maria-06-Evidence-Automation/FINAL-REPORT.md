@@ -133,7 +133,7 @@ Budget reads became available during the build; Cost Explorer (cost by tag) rema
 Test artifacts:
 
 - Local test files in CloudShell: deleted.
-- Sample package `packages/sample-audit/`: kept until Adam's sign-off on #83 (it is what he validated), then deleted. Test package `sample-audit-2` (2026-11-02): deleted on 2026-11-13. The refused test requests built nothing.
+- Sample package `packages/sample-audit/`: kept until the merge of this report (it is what Adam validated; he signed off on #83), then deleted. Test package `sample-audit-2` (2026-11-02): deleted on 2026-11-13. The refused test requests built nothing.
 - Test collection runs (0adacc45, 1d68439c, db506050): real evidence, kept; it expires with the lake after 30 days.
 - No temporary users or trial-only resources were created.
 
@@ -150,7 +150,7 @@ The end-of-program teardown steps are in [LAB-STEPS.md](LAB-STEPS.md). Deleting 
 
 Partner results: Adam completed ISSO validation on 2026-11-11 (Steps 2 to 4 pass, Step 5 confirmed). Results: [non-engineering/Adam-06-Evidence-Automation/RESULTS.md](../../non-engineering/Adam-06-Evidence-Automation/RESULTS.md).
 
-Sign-off: Adam signs off on the [Final report item #83](https://github.com/340Collective/GRC-Projects/issues/83) against this report: SIGNOFF_LINK_HERE
+Sign-off: Adam signs off on the [Final report item #83](https://github.com/340Collective/GRC-Projects/issues/83) against this report: [Accepted by: Adam (ISSO)](https://github.com/340Collective/GRC-Projects/issues/83#issuecomment-6909269910), validation completed 2026-11-11.
 
 Validation: ISSO validation by Adam, recorded on #83.
 
