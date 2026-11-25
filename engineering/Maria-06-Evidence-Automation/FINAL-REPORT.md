@@ -59,16 +59,16 @@ Finding raised by the pipeline: CCF-IAC-06 reports FAIL. On 2026-11-02, 6 of 10 
 
 ## 4. Metrics
 
-From the builder's tests on 2026-11-01 (5 controls) and 2026-11-02 (6 controls, after PR #175), and Adam's ISSO validation on 2026-11-13:
+From the builder's tests on 2026-11-01 (5 controls) and 2026-11-02 (6 controls, after PR #175), and Adam's ISSO validation on 2026-11-11:
 
 | Metric | Result |
 | --- | --- |
 | Control coverage | 6 of 6 first-wave controls collected daily since 2026-11-02 |
 | Time for one full collection | About 40 seconds (5 controls, 2026-11-01: 04:19:01 to 04:19:38 UTC); about 35 seconds for 6 controls (2026-11-02: 06:15:33 to 06:16:08 UTC) |
 | Tamper detection | 1 of 1 edited objects detected; 1 of 1 deleted objects detected |
-| Hash verification | 11 of 11 objects verified on 2026-11-02; Adam recomputed every package hash independently on 2026-11-13, all matching |
+| Hash verification | 11 of 11 objects verified on 2026-11-02; Adam recomputed every package hash independently on 2026-11-11, all matching |
 | Packaging | Built with owner approval and approval link (6 items, 2026-11-11); refused without `approval_ref`; refused for a control with no evidence |
-| Least privilege | Auditor role refused raw evidence, another audit's package, writes and invoking the packager (Adam, 2026-11-13) |
+| Least privilege | Auditor role refused raw evidence, another audit's package, writes and invoking the packager (Adam, 2026-11-11) |
 | Freshness | 0 stale controls; alarm in OK since 2026-11-01 |
 | Privacy | 0 usernames, account IDs or ARNs found in the IAM and Config evidence |
 | Findings raised | CCF-IAC-06 FAIL (MFA, see section 3); all other controls PASS or informational |
@@ -118,7 +118,7 @@ Test summary:
 | 5. Package | Pass: built with approval, refused without | Pass: built with approval link; refused without `approval_ref`; refused for an unknown control |
 | 6. Freshness | Pass: no stale controls | Pass: no stale controls |
 
-ISSO validation (Adam, 2026-11-13, through the read-only auditor role): Steps 2 to 4 of the test plan on #34 pass: all 6 controls and their crosswalk present in Athena, every package hash recomputed and matching, and every out-of-scope action refused.
+ISSO validation (Adam, 2026-11-11, through the read-only auditor role): Steps 2 to 4 of the test plan on #34 pass: all 6 controls and their crosswalk present in Athena, every package hash recomputed and matching, and every out-of-scope action refused.
 
 Hash manifest: the daily manifests stay in the evidence lake and are not copied into git (raw evidence is not committed). The package manifest above shows the hash format.
 
@@ -148,10 +148,10 @@ The end-of-program teardown steps are in [LAB-STEPS.md](LAB-STEPS.md). Deleting 
 
 ## 8. Sign-off
 
-Partner results: Adam completed ISSO validation on 2026-11-13 (Steps 2 to 4 pass). His results go in `non-engineering/Adam-06-Evidence-Automation/RESULTS.md`; the link is added here once that file is on `main`.
+Partner results: Adam completed ISSO validation on 2026-11-11 (Steps 2 to 4 pass, Step 5 confirmed). Results: [non-engineering/Adam-06-Evidence-Automation/RESULTS.md](../../non-engineering/Adam-06-Evidence-Automation/RESULTS.md).
 
-Sign-off: Adam signs off on the [Final report item #83](https://github.com/340Collective/GRC-Projects/issues/83) against this report. Link to be added before merge.
+Sign-off: Adam signs off on the [Final report item #83](https://github.com/340Collective/GRC-Projects/issues/83) against this report: SIGNOFF_LINK_HERE
 
 Validation: ISSO validation by Adam, recorded on #83.
 
-Phase assessment: Jason's phase assessment item, when it exists.
+Phase assessment: Jason's Phase 1 assessment ([P1-assessment.md](../../non-engineering/Jason-04-Gap-Analysis/assessments/P1-assessment.md), PR #190) found the 06 controls operating, with no AWS findings on the evidence bucket.
