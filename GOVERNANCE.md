@@ -12,14 +12,16 @@ The diagram above shows the two tracks and how a change moves from a build throu
 
 The program workflow diagram shows the whole program from requirements to teardown. Its source is `shared/governance-diagram/grc-program-workflow_build.py`.
 
+Both diagrams still show Adam giving final approval on Faris-built work. Since 2026-11-25 Faris gives it, by the exception in [Separation of duties](#separation-of-duties), and the text in this document is current.
+
 The shared control reference for every project is the [ASFF control matrix](non-engineering/Jason-01-GRC-as-Code-Platform/ASFF-Control-Matrix-Indexed.xlsx). Map findings, evidence, risks, and deviation requests to its ASFF `SecurityControlId` values so the whole program speaks one control language. Changes to the matrix follow the change process below, like any other change. It is maintained with [01 GRC-as-Code Platform](engineering/Faris-01-GRC-as-Code-Platform/README.md). The file sits in Jason's 01 folder, so only Jason changes it, by pull request, and Faris reviews and merges it.
 
 ## Principles
 
 - Build it as code. Infrastructure is created only through CloudFormation. Anything created by hand in the console is deleted.
 - Keep it cheap. Target under 10 dollars a month across the whole project; the alerts notify if spend goes over. 0 dollars is the goal. Build, test, and keep each build running cheaply as part of one system. Tear it down only in the end-of-program teardown, Jan 11 to 18, 2027.
-- Nobody signs off on their own work. Separation of duties is enforced through roles, code review, the partner's sign-off on the final report, and pull request approval.
-- Change is controlled. Every change is a pull request. Faris gives final approval on engineer pull requests (Adam for Faris-built work). Partner pull requests are scope-reviewed and merged by Faris, not approved. If a needed change cannot be made, it goes through a deviation request.
+- Nobody signs off on their own work. Separation of duties is enforced through roles, code review, the partner's sign-off on the final report, and pull request approval. The one exception is final approval on Faris-built work, which Faris gives (see [Separation of duties](#separation-of-duties)).
+- Change is controlled. Every change is a pull request. Faris gives final approval on engineer pull requests, including his own builds by the exception in [Separation of duties](#separation-of-duties). Partner pull requests are scope-reviewed and merged by Faris, not approved. If a needed change cannot be made, it goes through a deviation request.
 - Do not make an expensive mess. Check service quotas and limits before building. If a service is not free, confirm the cost before enabling it.
 
 ## Roles
@@ -27,11 +29,11 @@ The shared control reference for every project is the [ASFF control matrix](non-
 | Person | Role | Track | Responsibility |
 | --- | --- | --- | --- |
 | David | Business Owner / Stakeholder | Outside both tracks | Owns 340 Collective and its AWS account. Faris reports to David. David is informed only: he does not approve pull requests or changes. |
-| Faris | ISSM / Architect (Program Lead) | Engineering, and 00 on the non-engineering side | Owns governance and gives final approval on every engineer pull request and access change, except his own builds (Adam approves those). Scope-reviews and merges partner pull requests, which are not approved. Also builds: the shared foundation (Phase 1), 01 (Phase 2), 11 (Phase 3), and the 00 overview (every phase). Accepts each partner's requirements at the Day 1 kickoff, except for his own builds: Adam accepts the 01 requirements, and Jason reviews the 11 requirements. |
+| Faris | ISSM / Architect (Program Lead) | Engineering, and 00 on the non-engineering side | Owns governance and gives final approval on every engineer pull request and access change, including his own builds by the exception in [Separation of duties](#separation-of-duties), but not a change to his own seat (Adam approves that). Scope-reviews and merges partner pull requests, which are not approved. Also builds: the shared foundation (Phase 1), 01 (Phase 2), 11 (Phase 3), and the 00 overview (every phase). Accepts each partner's requirements at the Day 1 kickoff, except for his own builds: Adam accepts the 01 requirements, and Jason reviews the 11 requirements. |
 | Rasheed | ISSE / Engineer | Engineering | Builds 07, 13, 09 with the 04 monthly scoring run, 12, and 15. Reviews code for Faris, Maria, and Abdifatah. Named backup on the critical-path foundation. |
 | Maria | Automation Engineer | Engineering | Builds 06, 10, 03, 02, and 05. Reviews code for Rasheed (including 15) and Abdifatah, and is the backup reviewer on Faris's builds. |
 | Abdifatah | IAM / Identity Engineer | Engineering | Builds 14 and 08. Adds review capacity from Phase 3. |
-| Adam | ISSO / Analyst | Non-engineering | Partner for 05, 06, 07, 08, 11, 12, 14, and 15: writes requirements, accepts the build, operates it, and reports. Validates all engineer work. Validates and gives final approval on Faris-built work (foundation, 01, 11, 00), and accepts its requirements, except 11, which he writes and Jason reviews. Pushes his own records to his non-engineering folders. |
+| Adam | ISSO / Analyst | Non-engineering | Partner for 05, 06, 07, 08, 11, 12, 14, and 15: writes requirements, accepts the build, operates it, and reports. Validates all engineer work, including Faris-built work (foundation, 01, 11, 00). Accepts the requirements for Faris-built work, except 11, which he writes and Jason reviews. Pushes his own records to his non-engineering folders. |
 | Jason | Internal Auditor / Assessor | Non-engineering | Partner for 01, 02, 03, 04 (lead), 09, 10, and 13: writes requirements and runs the acceptance test, recorded as a pass or findings record, not an approval. Reviews the 11 requirements Adam writes (pass or findings). Assesses independently once per phase. Builds nothing and never approves. Pushes his own records to his non-engineering folders. |
 
 "Independent" in the Internal Auditor's role means independent from the work under review, not from the organization. His AWS access is the access model's read-only `GRC-Auditor` group (MFA required). He cannot change that access, and every change to it is an ISSM-approved pull request. His findings are internal assessment, not independent attestation.
@@ -40,7 +42,7 @@ The shared control reference for every project is the [ASFF control matrix](non-
 
 Every project has two folders with the same number: one in `engineering/` for the person who builds it, and one in `non-engineering/` for the partner who sets requirements, accepts the build, and operates it. Both folders mirror each other. Each project has one GitHub Project item with one Final report item under it, and one Jira epic (the key is in each project page header and in the README project map).
 
-Why two tracks: the split separates duties. The person who builds a thing does not write its requirements or validate it. Partners write the requirements, test the build, and record the results in their own folder. Engineers build and test their own work in theirs. That separation is the control this program demonstrates. The split is about roles, not repo access: everyone pushes to this repo, and each person changes only their own folders. Faris's own builds are the exception for requirements. The person who writes them and the person who accepts them are two different people, and neither is the builder. Faris writes the foundation and 00 requirements, and Adam accepts them. Jason writes the 01 requirements and agrees scope with Faris, and Adam accepts them. Adam writes the 11 requirements, and Jason reviews them (pass or findings). For all four, Adam validates the build and gives final approval.
+Why two tracks: the split separates duties. The person who builds a thing does not write its requirements or validate it. Partners write the requirements, test the build, and record the results in their own folder. Engineers build and test their own work in theirs. That separation is the control this program demonstrates. The split is about roles, not repo access: everyone pushes to this repo, and each person changes only their own folders. Faris's own builds are the exception for requirements. The person who writes them and the person who accepts them are two different people, and neither is the builder. Faris writes the foundation and 00 requirements, and Adam accepts them. Jason writes the 01 requirements and agrees scope with Faris, and Adam accepts them. Adam writes the 11 requirements, and Jason reviews them (pass or findings). For all four, Adam validates the build, and Faris gives final approval by the exception in [Separation of duties](#separation-of-duties).
 
 | # | Project | Engineer (builds) | Partner | Phase | Points |
 | --- | --- | --- | --- | --- | --- |
@@ -149,21 +151,23 @@ Acceptance means the partner's sign-off on the final report: a comment on the pr
 
 ## Separation of duties
 
-The rule is that no one validates or approves their own work, and nobody validates their own requirements. The review flow for every build:
+The rule is that no one validates or approves their own work, and nobody validates their own requirements. The one exception, final approval on Faris-built work, is recorded after the review flow. The review flow for every build:
 
 1. Requirements: the partner writes REQUIREMENTS.md in their own folder by pull request. Faris accepts it at the Day 1 kickoff. For Faris-built work, Adam accepts the requirements instead: the foundation and 00 (Faris writes them) and 01 (Jason writes them and agrees scope with Faris). For 11, Adam writes them and Jason reviews them (pass or findings).
 2. Build: the engineer builds in a branch. Templates live in `infrastructure/` in this repo and go by pull request into `main`.
 3. Code review: another engineer reviews in GitHub. Rasheed reviews Faris (Maria as backup) and Maria. Maria reviews Rasheed, including 15. Rasheed or Maria reviews Abdifatah. Abdifatah adds review capacity from Phase 3.
 4. Partner sign-off: the partner commits test and operating results to their own folder, compares them with the engineer's report (FINAL-REPORT.md), and signs off on the Final report item with a link to the results. On Jason's projects (01, 02, 03, 04, 09, 10, 13) his sign-off is a pass or findings record, not an approval.
 5. Validation: Adam validates engineer work and records it on the Final report item.
-6. Final approval: Faris approves or denies. For Faris-built work (foundation, 01, 11, 00), Adam validates and gives final approval instead. Faris merges after approval.
+6. Final approval: Faris approves or denies. For Faris-built work (foundation, 01, 11, 00), Adam still validates, and Faris gives final approval by the exception below. Faris merges after approval.
 7. Assessment: Jason assesses independently once per phase, never per pull request. He commits each assessment to `non-engineering/Jason-04-Gap-Analysis/assessments/` and links it on the phase assessment item. He builds nothing and never approves.
 8. Merge: template and build pull requests merge after code review and final approval, so the stack can deploy. The engineer's pull request that finishes the project (FINAL-REPORT.md, `Closes #N`) links its project item and merges only after the partner's sign-off is on the Final report item. Only Faris merges.
 9. Partner pull requests: a partner's pull request changes only their own folder. Faris reviews it for scope and the data rules, and merges it. He does not change or approve the partner's findings. Engineers do not review or approve partner records. For Faris's own 00 folder, Adam reviews before Faris merges.
 
 Adam is both partner and validator on his own projects. That is accepted because he did not build them; the build was the engineer's, and Faris still gives final approval.
 
-Jason is both partner and assessor on 01, 02, 03, 04 (lead), 09, 10, and 13, where he writes the requirements and runs the acceptance test. That is accepted because his acceptance is a pass or findings record and never an approval, and he builds nothing. His phase assessment of those projects is marked partner-assessed in his assessment file, so a reader knows he also set the requirements. Faris (or Adam for 01) still gives final approval. Owner decision, 2026-10-17.
+Jason is both partner and assessor on 01, 02, 03, 04 (lead), 09, 10, and 13, where he writes the requirements and runs the acceptance test. That is accepted because his acceptance is a pass or findings record and never an approval, and he builds nothing. His phase assessment of those projects is marked partner-assessed in his assessment file, so a reader knows he also set the requirements. Faris still gives final approval (on 01 by the exception below). Owner decision, 2026-10-17.
+
+Faris gives final approval on his own builds (the foundation, 00, 01, and 11), in place of Adam. This is an exception to the rule that nobody signs off on their own work. The other checks stay: code review by another engineer, and Adam's ISSO validation, are still required before merge. GitHub does not let anyone approve their own pull request, so Faris records his final approval as a comment on the pull request. The exception covers these four builds only: a change to Faris's own seat still needs Adam's final approval. Owner decision by Faris, 2026-11-25.
 
 ### RACI
 
@@ -171,9 +175,9 @@ Engineer builds. Code review is in GitHub. Partner writes requirements and signs
 
 | Project | Engineer (builds) | Code review | Partner (requirements and acceptance) | Validates | Final approval | Assesses | Informed |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 00 Platform Overview | Faris | Rasheed (Maria as backup) | Faris; Adam accepts | Adam | Adam | Jason | David |
-| Shared foundation | Faris | Rasheed (Maria as backup) | Adam | Adam | Adam | Jason | David |
-| 01 GRC-as-Code Platform | Faris | Rasheed (Maria as backup) | Jason (acceptance test and coverage assessment); Adam accepts the requirements | Adam | Adam | Jason (also partner; see note) | David |
+| 00 Platform Overview | Faris | Rasheed (Maria as backup) | Faris; Adam accepts | Adam | Faris (exception; see above) | Jason | David |
+| Shared foundation | Faris | Rasheed (Maria as backup) | Adam | Adam | Faris (exception; see above) | Jason | David |
+| 01 GRC-as-Code Platform | Faris | Rasheed (Maria as backup) | Jason (acceptance test and coverage assessment); Adam accepts the requirements | Adam | Faris (exception; see above) | Jason (also partner; see note) | David |
 | 02 TPRM/VRM | Maria | Rasheed | Jason (acceptance test) | Adam | Faris | Jason (also partner; see note) | David |
 | 03 Privacy | Maria | Rasheed | Jason (acceptance test) | Adam | Faris | Jason (also partner; see note) | David |
 | 04 Gap Analysis | Rasheed (scoring run) | Maria | Jason (lead, acceptance test) | Adam | Faris | Jason (also partner; see note) | David |
@@ -183,7 +187,7 @@ Engineer builds. Code review is in GitHub. Partner writes requirements and signs
 | 08 Access Reviews | Abdifatah | Rasheed or Maria | Adam | Adam | Faris | Jason | David |
 | 09 Control Testing | Rasheed | Maria | Jason (acceptance test) | Adam | Faris | Jason (also partner; see note) | David |
 | 10 Audit Engagement Manager | Maria | Rasheed | Jason (acceptance test) | Adam | Faris | Jason (also partner; see note) | David |
-| 11 Guardrails | Faris | Rasheed (Maria as backup) | Adam (Jason reviews the requirements) | Adam | Adam | Jason | David |
+| 11 Guardrails | Faris | Rasheed (Maria as backup) | Adam (Jason reviews the requirements) | Adam | Faris (exception; see above) | Jason | David |
 | 12 Metrics and Reporting | Rasheed | Maria | Adam | Adam | Faris | Jason | David |
 | 13 BC/DR and IR | Rasheed | Maria | Jason (acceptance test) | Adam | Faris | Jason (also partner; see note) | David |
 | 14 Identity and Access (Okta) | Abdifatah | Rasheed or Maria | Adam | Adam | Faris | Jason | David |
@@ -193,7 +197,7 @@ Engineer builds. Code review is in GitHub. Partner writes requirements and signs
 | Engineer seat changes (`grc-engineer-users`) | Faris, in `infrastructure/` | Rasheed | none | Adam | Faris; Adam for a change to the `faris` seat itself | Jason (internal audit review) | David |
 | Auditor-seat changes (`GRC-Auditor`, `internal-auditor-*`) | Faris, in `infrastructure/` | Rasheed | none | Adam | Faris | none (Jason never reviews his own access) | Jason, David |
 
-Jason never reviews a change to his own access. Faris never gives final approval on his own build or his own seat; Adam does.
+Jason never reviews a change to his own access. Faris never gives final approval on a change to his own seat; Adam does. Faris gives final approval on his own builds only by the exception above.
 
 ## Change process
 
@@ -201,7 +205,7 @@ Modeled on a FedRAMP-style change workflow.
 
 1. Open a change by creating a branch and a pull request against `main`. Describe what changes, why, the expected cost impact, and the linked project item.
 2. Another engineer reviews the code. For the pull request that finishes the project, the partner signs off on the Final report item with a link to their results, and Adam validates there.
-3. Faris approves or denies (Adam for Faris-built work). Approval merges; denial returns it with comments.
+3. Faris approves or denies, including on his own builds by the exception in [Separation of duties](#separation-of-duties), where he records his approval as a pull request comment. Approval merges; denial returns it with comments.
 4. If a change is needed but cannot be made (a quota block, a cost ceiling, a missing dependency), file a deviation request instead of forcing the change.
 
 A partner's change to their own folder follows step 9 of the review flow.
