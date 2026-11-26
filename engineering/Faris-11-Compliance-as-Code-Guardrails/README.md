@@ -95,7 +95,7 @@ Slice 1 builds what [REQUIREMENTS.md](../../non-engineering/Adam-11-Compliance-a
 
 | REQUIREMENTS.md section 4 | Built in |
 | --- | --- |
-| 1. Rego policy for each Rego guardrail, with one passing and one failing example | [policy/guardrails.rego](policy/guardrails.rego), the 12 inputs in [examples/](examples/), tests in [policy/guardrails_test.rego](policy/guardrails_test.rego) |
+| 1. Rego policy for each Rego guardrail, with one passing and one failing example | [policy/guardrails.rego](policy/guardrails.rego), the 14 inputs in [examples/](examples/), tests in [policy/guardrails_test.rego](policy/guardrails_test.rego) |
 | 2. Config rule for each Config guardrail | [grc-guardrails.yaml](../../infrastructure/cloudformation/grc-guardrails.yaml) (stack `grc-guardrails`) |
 | 3. SCP outline that denies the GR-03 and GR-06 actions | [SCP-OUTLINE.md](SCP-OUTLINE.md) |
 | 4. Failed gate results become Security Hub findings | [policy/findings.rego](policy/findings.rego) (`data.guardrails.findings`), tests in [policy/findings_test.rego](policy/findings_test.rego) |
@@ -119,12 +119,12 @@ Each control ID is an ASFF `SecurityControlId` from the [ASFF control matrix](..
 Readings where the requirements are silent or open:
 
 - GR-04 enforces "no IAM access keys" only. The clause "humans use IAM Identity Center" is not enforced, because Identity Center was removed on 2026-10-22 (open finding F1).
-- GR-05 uses `owner` as written. The key is one Rego constant and the `RequiredTagKey` template parameter (open finding F2). No current GRC resource carries `owner`, so in an offline dry run 13 of the 15 templates in `infrastructure/cloudformation/` fail GR-05, across 296 resources. The other two, `grc-uar-sim-base.yaml` and `grc-guardrails.yaml`, have no taggable resource.
+- GR-05 uses `owner` as written. The key is one Rego constant and the `RequiredTagKey` template parameter (open finding F2). No current GRC resource carries `owner`, so in an offline dry run 13 of the 15 templates in `infrastructure/cloudformation/` fail GR-05, across 298 resources. The count includes the AWS Backup plan and vault in `grc-bcdr.yaml`, which GR-05 started checking with the AWS Backup fix. The other two, `grc-uar-sim-base.yaml` and `grc-guardrails.yaml`, have no taggable resource.
 - GR-06 uses us-east-1, the proposed list. The ISSM decided on 2026-11-26 that us-east-1 is the approved region ([decision on #207](https://github.com/340Collective/GRC-Projects/issues/207#issuecomment-7185982772)), which answers REQUIREMENTS.md open question 1 (finding F7).
 
 ### Examples
 
-Every file in [examples/](examples/) is synthetic and was never deployed. Each input has placeholder names only: no bucket names, ARNs, account IDs or person names. Each input is a YAML wrapper `{deploy: {region, stack, commit}, template: <CloudFormation>}`. There is one passing and one failing input for each Rego guardrail (`gr-01-pass` to `gr-08-fail`), and each failing input breaks only its own guardrail. [examples/t5-expired-exception/exceptions.json](examples/t5-expired-exception/exceptions.json) holds one expired GR-01 exception for acceptance test T5.
+Every file in [examples/](examples/) is synthetic and was never deployed. Each input has placeholder names only: no bucket names, ARNs, account IDs or person names. Each input is a YAML wrapper `{deploy: {region, stack, commit}, template: <CloudFormation>}`. There is one passing and one failing input for each Rego guardrail (`gr-01-pass` to `gr-08-fail`). GR-05 also has an AWS Backup pair (`gr-05-backup-pass` and `gr-05-backup-fail`). Each failing input breaks only its own guardrail. [examples/t5-expired-exception/exceptions.json](examples/t5-expired-exception/exceptions.json) holds one expired GR-01 exception for acceptance test T5.
 
 ### Exceptions
 
@@ -132,14 +132,14 @@ Every file in [examples/](examples/) is synthetic and was never deployed. Each i
 
 ```json
 {"guardrail_exceptions": [
-  {"guardrail": "GR-01", "resource": "<stack>/<LogicalId>", "reason": "...", "owner": "<role>", "approver": "ISSO", "expires_on": "YYYY-MM-DD"}
+  {"guardrail": "GR-01", "resource": "<stack>/<LogicalId>", "reason": "...", "owner": "<role>", "approver": "ISSO", "approved_on": "YYYY-MM-DD", "expires_on": "YYYY-MM-DD"}
 ]}
 ```
 
-- All six fields must be non-empty strings (REQUIREMENTS.md section 3).
+- All seven fields must be non-empty strings. REQUIREMENTS.md section 3 names six. `approved_on` is the seventh: the date the ISSO approved the exception, and the 90-day limit counts from it. Section 3 does not name it yet, so the gate requires it until the ISSO updates section 3.
 - `resource` is the target key: `<deploy.stack>/<LogicalId>`, or `<deploy.stack>` alone for GR-06. An exception waives a violation only when `guardrail` and `resource` both match.
 - `expires_on` is a UTC date and is the last valid day.
-- The gate ignores an entry that has a missing field, a date that does not parse, a date that has passed, or a date more than 90 days after the run. It lists each ignored entry in `data.guardrails.ignored_exceptions` with the reason, and the violation fails the gate again.
+- The gate ignores an entry that has a missing field, a date that does not parse, a date that has passed, or an `expires_on` more than 90 days after `approved_on`. It lists each ignored entry in `data.guardrails.ignored_exceptions` with the reason, and the violation fails the gate again.
 - Config does not read this file. An excepted resource stays NON_COMPLIANT in Config and Security Hub, and the exception file is the record that explains it.
 
 ### Run the gate
@@ -170,8 +170,8 @@ for f in examples/gr-*/input.yaml; do echo "== $f"; /tmp/grc_opa/opa eval --fail
 Expected results:
 
 - `fmt` and `check` print nothing.
-- `opa test` reports `PASS: 25/25`.
-- In the loop, each `*-pass` input exits 0 with no message, and each `*-fail` input exits 1 with one message that starts with its own guardrail ID, for example `GR-01 ExampleBucket: ...`.
+- `opa test` reports `PASS: 30/30`.
+- In the loop, each `*-pass` input exits 0 with no message, and each `*-fail` input exits 1 with one message per failing resource. Each message starts with its own guardrail ID, for example `GR-01 ExampleBucket: ...`. `gr-05-backup-fail` gives two GR-05 messages, one for the plan and one for the vault.
 - With the T5 file loaded, `gr-01-fail` fails on GR-01 again, and `ignored_exceptions` lists the entry with the reason `expired`.
 
 To gate a real template, wrap it as `{deploy: {region, stack, commit}, template: ...}` in a `/tmp` folder, never in the repo. Adding `deploy.account_id` makes `data.guardrails.findings` return one ASFF finding per failure, with the guardrail ID, resource, commit, and severity.
