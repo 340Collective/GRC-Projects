@@ -119,7 +119,7 @@ Each control ID is an ASFF `SecurityControlId` from the [ASFF control matrix](..
 Readings where the requirements are silent or open:
 
 - GR-04 enforces "no IAM access keys" only. The clause "humans use IAM Identity Center" is not enforced, because Identity Center was removed on 2026-10-22 (open finding F1).
-- GR-05 uses `owner` as written. The key is one Rego constant and the `RequiredTagKey` template parameter (open finding F2). No current GRC resource carries `owner`, so 13 of the 14 current templates fail GR-05.
+- GR-05 uses `owner` as written. The key is one Rego constant and the `RequiredTagKey` template parameter (open finding F2). No current GRC resource carries `owner`, so in an offline dry run 13 of the 15 templates in `infrastructure/cloudformation/` fail GR-05, across 296 resources. The other two, `grc-uar-sim-base.yaml` and `grc-guardrails.yaml`, have no taggable resource.
 - GR-06 uses us-east-1, the proposed list, pending the ISSM's recorded confirmation (open finding F7).
 
 ### Examples
