@@ -1,0 +1,26 @@
+# Synthetic gate input for the project 11 guardrail gate: GR-05, AWS Backup
+# plan and vault, failing case. Placeholder names only. Never deployed; used
+# by the gate and its tests.
+deploy:
+  region: us-east-1
+  stack: grc-example-gr-05-backup
+  commit: example
+template:
+  AWSTemplateFormatVersion: "2010-09-09"
+  Description: Synthetic GR-05 failing example. A backup plan tagged only with grc-project, and a vault with no tags.
+  Resources:
+    ExampleBackupPlan:
+      Type: AWS::Backup::BackupPlan
+      Properties:
+        BackupPlan:
+          BackupPlanName: example-backup-plan
+          BackupPlanRule:
+            - RuleName: example-daily
+              TargetBackupVault: example-backup-vault
+              ScheduleExpression: "cron(0 5 ? * * *)"
+        BackupPlanTags:
+          grc-project: "11"
+    ExampleBackupVault:
+      Type: AWS::Backup::BackupVault
+      Properties:
+        BackupVaultName: example-backup-vault

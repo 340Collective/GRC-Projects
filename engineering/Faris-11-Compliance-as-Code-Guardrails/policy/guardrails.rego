@@ -70,9 +70,13 @@ required_tag_key := "owner"
 
 # REQUIREMENTS.md section 2, GR-05 ("every resource"): the 17 taggable
 # resource types this repo's templates use (from the cfn-lint 1.57.2 resource
-# schemas). Any other resource that has a Tags property is checked too.
+# schemas), and the two AWS Backup types, which keep their tags in a map (see
+# backup_tags_property). Any other resource that has a Tags property is
+# checked too.
 taggable_types := {
 	"AWS::Athena::WorkGroup",
+	"AWS::Backup::BackupPlan",
+	"AWS::Backup::BackupVault",
 	"AWS::CloudWatch::Alarm",
 	"AWS::DynamoDB::Table",
 	"AWS::EC2::SecurityGroup",
@@ -89,6 +93,13 @@ taggable_types := {
 	"AWS::SSM::Document",
 	"AWS::SecurityHub::Hub",
 	"AWS::StepFunctions::StateMachine",
+}
+
+# AWS Backup plans and vaults keep their tags in a map property of their own,
+# not in a Tags list.
+backup_tags_property := {
+	"AWS::Backup::BackupPlan": "BackupPlanTags",
+	"AWS::Backup::BackupVault": "BackupVaultTags",
 }
 
 # REQUIREMENTS.md section 2, GR-01: the four S3 public access block flags.
@@ -183,7 +194,7 @@ violation contains v if {
 	not stack_tags_carry_key
 	some id, r in input.template.Resources
 	takes_tags(r)
-	not has_tag_key(object.get(r, ["Properties", "Tags"], []), required_tag_key)
+	not has_tag_key(resource_tags(r), required_tag_key)
 	v := {
 		"guardrail": "GR-05",
 		"resource": id,
@@ -197,6 +208,12 @@ stack_tags_carry_key if has_tag_key(input.deploy.tags, required_tag_key)
 takes_tags(r) if r.Type in taggable_types
 
 takes_tags(r) if r.Properties.Tags
+
+# The tags of a taggable resource: the map property for the AWS Backup types,
+# and the Tags property for every other type.
+resource_tags(r) := object.get(r, ["Properties", backup_tags_property[r.Type]], []) if r.Type in object.keys(backup_tags_property)
+
+resource_tags(r) := object.get(r, ["Properties", "Tags"], []) if not r.Type in object.keys(backup_tags_property)
 
 # Tags as a list of {Key, Value}.
 has_tag_key(tags, key) if {

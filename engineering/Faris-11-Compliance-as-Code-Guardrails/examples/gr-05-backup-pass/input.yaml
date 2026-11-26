@@ -1,0 +1,28 @@
+# Synthetic gate input for the project 11 guardrail gate: GR-05, AWS Backup
+# plan and vault, passing case. Placeholder names only. Never deployed; used
+# by the gate and its tests.
+deploy:
+  region: us-east-1
+  stack: grc-example-gr-05-backup
+  commit: example
+template:
+  AWSTemplateFormatVersion: "2010-09-09"
+  Description: Synthetic GR-05 passing example. A backup plan and vault with the owner tag in their map tag properties.
+  Resources:
+    ExampleBackupPlan:
+      Type: AWS::Backup::BackupPlan
+      Properties:
+        BackupPlan:
+          BackupPlanName: example-backup-plan
+          BackupPlanRule:
+            - RuleName: example-daily
+              TargetBackupVault: example-backup-vault
+              ScheduleExpression: "cron(0 5 ? * * *)"
+        BackupPlanTags:
+          owner: example-team
+    ExampleBackupVault:
+      Type: AWS::Backup::BackupVault
+      Properties:
+        BackupVaultName: example-backup-vault
+        BackupVaultTags:
+          owner: example-team

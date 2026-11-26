@@ -134,3 +134,13 @@ test_gr_05_stack_tag_owner_passes if {
 	case := object.union(data["gr-05-fail"], {"deploy": {"tags": {"owner": "example-team"}}})
 	denied(case) == set()
 }
+
+# GR-05: AWS Backup plans and vaults keep their tags in BackupPlanTags and
+# BackupVaultTags (maps). The gate checks both for the owner tag.
+test_gr_05_backup_pass if denied(data["gr-05-backup-pass"]) == set()
+
+test_gr_05_backup_fail if {
+	denied(data["gr-05-backup-fail"]) == {"GR-05"}
+	flagged := {d.resource | some d in guardrails.deny} with input as data["gr-05-backup-fail"]
+	flagged == {"ExampleBackupPlan", "ExampleBackupVault"}
+}
