@@ -1,0 +1,203 @@
+# GRC Projects 11: Compliance-as-Code Guardrails, build slice 1.
+#
+# Scope note (read before reviewing): this template is the detect layer only.
+# It holds AWS managed Config rules for the guardrails that
+# non-engineering/Adam-11-Compliance-as-Code-Guardrails/REQUIREMENTS.md
+# section 2 marks "Config" (GR-01, GR-02, GR-03, GR-04, GR-05, GR-07, GR-08).
+# The other layers live elsewhere:
+#   - The Rego gate (GR-01, 02, 04, 05, 06, 08) runs before deploy and lives in
+#     engineering/Faris-11-Compliance-as-Code-Guardrails/policy.
+#   - The SCP layer (GR-03, GR-06) is an outline only, in
+#     engineering/Faris-11-Compliance-as-Code-Guardrails/SCP-OUTLINE.md. This
+#     account is the organization's management account, so SCPs cannot apply
+#     to it (shared/access-model/README.md, Known gaps).
+# Not built here, and why: the CodePipeline and CodeBuild gate stage (this
+# repo has no pipeline; deploys are human steps from clean main), the
+# violation reporter Lambda, Config proactive evaluation, custom Lambda rules,
+# the gate-report bucket, a KMS key, the exceptions table, and alarms.
+#
+# Uses the account's existing Config recorder, enabled outside any project,
+# which records every resource type except IAM. This template creates no
+# recorder, no delivery channel, no IAM, no Security Hub and no KMS. Config
+# rule results reach Security Hub through its native Config integration.
+# Config does not read the gate's exception file: an excepted resource stays
+# NON_COMPLIANT here, and the exception file is the record that explains it.
+#
+# Cost: Config bills 0.001 dollars per rule evaluation, with no free tier.
+# As deployed by default this is about 0.20 to 0.50 dollars a month: three
+# account-level daily rules (GR-03, GR-07) at about 0.09 dollars, GR-08 at
+# about 0.03 dollars per security group, and GR-01, GR-02 and GR-05 once per
+# in-scope resource at creation, then per change. The GR-04 rule evaluates
+# every IAM user daily (about 7 dollars a month while the UAR simulation
+# users exist), so it ships off; see EnableAccessKeyRule.
+#
+# Stack name: grc-guardrails. No CAPABILITY flag needed; this template creates
+# no IAM resources. Deployed by the engineer from a clean main equal to
+# origin/main, after code review by another engineer, the ISSO's validation,
+# and final approval (GOVERNANCE.md, Separation of duties). Agents never
+# deploy, never run AWS writes, and never tag a deploy; see
+# infrastructure/README.md.
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  GRC Projects 11 Compliance-as-Code Guardrails, build slice 1: AWS managed
+  Config rules that detect drift from guardrails GR-01, GR-02, GR-03, GR-04,
+  GR-05, GR-07 and GR-08 after deploy. Uses the existing Config recorder.
+Parameters:
+  RequiredTagKey:
+    Type: String
+    Description: >-
+      Tag key every resource must carry (REQUIREMENTS.md GR-05, which says
+      owner). Open finding F2 asks whether the key should be grc-project
+      instead; change this value once the ISSO decides.
+    Default: owner
+    AllowedPattern: "^[A-Za-z0-9_.:/=+-]{1,128}$"
+  EvaluationFrequency:
+    Type: String
+    Description: >-
+      How often the periodic rules (GR-03, GR-04, GR-07, GR-08) run. Daily
+      keeps the evaluation count, and the cost, low.
+    Default: TwentyFour_Hours
+    AllowedValues: [One_Hour, Three_Hours, Six_Hours, Twelve_Hours, TwentyFour_Hours]
+  EnableAccessKeyRule:
+    Type: String
+    Description: >-
+      Create the GR-04 rule (no IAM user has an active access key). It
+      evaluates every IAM user on each run, at 0.001 dollars per user per
+      evaluation: about 7 dollars a month daily while about 230 UAR
+      simulation users exist. Off by default; turn on by a reviewed change
+      once the ISSO decides. The existing recorder does not record IAM.
+    Default: "false"
+    AllowedValues: ["true", "false"]
+Conditions:
+  AccessKeyRuleOn: !Equals [!Ref EnableAccessKeyRule, "true"]
+Resources:
+  Gr01S3PublicAccessRule:
+    Type: AWS::Config::ConfigRule
+    Properties:
+      ConfigRuleName: grc-guardrails-gr01-s3-public-access
+      Description: >-
+        GR-01 (CCF-NET-04): S3 buckets block public access unless an approved
+        exception exists. REQUIREMENTS.md section 2.
+      Scope:
+        ComplianceResourceTypes: [AWS::S3::Bucket]
+      Source:
+        Owner: AWS
+        SourceIdentifier: S3_BUCKET_LEVEL_PUBLIC_ACCESS_PROHIBITED
+  Gr02S3EncryptionRule:
+    Type: AWS::Config::ConfigRule
+    Properties:
+      ConfigRuleName: grc-guardrails-gr02-s3-encryption
+      Description: >-
+        GR-02 (CCF-CRY-05): S3 buckets are encrypted at rest (SSE-KMS or
+        SSE-S3). REQUIREMENTS.md section 2.
+      Scope:
+        ComplianceResourceTypes: [AWS::S3::Bucket]
+      Source:
+        Owner: AWS
+        SourceIdentifier: S3_BUCKET_SERVER_SIDE_ENCRYPTION_ENABLED
+  Gr03CloudTrailEnabledRule:
+    Type: AWS::Config::ConfigRule
+    Properties:
+      ConfigRuleName: grc-guardrails-gr03-cloudtrail-enabled
+      Description: >-
+        GR-03 (CCF-MON-02): CloudTrail stays enabled. REQUIREMENTS.md
+        section 2.
+      MaximumExecutionFrequency: !Ref EvaluationFrequency
+      Source:
+        Owner: AWS
+        SourceIdentifier: CLOUD_TRAIL_ENABLED
+  # maxAccessKeyAge 1 flags any active access key older than one day, which
+  # is the closest managed check to "no IAM users with access keys".
+  Gr04IamAccessKeysRule:
+    Type: AWS::Config::ConfigRule
+    Condition: AccessKeyRuleOn
+    Properties:
+      ConfigRuleName: grc-guardrails-gr04-iam-access-keys
+      Description: >-
+        GR-04 (CCF-IAC-10): No IAM users with access keys. REQUIREMENTS.md
+        section 2.
+      MaximumExecutionFrequency: !Ref EvaluationFrequency
+      InputParameters:
+        maxAccessKeyAge: "1"
+      Source:
+        Owner: AWS
+        SourceIdentifier: ACCESS_KEYS_ROTATED
+  # Scope is the 30 resource types the REQUIRED_TAGS managed rule supports.
+  Gr05RequiredTagsRule:
+    Type: AWS::Config::ConfigRule
+    Properties:
+      ConfigRuleName: grc-guardrails-gr05-required-tags
+      Description: >-
+        GR-05 (CCF-AST-03): Every resource carries the required owner tag.
+        REQUIREMENTS.md section 2.
+      InputParameters:
+        tag1Key: !Ref RequiredTagKey
+      Scope:
+        ComplianceResourceTypes:
+          - AWS::ACM::Certificate
+          - AWS::AutoScaling::AutoScalingGroup
+          - AWS::CloudFormation::Stack
+          - AWS::CodeBuild::Project
+          - AWS::DynamoDB::Table
+          - AWS::EC2::CustomerGateway
+          - AWS::EC2::Instance
+          - AWS::EC2::InternetGateway
+          - AWS::EC2::NetworkAcl
+          - AWS::EC2::NetworkInterface
+          - AWS::EC2::RouteTable
+          - AWS::EC2::SecurityGroup
+          - AWS::EC2::Subnet
+          - AWS::EC2::Volume
+          - AWS::EC2::VPC
+          - AWS::EC2::VPNConnection
+          - AWS::EC2::VPNGateway
+          - AWS::ElasticLoadBalancing::LoadBalancer
+          - AWS::ElasticLoadBalancingV2::LoadBalancer
+          - AWS::RDS::DBInstance
+          - AWS::RDS::DBSecurityGroup
+          - AWS::RDS::DBSnapshot
+          - AWS::RDS::DBSubnetGroup
+          - AWS::RDS::EventSubscription
+          - AWS::Redshift::Cluster
+          - AWS::Redshift::ClusterParameterGroup
+          - AWS::Redshift::ClusterSecurityGroup
+          - AWS::Redshift::ClusterSnapshot
+          - AWS::Redshift::ClusterSubnetGroup
+          - AWS::S3::Bucket
+      Source:
+        Owner: AWS
+        SourceIdentifier: REQUIRED_TAGS
+  Gr07RootMfaRule:
+    Type: AWS::Config::ConfigRule
+    Properties:
+      ConfigRuleName: grc-guardrails-gr07-root-mfa
+      Description: >-
+        GR-07 (CCF-IAC-16): Root user has MFA. REQUIREMENTS.md section 2.
+      MaximumExecutionFrequency: !Ref EvaluationFrequency
+      Source:
+        Owner: AWS
+        SourceIdentifier: ROOT_ACCOUNT_MFA_ENABLED
+  Gr07RootAccessKeyRule:
+    Type: AWS::Config::ConfigRule
+    Properties:
+      ConfigRuleName: grc-guardrails-gr07-root-access-key
+      Description: >-
+        GR-07 (CCF-IAC-16): Root user has no access keys. REQUIREMENTS.md
+        section 2.
+      MaximumExecutionFrequency: !Ref EvaluationFrequency
+      Source:
+        Owner: AWS
+        SourceIdentifier: IAM_ROOT_ACCESS_KEY_CHECK
+  Gr08SecurityGroupAdminPortsRule:
+    Type: AWS::Config::ConfigRule
+    Properties:
+      ConfigRuleName: grc-guardrails-gr08-sg-admin-ports
+      Description: >-
+        GR-08 (CCF-NET-04.1): Security groups do not allow 0.0.0.0/0 on SSH
+        (22) or RDP (3389). REQUIREMENTS.md section 2.
+      MaximumExecutionFrequency: !Ref EvaluationFrequency
+      InputParameters:
+        restrictPorts: "22,3389"
+      Source:
+        Owner: AWS
+        SourceIdentifier: VPC_SG_PORT_RESTRICTION_CHECK
