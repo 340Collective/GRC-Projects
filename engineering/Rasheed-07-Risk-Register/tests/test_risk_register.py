@@ -30,6 +30,16 @@ class RiskRegisterTests(unittest.TestCase):
             self.assertEqual((row["inherent"]["value"], row["inherent"]["rating"],
                               row["residual"]["value"], row["residual"]["rating"]), want)
 
+    def test_client_file_loss_matches_workbook_r04(self):
+        seed = next(item for item in self.items if item["risk_id"] == "R-004")
+        row = rr.assess_risk(seed, AS_OF)
+        inherent, residual = row["inherent"], row["residual"]
+        self.assertEqual("Business", row["category"])
+        self.assertEqual((3, 4, 12, "Medium"), (
+            row["likelihood"], row["impact"], inherent["value"], inherent["rating"]))
+        self.assertEqual((2, 2, 4, "Low"), (
+            row["residual_likelihood"], row["residual_impact"], residual["value"], residual["rating"]))
+
     def test_all_25_factor_pairs_have_expected_bands(self):
         expected = ["LLLLL", "LLLMM", "LLMMH", "LMMHH", "LMHHH"]
         legend = {"L": ("Low", "green", 180), "M": ("Medium", "amber", 90), "H": ("High", "red", 30)}
@@ -132,7 +142,7 @@ class RiskRegisterTests(unittest.TestCase):
 
     def test_top_five_has_stable_order_when_inputs_are_reversed(self):
         report = rr.assess_register(list(reversed(self.items)), AS_OF)
-        self.assertEqual(["R-006", "R-001", "R-002", "R-010", "R-004"],
+        self.assertEqual(["R-006", "R-001", "R-002", "R-010", "R-012"],
                          [r["risk_id"] for r in report["top_five"]])
         self.assertEqual(rr.assess_register(self.items, AS_OF), report)
 
