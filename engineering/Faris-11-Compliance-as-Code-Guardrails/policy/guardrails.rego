@@ -59,7 +59,8 @@ meta := {
 }
 
 # REQUIREMENTS.md section 2, GR-06: "proposed: us-east-1 only, pending ISSM
-# confirmation" (section 7, open question 1). Still open: finding F7 on #184.
+# confirmation" (section 7, open question 1). The ISSM decided on 2026-11-26
+# that us-east-1 is the approved region (#207; finding F7 on #184).
 approved_regions := {"us-east-1"}
 
 # REQUIREMENTS.md section 2, GR-05: "Every resource carries an owner tag".

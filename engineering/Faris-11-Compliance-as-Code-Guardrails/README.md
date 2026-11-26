@@ -5,14 +5,14 @@
 | Project | 11 Compliance-as-Code Guardrails |
 | Your role | Faris (ISSM), engineer: you design, deploy, test, and hand over to operation; you also run the end-of-program teardown |
 | Your partner | Adam (ISSO) |
-| Reviewer or validator | Code review: Rasheed, with Maria as backup. Sign-off, validation, and final approval: Adam, on the Final report item, since you built it. Faris merges after Adam's approval. |
+| Reviewer or validator | Code review: Rasheed, with Maria as backup. Sign-off and validation: Adam, on the Final report item. Final approval: Faris, as a comment on the pull request, by the exception for Faris-built work in [GOVERNANCE.md, Separation of duties](../../GOVERNANCE.md#separation-of-duties). Faris merges after final approval. |
 | Phase | Phase 3, 3 points (L) |
 | Week | Week 3, Nov 2 to 8, 2026 |
 | Jira epic | [GRC-12](https://340collective.atlassian.net/browse/GRC-12) |
 | Mirrored folder | [non-engineering/Adam-11-Compliance-as-Code-Guardrails](../../non-engineering/Adam-11-Compliance-as-Code-Guardrails/README.md) |
 | Lab guide | [LAB-STEPS.md](LAB-STEPS.md) for this folder, and the general guide [shared/labs/README.md](../../shared/labs/README.md) |
 
-Your part: You turn guardrails into code: Rego rules, Config rules, and an SCP outline. Work with Adam (ISSO): he gives you the guardrail list, then accepts your build on the Final report item and gives final approval, since you built it.
+Your part: You turn guardrails into code: Rego rules, Config rules, and an SCP outline. Work with Adam (ISSO): he gives you the guardrail list, then accepts and validates your build on the Final report item. You give final approval on your own build, as a pull request comment (GOVERNANCE.md, Separation of duties).
 
 <details>
 <summary>Lab steps summary</summary>
@@ -32,7 +32,7 @@ Full steps: [LAB-STEPS.md](LAB-STEPS.md). Mirror: [the other track's lab steps](
 
 - Day 1 kickoff: Adam writes REQUIREMENTS.md in his own folder, and Jason reviews it (pass or findings), since you build 11. You and Adam agree on scope.
 - Days 2 to 6, build and code review: talk to Adam as needed, or comment on the project item.
-- Day 7 sign-off: you commit FINAL-REPORT.md to this folder. Adam commits his results to his own folder, compares them with your report, and signs off on the Final report item ("Accepted by: <first name>", or findings). Adam gives final approval, and Faris merges after it. The build stays deployed and running in the shared system.
+- Day 7 sign-off: you commit FINAL-REPORT.md to this folder. Adam commits his results to his own folder, compares them with your report, and signs off on the Final report item ("Accepted by: <first name>", or findings). Adam validates there. Faris gives final approval as a comment on the pull request and merges after it. The build stays deployed and running in the shared system.
 
 </details>
 
@@ -120,7 +120,7 @@ Readings where the requirements are silent or open:
 
 - GR-04 enforces "no IAM access keys" only. The clause "humans use IAM Identity Center" is not enforced, because Identity Center was removed on 2026-10-22 (open finding F1).
 - GR-05 uses `owner` as written. The key is one Rego constant and the `RequiredTagKey` template parameter (open finding F2). No current GRC resource carries `owner`, so in an offline dry run 13 of the 15 templates in `infrastructure/cloudformation/` fail GR-05, across 296 resources. The other two, `grc-uar-sim-base.yaml` and `grc-guardrails.yaml`, have no taggable resource.
-- GR-06 uses us-east-1, the proposed list, pending the ISSM's recorded confirmation (open finding F7).
+- GR-06 uses us-east-1, the proposed list. The ISSM decided on 2026-11-26 that us-east-1 is the approved region ([decision on #207](https://github.com/340Collective/GRC-Projects/issues/207#issuecomment-7185982772)), which answers REQUIREMENTS.md open question 1 (finding F7).
 
 ### Examples
 
@@ -219,7 +219,7 @@ The script must print `crossings: 0`, `layout problems: none`, and `sensitive te
 
 ## Notes
 
-- Approvers: the ISSM merges every change to the Rego policies, SCPs, and Config rules after Adam's approval (11 is Faris-built), and the ISSO approves each time-boxed exception. A developer cannot waive a failing check on their own change.
+- Approvers: the ISSM merges every change to the Rego policies, SCPs, and Config rules after code review by another engineer, Adam's ISSO validation, and his own final approval as a pull request comment (11 is Faris-built; GOVERNANCE.md, Separation of duties), and the ISSO approves each time-boxed exception. A developer cannot waive a failing check on their own change.
 - OPA and Rego have no AWS or vendor icon in the diagram package, so the policy gate is drawn as the CodeBuild icon labelled "OPA, Rego checks".
 - SCPs: this account is the organization's management account, and SCPs do not apply to it ([shared/access-model/README.md](../../shared/access-model/README.md#known-gaps), Known gaps). The SCP layer is planned only, in [SCP-OUTLINE.md](SCP-OUTLINE.md), while the gate and the Config rules work in this single account.
 - The Rego rules are in [policy/](policy/), the SCP JSON is in [SCP-OUTLINE.md](SCP-OUTLINE.md), and the Config rules are in [grc-guardrails.yaml](../../infrastructure/cloudformation/grc-guardrails.yaml). The architecture doc's policy names are the target design; [Build slice 1](#build-slice-1) lists what is built.

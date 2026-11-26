@@ -26,7 +26,7 @@ Track: engineering. You: Faris (ISSM). Partner: Adam (ISSO). Mirror: [non-engine
    Later slices, each by its own pull request: the CodeBuild gate stage before deploy, the violation reporter Lambda, Config proactive evaluation and custom rules, and CloudWatch alarms.
 2. Name every resource `grc-*`, tag KMS keys and APIs `grc-project`, attach the permissions boundary to every `grc-*` role, and put no secrets, emails, or account IDs in the template.
 3. Open a pull request to `main` in this repo; Rasheed does the code review (Maria as backup). Paste the `infrastructure/` checks from CONTRIBUTING.md section 4 (cfn-lint clean) in the pull request.
-4. After Adam's approval (he approves Faris-built work), deploy the `grc-guardrails` stack from this repo's clean `main` (equal to `origin/main`) with your GRC-Engineer seat, the stack tag `grc-project=11`, and the `RequiredTagKey` and `EnableAccessKeyRule` values the ISSO decided, and wait for `CREATE_COMPLETE`. Then tag that commit `live-YYYY-MM-DD` and push the tag.
+4. Faris gives final approval on his own builds, including 11, and records it as a comment on the pull request, by the exception in [GOVERNANCE.md, Separation of duties](../../GOVERNANCE.md#separation-of-duties). Code review by another engineer and Adam's ISSO validation are still required before merge. After final approval and the merge, deploy the `grc-guardrails` stack from this repo's clean `main` (equal to `origin/main`) with your GRC-Engineer seat, the stack tag `grc-project=11`, and the `RequiredTagKey` and `EnableAccessKeyRule` values the ISSO decided, and wait for `CREATE_COMPLETE`. Then tag that commit `live-YYYY-MM-DD` and push the tag.
 
 ## Test
 
@@ -39,13 +39,13 @@ Track: engineering. You: Faris (ISSM). Partner: Adam (ISSO). Mirror: [non-engine
    - SCPs themselves are managed only from the management account, outside this pipeline.
    - CloudTrail records every SCP, Config rule, and pipeline change.
    - No secrets in templates or logs; gate reports carry rule IDs and resource logical names only.
-   - Human approval points: the ISSM merges every change to Rego policies, SCPs, and Config rules after Adam's approval (11 is Faris-built), and the ISSO approves every exception with an expiry date.
+   - Human approval points: the ISSM merges every change to Rego policies, SCPs, and Config rules after code review by another engineer, Adam's ISSO validation, and his own final approval as a pull request comment (11 is Faris-built; GOVERNANCE.md, Separation of duties), and the ISSO approves every exception with an expiry date.
 5. Check the budget's actual spend and record it in FINAL-REPORT.md section 6. If an alert has fired, follow the [running system cost](../../GOVERNANCE.md#running-system-cost) rule.
 
 ## Partner test
 
 1. Tell Adam what to test, how to reach it, the synthetic test data, and what done looks like.
-2. Adam commits his test results to his own folder, then signs off, validates, and gives final approval on the Final report item, since you built it.
+2. Adam commits his test results to his own folder, then signs off and validates on the Final report item. Faris gives final approval on his own build as a comment on the pull request (GOVERNANCE.md, Separation of duties).
 3. Put the build notes (what was deployed and the test results; no secrets or raw evidence) in FINAL-REPORT.md sections 3 and 7, in the Day 7 pull request.
 
 ## End-of-program teardown
@@ -58,13 +58,13 @@ Track: engineering. You: Faris (ISSM). Partner: Adam (ISSO). Mirror: [non-engine
 
 ## Day 7
 
-Day 7: copy [shared/templates/FINAL-REPORT.md](../../shared/templates/FINAL-REPORT.md), fill it in with what you built and what your tests showed, link the partner's results, and open a pull request. Faris merges it after your partner signs off on the Final report item and Adam gives final approval.
+Day 7: copy [shared/templates/FINAL-REPORT.md](../../shared/templates/FINAL-REPORT.md), fill it in with what you built and what your tests showed, link the partner's results, and open a pull request. Faris merges it after your partner signs off on the Final report item, Adam validates there, and Faris gives final approval as a comment on the pull request.
 
 ## Working with your partner
 
 - Day 1 kickoff: Adam writes REQUIREMENTS.md in his own folder, and Jason reviews it (pass or findings), since you build 11. You and Adam agree on scope.
 - Days 2 to 6, build and code review: talk to Adam as needed, or comment on the project item.
-- Day 7 sign-off: you commit FINAL-REPORT.md to this folder. Adam commits his results to his own folder, compares them with your report, and signs off on the Final report item ("Accepted by: <first name>", or findings). Adam gives final approval, and Faris merges after it. The build stays deployed and running in the shared system.
+- Day 7 sign-off: you commit FINAL-REPORT.md to this folder. Adam commits his results to his own folder, compares them with your report, and signs off on the Final report item ("Accepted by: <first name>", or findings). Adam validates there. Faris gives final approval as a comment on the pull request and merges after it. The build stays deployed and running in the shared system.
 
 **Skills:** Policy-as-code · preventive controls · OPA/Rego · AWS Config · SCP design
 

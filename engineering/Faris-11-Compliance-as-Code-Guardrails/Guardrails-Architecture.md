@@ -78,7 +78,7 @@ S3 prefixes:
 - SCPs themselves are managed only from the management account, outside this pipeline.
 - CloudTrail records every SCP, Config rule, and pipeline change.
 - No secrets in templates or logs; gate reports carry rule IDs and resource logical names only.
-- Human approval points: the ISSM merges every change to Rego policies, SCPs, and Config rules after Adam's approval (11 is Faris-built), and the ISSO approves every exception with an expiry date.
+- Human approval points: the ISSM merges every change to Rego policies, SCPs, and Config rules after code review by another engineer, Adam's ISSO validation, and his own final approval as a pull request comment (11 is Faris-built; GOVERNANCE.md, Separation of duties), and the ISSO approves every exception with an expiry date.
 
 ## 340 Collective testbed
 

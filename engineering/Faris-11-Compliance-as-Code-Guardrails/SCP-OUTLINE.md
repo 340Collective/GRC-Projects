@@ -46,7 +46,7 @@ This outline answers build requirement 3 (REQUIREMENTS.md section 4) and accepta
 }
 ```
 
-The approved region list (us-east-1) is the proposed list in REQUIREMENTS.md GR-06. The ISSM's recorded confirmation is still pending (REQUIREMENTS.md open question 1).
+The approved region list (us-east-1) is the proposed list in REQUIREMENTS.md GR-06. The ISSM decided on 2026-11-26 that us-east-1 is the approved region ([decision on #207](https://github.com/340Collective/GRC-Projects/issues/207#issuecomment-7185982772)), which answers REQUIREMENTS.md open question 1.
 
 ## Compensating controls today
 
