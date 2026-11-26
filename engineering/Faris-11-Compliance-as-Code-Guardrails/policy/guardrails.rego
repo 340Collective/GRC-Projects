@@ -114,10 +114,11 @@ open_cidrs := {"0.0.0.0/0", "::/0"}
 # tcp and udp, by name or protocol number.
 port_protocols := {"tcp", "udp", "6", "17"}
 
-# REQUIREMENTS.md section 3: every exception needs these six fields.
-exception_fields := ["guardrail", "resource", "reason", "owner", "approver", "expires_on"]
+# REQUIREMENTS.md section 3 names six fields. The gate also requires approved_on,
+# because the 90-day limit counts from it. Section 3 does not name it yet.
+exception_fields := ["guardrail", "resource", "reason", "owner", "approver", "approved_on", "expires_on"]
 
-# REQUIREMENTS.md section 3: maximum exception duration.
+# REQUIREMENTS.md section 3: maximum exception duration, counted from approved_on.
 max_exception_days := 90
 
 # A missing stack name must not hide violations, so the gate still runs.
@@ -307,11 +308,14 @@ complete(e) if {
 
 expiry_start_ns(e) := time.parse_ns("2006-01-02", e.expires_on)
 
+approved_ns(e) := time.parse_ns("2006-01-02", e.approved_on)
+
 # The expiry date is the last valid day, in UTC.
 unexpired(e) if time.now_ns() < time.add_date(expiry_start_ns(e), 0, 0, 1)
 
-# REQUIREMENTS.md section 3: 90 days at most; renewal needs a new approval.
-within_max_duration(e) if expiry_start_ns(e) <= time.add_date(time.now_ns(), 0, 0, max_exception_days)
+# REQUIREMENTS.md section 3: 90 days at most, counted from approved_on. The run
+# date does not move the limit, so a later run cannot extend an exception.
+within_max_duration(e) if expiry_start_ns(e) <= time.add_date(approved_ns(e), 0, 0, max_exception_days)
 
 valid_exception(e) if {
 	complete(e)
@@ -331,6 +335,12 @@ ignored_exceptions contains {"exception": e, "reason": "unparseable expires_on"}
 	not expiry_start_ns(e)
 }
 
+ignored_exceptions contains {"exception": e, "reason": "unparseable approved_on"} if {
+	some e in exceptions
+	complete(e)
+	not approved_ns(e)
+}
+
 # REQUIREMENTS.md section 3: an expired exception fails the build again.
 ignored_exceptions contains {"exception": e, "reason": "expired"} if {
 	some e in exceptions
@@ -343,6 +353,7 @@ ignored_exceptions contains {"exception": e, "reason": "expires more than 90 day
 	some e in exceptions
 	complete(e)
 	expiry_start_ns(e)
+	approved_ns(e)
 	not within_max_duration(e)
 }
 

@@ -30,13 +30,32 @@ ignored(exception_list) := reasons if {
 		with time.now_ns as fixed_now
 }
 
-# A valid exception for gr-01-fail: all six fields, expiring within 90 days.
+# Guardrail IDs the gate denies for an input with an exception list, on a run
+# date given as YYYY-MM-DD.
+denied_on(case, exception_list, date) := ids if {
+	now := time.parse_ns("2006-01-02", date)
+	ids := {d.guardrail | some d in guardrails.deny} with input as case
+		with data.guardrail_exceptions as exception_list
+		with time.now_ns as now
+}
+
+# Reasons the gate gives for the exceptions it ignores, on a run date given as
+# YYYY-MM-DD.
+ignored_on(exception_list, date) := reasons if {
+	now := time.parse_ns("2006-01-02", date)
+	reasons := {i.reason | some i in guardrails.ignored_exceptions} with data.guardrail_exceptions as exception_list
+		with time.now_ns as now
+}
+
+# A valid exception for gr-01-fail: all seven fields, expiring within 90 days of
+# its approval date.
 approved_exception := {
 	"guardrail": "GR-01",
 	"resource": "grc-example-gr-01/ExampleBucket",
 	"reason": "Synthetic exception for the unit tests",
 	"owner": "ISSM",
 	"approver": "ISSO",
+	"approved_on": "2026-11-20",
 	"expires_on": "2026-12-31",
 }
 
@@ -79,11 +98,22 @@ test_t5_expired_exception_fails_again if {
 	ignored(t5) == {"expired"}
 }
 
-# REQUIREMENTS.md section 3: 90 days at most.
+# REQUIREMENTS.md section 3: 90 days at most, counted from approved_on.
 test_exception_over_90_days_ignored if {
 	e := object.union(approved_exception, {"expires_on": "2027-03-31"})
 	denied_with(data["gr-01-fail"], [e]) == {"GR-01"}
 	ignored([e]) == {"expires more than 90 days out"}
+}
+
+# REQUIREMENTS.md section 3: the 90 days count from approved_on, not from the run
+# date. A 120-day exception is ignored on its approval date and on a later run,
+# so a later run cannot accept it without a renewal.
+test_exception_120_days_stays_ignored_on_later_run if {
+	e := object.union(approved_exception, {"approved_on": "2026-11-20", "expires_on": "2027-03-20"})
+	denied_on(data["gr-01-fail"], [e], "2026-11-20") == {"GR-01"}
+	ignored_on([e], "2026-11-20") == {"expires more than 90 days out"}
+	denied_on(data["gr-01-fail"], [e], "2026-12-20") == {"GR-01"}
+	ignored_on([e], "2026-12-20") == {"expires more than 90 days out"}
 }
 
 # REQUIREMENTS.md section 3: the approver is a required field.
@@ -97,6 +127,20 @@ test_exception_unparseable_date_ignored if {
 	e := object.union(approved_exception, {"expires_on": "2026/12/31"})
 	denied_with(data["gr-01-fail"], [e]) == {"GR-01"}
 	ignored([e]) == {"unparseable expires_on"}
+}
+
+# REQUIREMENTS.md section 3 with approved_on: the 90-day limit needs a valid
+# approval date, so an entry without one is ignored.
+test_exception_missing_approved_on_ignored if {
+	e := object.remove(approved_exception, ["approved_on"])
+	denied_with(data["gr-01-fail"], [e]) == {"GR-01"}
+	ignored([e]) == {"missing field"}
+}
+
+test_exception_unparseable_approved_on_ignored if {
+	e := object.union(approved_exception, {"approved_on": "2026/11/20"})
+	denied_with(data["gr-01-fail"], [e]) == {"GR-01"}
+	ignored([e]) == {"unparseable approved_on"}
 }
 
 # GR-06 fails closed when the input has no region.
