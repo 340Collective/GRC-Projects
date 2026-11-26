@@ -7,8 +7,11 @@
 # The examples carry no account ID: a real run adds it to a copy of the gate
 # input in /tmp at run time, and the output is never committed. Query, from
 # engineering/Faris-11-Compliance-as-Code-Guardrails/:
-#   opa eval --format json -d policy -d exceptions.json -i <input> \
+#   opa eval --format raw -d policy -d exceptions.json -i <input> \
 #     'data.guardrails.findings'
+# --format raw prints the bare findings array that
+# aws securityhub batch-import-findings --findings takes; --format json wraps
+# it in a result object.
 package guardrails
 
 # Findings import into Security Hub in the GRC region, as the account's own
@@ -26,7 +29,7 @@ findings contains f if {
 	now := time.format([time.now_ns(), "UTC", "2006-01-02T15:04:05Z07:00"])
 	f := {
 		"SchemaVersion": "2018-10-08",
-		"Id": sprintf("grc-guardrails/%s/%s/%s/%s", [stack_name, commit, d.guardrail, d.target]),
+		"Id": finding_id(d, commit),
 		"ProductArn": sprintf("arn:%s:securityhub:%s:%s:product/%s/default", [partition, findings_region, acct, acct]),
 		"GeneratorId": sprintf("grc-guardrails/%s", [d.guardrail]),
 		"AwsAccountId": acct,
@@ -49,6 +52,15 @@ findings contains f if {
 		},
 	}
 }
+
+# Security Hub keeps one finding per Id. GR-01 to GR-06 fail at most once per
+# target, so "grc-guardrails/<stack>/<commit>/<GR>/<target>" is unique for
+# them. GR-08 fails once per open ingress rule, so one security group can fail
+# more than once: its Id adds the SHA-256 of the message, which differs for
+# each of those violations.
+finding_id(d, commit) := sprintf("grc-guardrails/%s/%s/%s/%s", [stack_name, commit, d.guardrail, d.target]) if d.guardrail != "GR-08"
+
+finding_id(d, commit) := sprintf("grc-guardrails/%s/%s/%s/%s/%s", [stack_name, commit, d.guardrail, d.target, crypto.sha256(d.msg)]) if d.guardrail == "GR-08"
 
 # The resource's Region is the deploy region. It is left out when the input
 # has no region, so the GR-06 failure for that input still becomes a finding.

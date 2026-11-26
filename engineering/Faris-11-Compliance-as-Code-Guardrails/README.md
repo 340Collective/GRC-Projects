@@ -170,7 +170,7 @@ for f in examples/gr-*/input.yaml; do echo "== $f"; /tmp/grc_opa/opa eval --fail
 Expected results:
 
 - `fmt` and `check` print nothing.
-- `opa test` reports `PASS: 24/24`.
+- `opa test` reports `PASS: 25/25`.
 - In the loop, each `*-pass` input exits 0 with no message, and each `*-fail` input exits 1 with one message that starts with its own guardrail ID, for example `GR-01 ExampleBucket: ...`.
 - With the T5 file loaded, `gr-01-fail` fails on GR-01 again, and `ignored_exceptions` lists the entry with the reason `expired`.
 

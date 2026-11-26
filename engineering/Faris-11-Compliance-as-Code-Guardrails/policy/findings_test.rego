@@ -38,3 +38,18 @@ test_no_findings_without_account_id if {
 test_no_findings_for_pass_input if {
 	count(findings_for(object.union(data["gr-01-pass"], run_fields))) == 0
 }
+
+# GR-08 fails once per open ingress rule, so one security group can give
+# several findings. Security Hub keeps one finding per Id, so no two findings
+# may share an Id.
+test_gr_08_findings_do_not_share_an_id if {
+	rules := [
+		{"IpProtocol": "tcp", "FromPort": 22, "ToPort": 22, "CidrIp": "0.0.0.0/0"},
+		{"IpProtocol": "tcp", "FromPort": 22, "ToPort": 22, "CidrIpv6": "::/0"},
+		{"IpProtocol": "tcp", "FromPort": 3389, "ToPort": 3389, "CidrIp": "0.0.0.0/0"},
+	]
+	open_rules := {"template": {"Resources": {"ExampleSecurityGroup": {"Properties": {"SecurityGroupIngress": rules}}}}}
+	fs := findings_for(object.union(object.union(data["gr-08-fail"], run_fields), open_rules))
+	count(fs) == 3
+	count({f.Id | some f in fs}) == count(fs)
+}
