@@ -1,0 +1,22 @@
+# Synthetic gate input for the project 11 guardrail gate: GR-08, failing case.
+# Placeholder names only. Never deployed; used by the gate and its tests.
+deploy:
+  region: us-east-1
+  stack: grc-example-gr-08
+  commit: example
+template:
+  AWSTemplateFormatVersion: "2010-09-09"
+  Description: Synthetic GR-08 failing example. SSH is open to 0.0.0.0/0.
+  Resources:
+    ExampleSecurityGroup:
+      Type: AWS::EC2::SecurityGroup
+      Properties:
+        GroupDescription: Synthetic example security group
+        SecurityGroupIngress:
+          - IpProtocol: tcp
+            FromPort: 22
+            ToPort: 22
+            CidrIp: 0.0.0.0/0
+        Tags:
+          - Key: owner
+            Value: example-team

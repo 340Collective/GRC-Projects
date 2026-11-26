@@ -1,0 +1,16 @@
+# Synthetic gate input for the project 11 guardrail gate: GR-05, failing case.
+# Placeholder names only. Never deployed; used by the gate and its tests.
+deploy:
+  region: us-east-1
+  stack: grc-example-gr-05
+  commit: example
+template:
+  AWSTemplateFormatVersion: "2010-09-09"
+  Description: Synthetic GR-05 failing example. A topic tagged only with grc-project.
+  Resources:
+    ExampleTopic:
+      Type: AWS::SNS::Topic
+      Properties:
+        Tags:
+          - Key: grc-project
+            Value: "11"

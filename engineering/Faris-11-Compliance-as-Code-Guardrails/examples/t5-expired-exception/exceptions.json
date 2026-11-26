@@ -1,0 +1,12 @@
+{
+  "guardrail_exceptions": [
+    {
+      "guardrail": "GR-01",
+      "resource": "grc-example-gr-01/ExampleBucket",
+      "reason": "Synthetic example for acceptance test T5",
+      "owner": "ISSM",
+      "approver": "ISSO",
+      "expires_on": "2026-10-31"
+    }
+  ]
+}

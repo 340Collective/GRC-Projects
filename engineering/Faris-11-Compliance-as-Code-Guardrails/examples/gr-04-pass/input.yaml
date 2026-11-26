@@ -1,0 +1,16 @@
+# Synthetic gate input for the project 11 guardrail gate: GR-04, passing case.
+# Placeholder names only. Never deployed; used by the gate and its tests.
+deploy:
+  region: us-east-1
+  stack: grc-example-gr-04
+  commit: example
+template:
+  AWSTemplateFormatVersion: "2010-09-09"
+  Description: Synthetic GR-04 passing example. An IAM user with no access key.
+  Resources:
+    ExampleUser:
+      Type: AWS::IAM::User
+      Properties:
+        Tags:
+          - Key: owner
+            Value: example-team
