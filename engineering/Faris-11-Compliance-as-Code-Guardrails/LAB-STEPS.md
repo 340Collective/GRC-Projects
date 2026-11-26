@@ -18,21 +18,21 @@ Track: engineering. You: Faris (ISSM). Partner: Adam (ISSO). Mirror: [non-engine
 
 ## Deploy
 
-1. Write `infrastructure/cloudformation/grc-guardrails.yaml` in this repo, in the build order from the architecture doc:
-   - Rego policy bundle with the first rules and the passing and failing example templates as its test suite
-   - CodeBuild gate stage before deploy
-   - violation reporter and the Security Hub hand-off
-   - Config proactive and custom rules with the rule evaluator
-   - exception file, expiry check, and CloudWatch alarms
+1. Build in slices, in the build order from the architecture doc. Slice 1 (as built, see [README.md, Build slice 1](README.md#build-slice-1)):
+   - the Rego gate, its example inputs, the exception file, and the ASFF findings output in [policy/](policy/), [examples/](examples/) and [exceptions.json](exceptions.json)
+   - the AWS managed Config rules in [infrastructure/cloudformation/grc-guardrails.yaml](../../infrastructure/cloudformation/grc-guardrails.yaml)
+   - the SCP outline in [SCP-OUTLINE.md](SCP-OUTLINE.md), not deployed, because this account is the organization's management account
+
+   Later slices, each by its own pull request: the CodeBuild gate stage before deploy, the violation reporter Lambda, Config proactive evaluation and custom rules, and CloudWatch alarms.
 2. Name every resource `grc-*`, tag KMS keys and APIs `grc-project`, attach the permissions boundary to every `grc-*` role, and put no secrets, emails, or account IDs in the template.
 3. Open a pull request to `main` in this repo; Rasheed does the code review (Maria as backup). Paste the `infrastructure/` checks from CONTRIBUTING.md section 4 (cfn-lint clean) in the pull request.
-4. After Adam's approval (he approves Faris-built work), deploy the `grc-guardrails` stack from this repo's clean `main` (equal to `origin/main`) with your GRC-Engineer seat and wait for `CREATE_COMPLETE`. Then tag that commit `live-YYYY-MM-DD` and push the tag.
+4. After Adam's approval (he approves Faris-built work), deploy the `grc-guardrails` stack from this repo's clean `main` (equal to `origin/main`) with your GRC-Engineer seat, the stack tag `grc-project=11`, and the `RequiredTagKey` and `EnableAccessKeyRule` values the ISSO decided, and wait for `CREATE_COMPLETE`. Then tag that commit `live-YYYY-MM-DD` and push the tag.
 
 ## Test
 
-1. Run the gate on the passing and failing example templates: the good one passes, and the bad one fails the build with the rule ID.
-2. Confirm one violation shows up in Security Hub as an ASFF finding, and reaches Jira through path 1.
-3. A Config rule flags a deliberately non-compliant test resource, and an expired exception fails the expiry check.
+1. Run the gate on the passing and failing example inputs with the commands in [README.md, Run the gate](README.md#run-the-gate): each passing input passes, and each failing input fails with its guardrail ID.
+2. After deploy (a human, post-merge step): build a gate input for one failing example with the real account ID in `deploy.account_id`, in a `/tmp` folder only, never in the repo. Run the `data.guardrails.findings` query on it, import the result with `aws securityhub batch-import-findings`, and confirm the finding shows up in Security Hub with the rule ID, resource, commit, and severity, and reaches Jira through path 1.
+3. After deploy: a Config rule flags a deliberately non-compliant test resource. The expired exception check is offline: the T5 commands in [README.md, Run the gate](README.md#run-the-gate) show that an expired exception fails the gate again.
 4. Prove each control from the architecture doc's security section holds:
    - KMS customer managed key for pipeline artifacts and gate reports.
    - One IAM role per component: CodeBuild can read the source and write reports only; the violation reporter can only call `BatchImportFindings`; the CloudFormation deploy role has no rights to change SCPs or Config.
