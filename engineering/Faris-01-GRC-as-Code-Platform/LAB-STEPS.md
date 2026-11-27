@@ -51,9 +51,9 @@ Track: engineering. You: Faris (ISSM). Partner: Jason (Internal Auditor). Mirror
 ## End-of-program teardown
 
 1. Not a Day 7 step. After sign-off `grc-platform` stays deployed and running in the shared system. Test cleanup is separate: after every test, delete the test data, restored copies, temporary users, and trial-only resources the test made. Run these steps only in the [end-of-program teardown](../../GOVERNANCE.md#end-of-program-teardown).
-2. Empty every `grc-*` bucket, including all object versions and delete markers.
+2. Empty every bucket owned by the stack you delete in step 3 (for example, a bucket the project stack created), including all object versions and delete markers. Do not empty the staging bucket or the foundation evidence bucket here: step 4 does both.
 3. Delete `grc-platform` from clean `main` and wait for `DELETE_COMPLETE`. Keep `grc-foundation` while any later phase still uses it.
-4. Empty and delete the foundation staging bucket (`FoundationStagingBucket`), after every project stack that reads its packages is gone. Its Retain policy keeps the bucket when the stack is deleted, so first empty every object version and delete marker, then delete the bucket. Do this before step 5.
+4. After every consumer stack is gone (step 3 and every other project stack that reads the staging bucket's packages), empty and delete the foundation staging bucket (`FoundationStagingBucket`). Its Retain policy keeps the bucket when the stack is deleted, so first empty every object version and delete marker, then delete the bucket. Then empty the foundation evidence bucket (`FoundationEvidenceBucket`), including all object versions and delete markers. Both buckets must be empty before step 5.
 5. Delete `grc-foundation` from clean `main` and wait for `DELETE_COMPLETE`. It is the last `grc-*` stack deleted.
 6. Turn off the Config recorder, Security Hub, GuardDuty, Inspector, and Audit Manager if this build turned them on.
 7. Record teardown evidence where the ISSM designates, outside git, and note it on the project item.
