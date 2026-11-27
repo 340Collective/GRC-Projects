@@ -35,4 +35,4 @@ What stays running in the shared system: nothing from this build. No stack, no s
 Pending: Adam's RESULTS.md and sign-off on #79.
 Sign-off: pending. Partner comment on the Final report item ("Accepted by: Adam", or findings).
 Validation: pending. Adam's validation comment on the Final report item, added before merge.
-Phase assessment: not yet. Jason's phase assessment item does not exist yet.
+Phase assessment: not yet. The assessor's phase assessment item does not exist yet.

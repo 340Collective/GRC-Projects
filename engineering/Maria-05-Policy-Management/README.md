@@ -5,7 +5,7 @@
 | Project | 05 340 Collective Policy Management |
 | Your role | Faris (ISSM), builder by owner takeover on 2026-11-27 (see #33). Maria (Automation Engineer), code reviewer, in place of building. |
 | Your partner | Adam (ISSO) |
-| Reviewer or validator | Code review: Rasheed. Sign-off and validation: Adam, on the Final report item, with a link to his results. Final approval: Faris, who merges. |
+| Reviewer or validator | Code review: Maria (takeover 2026-11-27, see #223); backup: Rasheed. Sign-off and validation: Adam, on the Final report item, with a link to his results. Final approval: Faris, who merges. |
 | Phase | Phase 5, 1 point (S) |
 | Week | Week 5, Nov 16 to 22, 2026 |
 | Jira epic | [GRC-6](https://340collective.atlassian.net/browse/GRC-6) |
