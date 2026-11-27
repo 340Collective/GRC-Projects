@@ -111,6 +111,7 @@ The pattern is defined once in `grc-foundation.yaml` and reused by later builds.
 | --- | --- | --- |
 | FR-33 | `grc-foundation` stays up while any later phase uses it. It is the last `grc-*` project stack deleted. | At the end-of-program teardown, the CloudFormation stack list shows every other `grc-*` project stack deleted before `grc-foundation`. |
 | FR-34 | The ISSE, as named backup, can run or finish the foundation if the ISSM is out. | The ISSE's walkthrough note on the project item (Partner test step 1). |
+| FR-35 | The stack creates one versioned, private `grc-*` staging bucket for Lambda code packages: all four Block Public Access settings on, ACLs off, SSE-KMS with the foundation key, and no lifecycle rule, so every object version is kept. Its DeletionPolicy and UpdateReplacePolicy are both `Retain`, so deleting the stack leaves the bucket for the end-of-program teardown to empty and delete (LAB-STEPS). | The two `Retain` lines and the bucket's versioning and encryption settings in the merged template on GitHub, pointed out in the pull request. |
 
 ## 3. Security and compliance targets
 

@@ -3,7 +3,8 @@
 # Creates the two things every later grc-* build reuses: one customer
 # managed KMS key tagged grc-project, and the reusable temporary evidence
 # bucket pattern (versioned, private, SSE-KMS, no Object Lock, short
-# lifecycle). See FOUNDATION-REQUIREMENTS.md (FR-1 to FR-34) and
+# lifecycle). It also creates one retained staging bucket for Lambda code
+# packages (FR-35). See FOUNDATION-REQUIREMENTS.md (FR-1 to FR-35) and
 # GOVERNANCE.md ("Dependencies between builds"): grc-foundation stays up
 # for the whole program and is the last grc-* stack deleted (FR-33).
 #
@@ -26,7 +27,9 @@ Description: >-
   GRC Projects shared foundation: one customer managed KMS key tagged
   grc-project, and the reusable temporary evidence bucket pattern (versioned,
   private, SSE-KMS, no Object Lock, 30/7/1 day lifecycle). Every later grc-*
-  build reuses this key and this bucket pattern.
+  build reuses this key and this bucket pattern. It also creates one
+  retained staging bucket for Lambda code packages (versioned, private,
+  SSE-KMS, no lifecycle expiry).
 
 Parameters:
   EnableBucketKey:
@@ -109,6 +112,35 @@ Resources:
         - Key: grc-project
           Value: foundation
 
+  # Lambda code packages. No lifecycle rule, so every object version is kept
+  # and a pinned version stays available. Retain keeps the bucket when the
+  # stack is deleted; the LAB-STEPS.md teardown empties and deletes it.
+  FoundationStagingBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BucketName: !Sub "grc-staging-foundation-${AWS::AccountId}"
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: aws:kms
+              KMSMasterKeyID: !Ref FoundationKey
+            BucketKeyEnabled: !Ref EnableBucketKey
+      VersioningConfiguration:
+        Status: Enabled
+      Tags:
+        - Key: grc-project
+          Value: foundation
+
 Outputs:
   FoundationKeyArn:
     Description: ARN of the shared foundation KMS key (grc-project=foundation).
@@ -122,3 +154,8 @@ Outputs:
       FR-28). Later project stacks copy this bucket pattern into their own
       templates rather than reference this output.
     Value: !Ref FoundationEvidenceBucket
+  FoundationStagingBucketName:
+    Description: >-
+      Name of the foundation's staging bucket for Lambda code packages.
+      Retained on stack delete.
+    Value: !Ref FoundationStagingBucket

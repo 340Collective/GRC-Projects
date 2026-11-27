@@ -52,9 +52,11 @@ Track: engineering. You: Faris (ISSM). Partner: Jason (Internal Auditor). Mirror
 
 1. Not a Day 7 step. After sign-off `grc-platform` stays deployed and running in the shared system. Test cleanup is separate: after every test, delete the test data, restored copies, temporary users, and trial-only resources the test made. Run these steps only in the [end-of-program teardown](../../GOVERNANCE.md#end-of-program-teardown).
 2. Empty every `grc-*` bucket, including all object versions and delete markers.
-3. Delete `grc-platform` from clean `main` and wait for `DELETE_COMPLETE`. Keep `grc-foundation` while any later phase still uses it, and delete it last.
-4. Turn off the Config recorder, Security Hub, GuardDuty, Inspector, and Audit Manager if this build turned them on.
-5. Record teardown evidence where the ISSM designates, outside git, and note it on the project item.
+3. Delete `grc-platform` from clean `main` and wait for `DELETE_COMPLETE`. Keep `grc-foundation` while any later phase still uses it.
+4. Empty and delete the foundation staging bucket (`FoundationStagingBucket`), after every project stack that reads its packages is gone. Its Retain policy keeps the bucket when the stack is deleted, so first empty every object version and delete marker, then delete the bucket. Do this before step 5.
+5. Delete `grc-foundation` from clean `main` and wait for `DELETE_COMPLETE`. It is the last `grc-*` stack deleted.
+6. Turn off the Config recorder, Security Hub, GuardDuty, Inspector, and Audit Manager if this build turned them on.
+7. Record teardown evidence where the ISSM designates, outside git, and note it on the project item.
 
 ## Day 7
 
