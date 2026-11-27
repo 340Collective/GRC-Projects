@@ -1,5 +1,7 @@
 # 340 Collective Policy Management - Lab Steps (engineering)
 
+Note: The Deploy and Test sections describe the target AWS build and are deferred. The 2026-11-27 offline build is in README.md, Offline build.
+
 Build and test the 340 Collective Policy Management design on AWS, then hand it to operation as part of the running shared system. It is removed only in the end-of-program teardown. 340 Collective is the subject organization.
 
 Track: engineering. You: Maria (Automation Engineer). Partner: Adam (ISSO). Mirror: [non-engineering/Adam-05-Policy-Management/LAB-STEPS.md](../../non-engineering/Adam-05-Policy-Management/LAB-STEPS.md). General guide: [shared/labs/README.md](../../shared/labs/README.md).
