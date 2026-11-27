@@ -76,4 +76,4 @@ Results go in RESULTS.md under Test results.
 This repo is public. No account IDs, ARNs, real resource names or email addresses. Reports committed here are sanitized.
 
 ## 10. Sign-off
-Day 7: the ISSE commits FINAL-REPORT.md. the ISSO compares it with RESULTS.md and signs off on the Final report item ("Accepted by: the ISSO", or findings). the ISSM merges after sign-off.
+Day 7: the ISSE commits FINAL-REPORT.md. The ISSO compares it with RESULTS.md and signs off on the Final report item ("Accepted by: <first name>", or findings). The ISSM merges after sign-off.
