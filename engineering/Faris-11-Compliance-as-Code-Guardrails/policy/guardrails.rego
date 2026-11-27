@@ -317,9 +317,16 @@ unexpired(e) if time.now_ns() < time.add_date(expiry_start_ns(e), 0, 0, 1)
 # date does not move the limit, so a later run cannot extend an exception.
 within_max_duration(e) if expiry_start_ns(e) <= time.add_date(approved_ns(e), 0, 0, max_exception_days)
 
+# The run date (UTC) must fall between approved_on and expires_on, inclusive.
+# approved_on_started compares the run time with midnight UTC of approved_on.
+approved_on_started(e) if approved_ns(e) <= time.now_ns()
+expires_after_approval(e) if expiry_start_ns(e) >= approved_ns(e)
+
 valid_exception(e) if {
 	complete(e)
+	approved_on_started(e)
 	unexpired(e)
+	expires_after_approval(e)
 	within_max_duration(e)
 }
 
@@ -339,6 +346,21 @@ ignored_exceptions contains {"exception": e, "reason": "unparseable approved_on"
 	some e in exceptions
 	complete(e)
 	not approved_ns(e)
+}
+
+ignored_exceptions contains {"exception": e, "reason": "not yet approved on the run date"} if {
+	some e in exceptions
+	complete(e)
+	approved_ns(e)
+	not approved_on_started(e)
+}
+
+ignored_exceptions contains {"exception": e, "reason": "expires before approved_on"} if {
+	some e in exceptions
+	complete(e)
+	expiry_start_ns(e)
+	approved_ns(e)
+	not expires_after_approval(e)
 }
 
 # REQUIREMENTS.md section 3: an expired exception fails the build again.

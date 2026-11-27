@@ -39,6 +39,15 @@ denied_on(case, exception_list, date) := ids if {
 		with time.now_ns as now
 }
 
+# Guardrail IDs the gate denies for an input with an exception list, on a UTC
+# run time given as RFC 3339.
+denied_at(case, exception_list, timestamp) := ids if {
+	now := time.parse_rfc3339_ns(timestamp)
+	ids := {d.guardrail | some d in guardrails.deny} with input as case
+		with data.guardrail_exceptions as exception_list
+		with time.now_ns as now
+}
+
 # Reasons the gate gives for the exceptions it ignores, on a run date given as
 # YYYY-MM-DD.
 ignored_on(exception_list, date) := reasons if {
@@ -141,6 +150,39 @@ test_exception_unparseable_approved_on_ignored if {
 	e := object.union(approved_exception, {"approved_on": "2026/11/20"})
 	denied_with(data["gr-01-fail"], [e]) == {"GR-01"}
 	ignored([e]) == {"unparseable approved_on"}
+}
+
+# An exception applies only from approved_on, inclusive. An exception approved
+# after the run date does not waive the failure on that run.
+test_exception_approved_after_run_date_not_applied if {
+	e := object.union(approved_exception, {"approved_on": "2026-11-28"})
+	denied_on(data["gr-01-fail"], [e], "2026-11-27") == {"GR-01"}
+	ignored_on([e], "2026-11-27") == {"not yet approved on the run date"}
+}
+
+# An exception applies on its expires_on date, inclusive, and not the day after.
+test_exception_applied_on_approved_on_and_expires_on if {
+	e := object.union(approved_exception, {"approved_on": "2026-11-20", "expires_on": "2026-12-31"})
+	denied_on(data["gr-01-fail"], [e], "2026-11-20") == set()
+	ignored_on([e], "2026-11-20") == set()
+	denied_on(data["gr-01-fail"], [e], "2026-12-31") == set()
+	ignored_on([e], "2026-12-31") == set()
+	denied_on(data["gr-01-fail"], [e], "2027-01-01") == {"GR-01"}
+}
+
+# The run date is UTC, so a run late on expires_on still applies the exception.
+test_exception_applied_late_on_expires_on_utc if {
+	e := object.union(approved_exception, {"approved_on": "2026-11-20", "expires_on": "2026-12-31"})
+	denied_at(data["gr-01-fail"], [e], "2026-12-31T23:59:59Z") == set()
+}
+
+# An expires_on earlier than approved_on never applies.
+test_exception_expires_before_approved_not_applied if {
+	e := object.union(approved_exception, {"approved_on": "2026-11-20", "expires_on": "2026-11-19"})
+	denied_on(data["gr-01-fail"], [e], "2026-11-10") == {"GR-01"}
+	"expires before approved_on" in ignored_on([e], "2026-11-10")
+	denied_on(data["gr-01-fail"], [e], "2026-11-20") == {"GR-01"}
+	"expires before approved_on" in ignored_on([e], "2026-11-20")
 }
 
 # GR-06 fails closed when the input has no region.

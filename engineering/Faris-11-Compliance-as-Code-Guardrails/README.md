@@ -139,7 +139,8 @@ Every file in [examples/](examples/) is synthetic and was never deployed. Each i
 - All seven fields must be non-empty strings. REQUIREMENTS.md section 3 names six. `approved_on` is the seventh: the date the ISSO approved the exception, and the 90-day limit counts from it. Section 3 does not name it yet, so the gate requires it until the ISSO updates section 3.
 - `resource` is the target key: `<deploy.stack>/<LogicalId>`, or `<deploy.stack>` alone for GR-06. An exception waives a violation only when `guardrail` and `resource` both match.
 - `expires_on` is a UTC date and is the last valid day.
-- The gate ignores an entry that has a missing field, a date that does not parse, a date that has passed, or an `expires_on` more than 90 days after `approved_on`. It lists each ignored entry in `data.guardrails.ignored_exceptions` with the reason, and the violation fails the gate again.
+- An exception applies only when the UTC run date falls between `approved_on` and `expires_on`, inclusive.
+- The gate ignores an entry that has a missing field, a date that does not parse, an `approved_on` after the run date, an `expires_on` before `approved_on`, a date that has passed, or an `expires_on` more than 90 days after `approved_on`. It lists each ignored entry in `data.guardrails.ignored_exceptions` with the reason, and the violation fails the gate again.
 - Config does not read this file. An excepted resource stays NON_COMPLIANT in Config and Security Hub, and the exception file is the record that explains it.
 
 ### Run the gate
@@ -170,7 +171,7 @@ for f in examples/gr-*/input.yaml; do echo "== $f"; /tmp/grc_opa/opa eval --fail
 Expected results:
 
 - `fmt` and `check` print nothing.
-- `opa test` reports `PASS: 30/30`.
+- `opa test` reports `PASS: 34/34`.
 - In the loop, each `*-pass` input exits 0 with no message, and each `*-fail` input exits 1 with one message per failing resource. Each message starts with its own guardrail ID, for example `GR-01 ExampleBucket: ...`. `gr-05-backup-fail` gives two GR-05 messages, one for the plan and one for the vault.
 - With the T5 file loaded, `gr-01-fail` fails on GR-01 again, and `ignored_exceptions` lists the entry with the reason `expired`.
 
