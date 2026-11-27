@@ -1,0 +1,4 @@
+# Synthetic roster. Roles or first names only, one per line.
+Collaborator 1
+Collaborator 2
+Collaborator 3
