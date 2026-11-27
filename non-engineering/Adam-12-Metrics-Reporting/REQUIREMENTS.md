@@ -33,7 +33,7 @@ Metrics use counts and rates only, never names, emails or evidence content.
 
 Each metric definition stores: ID, source, query, unit, target, thresholds, owner. Definitions are data, so a threshold change is a reviewed change.
 
-Metric owner for all metrics: ISSO (Adam). ISSM (Faris) is informed of every red.
+Metric owner for all metrics: the ISSO. The ISSM is informed of every red.
 
 ## 4. Build requirements (ISSE)
 1. A daily run calculates every metric in section 3 from its source.
@@ -60,4 +60,4 @@ Results go in RESULTS.md under Test results.
 This repo is public. Board pack exports are sanitized: no account IDs, ARNs, real resource names, personal emails or client data.
 
 ## 8. Sign-off
-Day 7: the ISSE commits FINAL-REPORT.md. the ISSO compares it with RESULTS.md and signs off on the Final report item ("Accepted by: the ISSO", or findings). the ISSM merges after sign-off.
+Day 7: the ISSE commits FINAL-REPORT.md. The ISSO compares it with RESULTS.md and signs off on the Final report item ("Accepted by: <first name>", or findings). The ISSM merges after sign-off.
