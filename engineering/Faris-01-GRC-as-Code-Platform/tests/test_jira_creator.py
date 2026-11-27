@@ -292,6 +292,28 @@ class JiraCreatorTestCase(unittest.TestCase):
             self.fail(f"handler raised {type(error).__name__}: {error}")
         return output.getvalue()
 
+    def results(self, output):
+        """The results list from the printed line, or None when the output is not that line."""
+        try:
+            return json.loads(output)["results"]
+        except (ValueError, KeyError, TypeError):
+            return None
+
+    def record(self):
+        return self.table.items.get(DEDUP_HASH, {})
+
+    def reset_fakes(self):
+        self.table.items.clear()
+        self.timeline.clear()
+        self.jira.replies.clear()
+        self.jira.calls.clear()
+
+    def first_index(self, predicate):
+        return next((i for i, entry in enumerate(self.timeline) if predicate(entry)), None)
+
+    def creates(self):
+        return [call for call in self.jira.calls if call[1] == "/rest/api/3/issue"]
+
     def seed(self, **fields):
         item = {
             "finding_hash": DEDUP_HASH,
@@ -324,6 +346,196 @@ class JiraOffTests(JiraCreatorTestCase):
         self.assertEqual(item["times_seen"], 2)
         self.assertEqual(item["status"], "OPEN")
         self.assertEqual(item["jira_ticket_id"], "")
+
+
+class JiraOffWriteTests(JiraCreatorTestCase):
+    site_url = ""
+
+    def test_jira_off_new_record_write_is_conditional(self):
+        self.run_handler(synthetic_finding())
+        puts = [entry for entry in self.timeline if entry[0] == "put_item"]
+        self.assertEqual(puts, [("put_item", "attribute_not_exists(finding_hash)")])
+
+
+class ClaimTests(JiraCreatorTestCase):
+    def test_new_finding_is_claimed_before_create(self):
+        self.jira.script(ok({"key": "GRC-10"}))
+        self.run_handler(synthetic_finding())
+        claim = self.first_index(lambda e: e == ("put_item", "attribute_not_exists(finding_hash)"))
+        create = self.first_index(lambda e: e == ("jira", "POST", "/rest/api/3/issue"))
+        self.assertIsNotNone(claim, "the new record was not written with a conditional put")
+        self.assertIsNotNone(create, "no create call was made")
+        self.assertLess(claim, create)
+        self.assertEqual(self.record().get("status"), "OPEN")
+        self.assertEqual(self.record().get("jira_ticket_id"), "GRC-10")
+
+    def test_overlapping_invocation_during_create_creates_no_second_ticket(self):
+        self.jira.on_first_post = lambda: self.run_handler(synthetic_finding())
+        self.jira.script(ok({"key": "GRC-10"}), ok({"key": "GRC-11"}))
+        self.run_handler(synthetic_finding())
+        self.assertEqual(len(self.creates()), 1)
+
+    def test_fresh_claim_blocks_second_invocation_without_jira_call(self):
+        self.seed(status="CLAIMED", version=1, claimed_at=NOW - 10, external_id=EXTERNAL_ID,
+                  jira_ticket_id="", last_jira_error="")
+        self.jira.script(ok({"key": "GRC-10"}))
+        output = self.run_handler(synthetic_finding())
+        self.assertEqual(self.jira.calls, [])
+        self.assertEqual(self.results(output), [{"action": "skipped-in-flight", "ticket": "none"}])
+
+    def test_failed_conditional_write_rereads_and_never_creates(self):
+        self.seed(status="OPEN", version=1, jira_ticket_id="GRC-5", external_id=EXTERNAL_ID, last_jira_error="")
+        self.table.hide_next_reads = 1
+        self.jira.script(ok({"key": "GRC-10"}), ok({}))
+        self.run_handler(synthetic_finding())
+        self.assertEqual(self.creates(), [])
+        comments = [c for c in self.jira.calls if c[1] == "/rest/api/3/issue/GRC-5/comment"]
+        self.assertEqual(len(comments), 1)
+
+    def test_claim_past_lease_becomes_uncertain_and_waits_for_settle(self):
+        self.seed(status="CLAIMED", version=1, claimed_at=NOW - 600, external_id=EXTERNAL_ID,
+                  jira_ticket_id="", last_jira_error="")
+        self.jira.script(ok({"key": "GRC-10"}))
+        first = self.run_handler(synthetic_finding())
+        self.assertEqual(self.jira.calls, [])
+        self.assertEqual(self.record().get("status"), "UNCERTAIN")
+        self.assertEqual(self.record().get("version"), 2)
+        self.assertEqual(self.results(first), [{"action": "lease-expired", "ticket": "none"}])
+        with mock.patch.object(self.index, "now_epoch", lambda: NOW + 60):
+            second = self.run_handler(synthetic_finding())
+        self.assertEqual(self.jira.calls, [])
+        self.assertEqual(self.results(second), [{"action": "uncertain-awaiting-settle", "ticket": "none"}])
+
+
+class UncertainTests(JiraCreatorTestCase):
+    def test_create_timeout_is_recorded_uncertain_without_retry_or_exception(self):
+        self.jira.script(timeout(), ok({"key": "GRC-11"}), ok({}))
+        output = self.run_handler(synthetic_finding())
+        self.assertEqual([c[:2] for c in self.jira.calls], [("POST", "/rest/api/3/issue")])
+        self.assertEqual(self.record().get("status"), "UNCERTAIN")
+        self.assertIn("uncertain_at", self.record())
+        self.assertEqual(self.record().get("last_jira_error"), "TimeoutError")
+        self.assertEqual(self.results(output), [{"action": "uncertain", "ticket": "none"}])
+        self.assertEqual(len(output.strip().splitlines()), 1)
+        for marker in ("SYNTHETIC-TITLE-MARKER", TOKEN, EMAIL, "synthetic:resource/1", "SYNTHETIC-JIRA-ERROR-BODY"):
+            self.assertNotIn(marker, output)
+
+    def test_unknown_create_response_is_uncertain(self):
+        cases = {
+            "http-503": (http_error(503), "HTTP-503"),
+            "2xx-not-json": (ok_raw(b"SYNTHETIC-NON-JSON-BODY"), "JSONDecodeError"),
+            "2xx-without-key": (ok({"id": "10001"}), "no-key"),
+        }
+        for name, (reply, code) in cases.items():
+            with self.subTest(name):
+                self.reset_fakes()
+                self.jira.script(reply, ok({"key": "GRC-12"}))
+                self.run_handler(synthetic_finding())
+                self.assertEqual(len(self.creates()), 1)
+                self.assertEqual(self.record().get("status"), "UNCERTAIN")
+                self.assertIn("uncertain_at", self.record())
+                self.assertEqual(self.record().get("last_jira_error"), code)
+
+    def test_refused_create_is_rejected(self):
+        self.jira.script(http_error(400), ok({"key": "GRC-13"}))
+        output = self.run_handler(synthetic_finding())
+        self.assertEqual(len(self.creates()), 1)
+        self.assertEqual(self.record().get("status"), "REJECTED")
+        self.assertEqual(self.record().get("last_jira_error"), "HTTP-400")
+        self.assertEqual(self.results(output), [{"action": "rejected", "ticket": "none"}])
+
+    def test_uncertain_record_untouched_before_settle_window(self):
+        self.seed(status="UNCERTAIN", version=2, uncertain_at=NOW - 60, external_id=EXTERNAL_ID,
+                  jira_ticket_id="", last_jira_error="HTTP-503")
+        self.jira.script(ok({"key": "GRC-14"}))
+        output = self.run_handler(synthetic_finding())
+        self.assertEqual(self.jira.calls, [])
+        self.assertEqual(self.record().get("status"), "UNCERTAIN")
+        self.assertEqual(self.record().get("version"), 2)
+        self.assertEqual(self.results(output), [{"action": "uncertain-awaiting-settle", "ticket": "none"}])
+
+    def test_reconcile_claims_then_searches_and_adopts_existing_ticket(self):
+        self.seed(status="UNCERTAIN", version=2, uncertain_at=NOW - 3600, external_id=EXTERNAL_ID,
+                  jira_ticket_id="", last_jira_error="HTTP-503")
+        self.jira.script(ok({"issues": [{"key": "GRC-9"}]}), ok({"key": "GRC-99"}))
+        self.run_handler(synthetic_finding())
+        claim = self.first_index(lambda e: e[0] == "update_item" and e[2] is not None)
+        search = self.first_index(lambda e: e == ("jira", "POST", "/rest/api/3/search/jql"))
+        self.assertIsNotNone(claim, "no conditional claim was written")
+        self.assertIsNotNone(search, "no reconcile search was made")
+        self.assertLess(claim, search)
+        self.assertEqual(self.creates(), [])
+        self.assertEqual(self.record().get("status"), "OPEN")
+        self.assertEqual(self.record().get("jira_ticket_id"), "GRC-9")
+
+    def test_reconcile_finds_nothing_after_settle_and_creates_one_labelled_ticket(self):
+        self.seed(status="UNCERTAIN", version=2, uncertain_at=NOW - 3600, external_id=EXTERNAL_ID,
+                  jira_ticket_id="", last_jira_error="HTTP-503")
+        self.jira.script(ok({"issues": []}), ok({"key": "GRC-10"}))
+        self.run_handler(synthetic_finding())
+        self.assertEqual([c[1] for c in self.jira.calls], ["/rest/api/3/search/jql", "/rest/api/3/issue"])
+        self.assertIn(EXTERNAL_ID, self.jira.calls[0][2]["jql"])
+        fields = self.jira.calls[1][2]["fields"]
+        self.assertIn(EXTERNAL_ID, fields["labels"])
+        self.assertIn(f"External ID: {EXTERNAL_ID}", json.dumps(fields["description"]))
+        self.assertEqual(self.record().get("status"), "OPEN")
+        self.assertEqual(self.record().get("jira_ticket_id"), "GRC-10")
+
+    def test_failed_reconcile_search_creates_nothing_and_restores_status(self):
+        for status in ("UNCERTAIN", "REJECTED"):
+            with self.subTest(status=status):
+                self.reset_fakes()
+                fields = {"status": status, "version": 2, "external_id": EXTERNAL_ID,
+                          "jira_ticket_id": "", "last_jira_error": "HTTP-503"}
+                if status == "UNCERTAIN":
+                    fields["uncertain_at"] = NOW - 3600
+                self.seed(**fields)
+                self.jira.script(http_error(503), ok({"key": "GRC-15"}))
+                output = self.run_handler(synthetic_finding())
+                self.assertEqual(self.creates(), [])
+                self.assertEqual(self.record().get("status"), status)
+                self.assertEqual(self.results(output), [{"action": "reconcile-failed", "ticket": "none"}])
+
+    def test_two_invocations_reconciling_one_record_create_one_ticket(self):
+        self.seed(status="UNCERTAIN", version=2, uncertain_at=NOW - 3600, external_id=EXTERNAL_ID,
+                  jira_ticket_id="", last_jira_error="HTTP-503")
+        second = {}
+        self.jira.on_first_post = lambda: second.update(output=self.run_handler(synthetic_finding()))
+        self.jira.script(ok({"issues": []}), ok({"key": "GRC-16"}), ok({"key": "GRC-17"}))
+        self.run_handler(synthetic_finding())
+        self.assertEqual(len(self.creates()), 1)
+        self.assertEqual(self.results(second.get("output", "")), [{"action": "skipped-in-flight", "ticket": "none"}])
+
+    def test_comment_failure_is_recorded_without_retry(self):
+        self.seed(status="OPEN", version=1, jira_ticket_id="GRC-5", external_id=EXTERNAL_ID, last_jira_error="")
+        self.jira.script(timeout(), ok({}), ok({}))
+        output = self.run_handler(synthetic_finding())
+        comments = [c for c in self.jira.calls if c[1] == "/rest/api/3/issue/GRC-5/comment"]
+        self.assertEqual(len(comments), 1)
+        self.assertEqual(self.creates(), [])
+        self.assertEqual(self.record().get("comment_status"), "UNCERTAIN")
+        self.assertEqual(self.results(output), [{"action": "sighted", "ticket": "GRC-5"}])
+
+
+class ExternalIdTests(JiraCreatorTestCase):
+    def test_external_id_follows_documented_scheme(self):
+        self.jira.script(ok({"key": "GRC-20"}), ok({"key": "GRC-21"}))
+        self.run_handler(synthetic_finding())
+        fields = self.creates()[0][2]["fields"]
+        self.assertIn(EXTERNAL_ID, fields["labels"])
+        self.assertIn(f"External ID: {EXTERNAL_ID}", json.dumps(fields["description"]))
+        self.assertEqual(self.record().get("external_id"), EXTERNAL_ID)
+        self.table.items.clear()
+        self.run_handler(synthetic_finding())
+        self.assertIn(EXTERNAL_ID, self.creates()[1][2]["fields"]["labels"])
+
+        no_id = synthetic_finding()
+        del no_id["Id"]
+        self.reset_fakes()
+        self.jira.script(ok({"key": "GRC-22"}))
+        self.run_handler(no_id)
+        expected = "grc01-" + hashlib.sha256(("dedup|" + DEDUP_HASH).encode("utf-8")).hexdigest()
+        self.assertIn(expected, self.creates()[0][2]["fields"]["labels"])
 
 
 if __name__ == "__main__":
