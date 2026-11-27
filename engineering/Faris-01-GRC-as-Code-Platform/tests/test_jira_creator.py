@@ -184,6 +184,22 @@ def ok_raw(raw):
     return lambda request: FakeResponse(raw)
 
 
+def search_reply(*keys):
+    """A search reply with one issue per key. As in Jira, an issue has a key only when the request names the key field."""
+
+    def reply(request):
+        wanted = json.loads(request.data).get("fields", ["id"])
+        issues = []
+        for number, key in enumerate(keys):
+            issue = {"id": str(10000 + number)}
+            if "key" in wanted:
+                issue["key"] = key
+            issues.append(issue)
+        return FakeResponse(json.dumps({"issues": issues}).encode("utf-8"))
+
+    return reply
+
+
 def http_error(code):
     def reply(request):
         raise urllib.error.HTTPError(request.full_url, code, "synthetic", {}, io.BytesIO(ERROR_BODY))
@@ -314,6 +330,9 @@ class JiraCreatorTestCase(unittest.TestCase):
     def creates(self):
         return [call for call in self.jira.calls if call[1] == "/rest/api/3/issue"]
 
+    def searches(self):
+        return [call for call in self.jira.calls if call[1] == "/rest/api/3/search/jql"]
+
     def seed(self, **fields):
         item = {
             "finding_hash": DEDUP_HASH,
@@ -406,6 +425,19 @@ class ClaimTests(JiraCreatorTestCase):
         self.assertEqual(self.jira.calls, [])
         self.assertEqual(self.results(second), [{"action": "uncertain-awaiting-settle", "ticket": "none"}])
 
+    def test_legacy_open_record_without_version_is_claimed_before_create(self):
+        # A record written while Jira was off has no version. Turning Jira on claims it before the create.
+        self.seed(status="OPEN", jira_ticket_id="", last_jira_error="")
+        self.jira.script(ok({"key": "GRC-18"}))
+        self.run_handler(synthetic_finding())
+        claim = self.first_index(lambda e: e[0] == "update_item" and e[2] is not None)
+        create = self.first_index(lambda e: e == ("jira", "POST", "/rest/api/3/issue"))
+        self.assertIsNotNone(claim, "no conditional claim was written")
+        self.assertIsNotNone(create, "no create call was made")
+        self.assertLess(claim, create)
+        self.assertEqual(self.record().get("status"), "OPEN")
+        self.assertEqual(self.record().get("jira_ticket_id"), "GRC-18")
+
 
 class UncertainTests(JiraCreatorTestCase):
     def test_create_timeout_is_recorded_uncertain_without_retry_or_exception(self):
@@ -457,13 +489,14 @@ class UncertainTests(JiraCreatorTestCase):
     def test_reconcile_claims_then_searches_and_adopts_existing_ticket(self):
         self.seed(status="UNCERTAIN", version=2, uncertain_at=NOW - 3600, external_id=EXTERNAL_ID,
                   jira_ticket_id="", last_jira_error="HTTP-503")
-        self.jira.script(ok({"issues": [{"key": "GRC-9"}]}), ok({"key": "GRC-99"}))
+        self.jira.script(search_reply("GRC-9"), ok({"key": "GRC-99"}))
         self.run_handler(synthetic_finding())
         claim = self.first_index(lambda e: e[0] == "update_item" and e[2] is not None)
         search = self.first_index(lambda e: e == ("jira", "POST", "/rest/api/3/search/jql"))
         self.assertIsNotNone(claim, "no conditional claim was written")
         self.assertIsNotNone(search, "no reconcile search was made")
         self.assertLess(claim, search)
+        self.assertEqual(self.searches()[0][2].get("fields"), ["key"])
         self.assertEqual(self.creates(), [])
         self.assertEqual(self.record().get("status"), "OPEN")
         self.assertEqual(self.record().get("jira_ticket_id"), "GRC-9")

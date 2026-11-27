@@ -19,6 +19,16 @@ Each finding gets an external ID. It is the key that a reconcile search uses to 
 
 The hash keeps the value to letters, digits, and hyphens, so it works as a label and inside a JQL string. A label needs no Jira admin setup. A custom field would need a field ID that the repo cannot hold. The same finding always gives the same value.
 
+## Reconcile search
+
+A reconcile search runs `POST /rest/api/3/search/jql` with this body:
+
+- `jql`: `project = "<JIRA_PROJECT_KEY>" AND labels = "<external_id>"`
+- `maxResults`: 5
+- `fields`: `["key"]`
+
+Jira's enhanced search returns only issue IDs unless the request names fields. The `fields` property of this operation, in Atlassian's Jira Cloud platform OpenAPI spec (https://dac-static.atlassian.com/cloud/jira/platform/swagger-v3.v3.json), is an array of strings whose default is `id`. The spec says "By default, this resource returns IDs only." Without `fields`, a found ticket would have no key, and the function could not adopt it. The function reads the key from the first entry of `issues`. A reply with no key is an error, `no-key`.
+
 ## Record fields
 
 | Field | Meaning |

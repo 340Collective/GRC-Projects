@@ -469,7 +469,9 @@ Resources:
           def find_ticket(external_id):
               """Returns the key of the project's ticket with this label, or None when Jira lists none."""
               jql = f'project = "{JIRA_PROJECT_KEY}" AND labels = "{external_id}"'
-              found = jira_request("POST", "/rest/api/3/search/jql", {"jql": jql, "maxResults": 5})
+              # Jira's search returns only issue IDs unless the request names fields, so the key is asked for by name.
+              search = {"jql": jql, "maxResults": 5, "fields": ["key"]}
+              found = jira_request("POST", "/rest/api/3/search/jql", search)
               issues = found.get("issues") if isinstance(found, dict) else None
               if not isinstance(issues, list):
                   # Only a list, even an empty one, is an answer. Any other reply could hide a ticket.
