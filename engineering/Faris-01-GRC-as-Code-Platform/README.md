@@ -100,6 +100,8 @@ Faris builds the shared foundation in Phase 1, before any other build, and every
 | [ASFF-Control-Matrix-Indexed.xlsx](../../non-engineering/Jason-01-GRC-as-Code-Platform/ASFF-Control-Matrix-Indexed.xlsx) | Control matrix mapping controls to framework requirements carried in ASFF `Compliance.RelatedRequirements` |
 | [FOUNDATION-REQUIREMENTS.md](FOUNDATION-REQUIREMENTS.md) | Shared foundation requirements (Design step 1) with acceptance checks, control mapping, and open questions, for the ISSO to accept at the Day 1 kickoff (GRC-30) |
 | [LAB-STEPS.md](LAB-STEPS.md) | Engineering lab steps: design, deploy, test, partner test, end-of-program teardown |
+| [JIRA-CREATOR.md](JIRA-CREATOR.md) | Jira creator: claim before Jira calls, uncertain outcomes, external ID scheme, Jira off by default, operator notes |
+| `lambda/`, `tools/`, `tests/` | Jira creator source (the template's inline code is generated from `lambda/index.py`), the inline-code generator, and the unit tests |
 | [Partner lab steps](../../non-engineering/Jason-01-GRC-as-Code-Platform/LAB-STEPS.md) | The partner's non-engineering lab steps and records, kept current by the partner |
 
 ## Regenerate the diagram
