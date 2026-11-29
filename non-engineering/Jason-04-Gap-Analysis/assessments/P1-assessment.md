@@ -1,10 +1,15 @@
-<img width="1024" height="768" alt="image" src="https://github.com/user-attachments/assets/e6330168-92b7-403d-8e29-31ea665419bb" /># Phase 1 assessment (Internal Auditor)
+# Phase 1 assessment (Internal Auditor)
 
 **Status:** Draft for review. Not an approval.
+
 **Assessor:** Jason (Internal Auditor)
+
 **Phase:** P1, Oct 19 to 25, 2026
+
 **Assessed:** Nov 21, 2026 (late; due during P2)
+
 **Repository state:** main at 26e59d8
+
 **Tracking:** Jira GRC-107 (Assess Phase 1)
 
 ## 1. Scope and method
