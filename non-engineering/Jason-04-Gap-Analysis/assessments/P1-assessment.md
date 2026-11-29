@@ -1,4 +1,4 @@
-<img width="1024" height="768" alt="image" src="https://github.com/user-attachments/assets/e6330168-92b7-403d-8e29-31ea665419bb" /># Phase 1 assessment (Internal Auditor)
+# Phase 1 assessment (Internal Auditor)
 
 **Status:** Draft for review. Not an approval.
 **Assessor:** Jason (Internal Auditor)
