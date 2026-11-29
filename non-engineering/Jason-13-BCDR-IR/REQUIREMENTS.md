@@ -1,15 +1,15 @@
 # Project 13: BC/DR and Incident Response Requirements
 
 **Organization:** 340 Collective  
-**Document status:** Draft version 0.2. Ready for technical feasibility review; not accepted  
+**Document status:** Version 0.3 (amendment). Version 0.2 was accepted by Faris on 25 October 2026 (PR #170, merged 1 November 2026). The v0.3 changes in section 9 are pending acceptance  
 **Prepared by:** Jason Stone (Internal Auditor / partner)  
 **Engineering reviewer:** Rasheed Jimoh  
-**Requirements acceptance:** Faris (pending)  
-**Date:** 20 October 2026  
+**Requirements acceptance:** Faris. v0.2 accepted 25 October 2026; v0.3 amendment pending  
+**Date:** v0.2 20 October 2026; v0.3 3 December 2026  
 **Repository location:** `non-engineering/Jason-13-BCDR-IR/REQUIREMENTS.md`  
 **Project record:** https://github.com/340Collective/GRC-Projects/issues/41
 
-> This working draft is for asynchronous consultation only. Proposed RTO/RPO values, scope, and acceptance criteria are subject to engineering feasibility review and Faris's acceptance. No deployment or implementation is authorized by this draft.
+> v0.3 keeps every v0.2 requirement unless section 9 changes it. Section 9 answers the engineering response to the v0.2 open questions (engineering/Rasheed-13-BCDR-IR/docs/REQUIREMENTS-REVIEW-RESPONSE.md and TIMING-DESIGN.md, merged with #176 on 7 November 2026). Items marked **Decision needed** are for Faris; they are not settled by this document.
 
 ## 1. Purpose and objectives
 
@@ -110,14 +110,109 @@ Rasheed to provide an accessible demonstration and sanitized evidence for Jason 
 
 | Item | Owner | Current state |
 | --- | --- | --- |
-| Draft requirements and acceptance criteria | Jason | Prepared for review |
-| Technical scope, feasibility, and budget assessment | Rasheed | Pending |
+| Draft requirements and acceptance criteria | Jason | v0.2 accepted 25 Oct; v0.3 amendment submitted |
+| Technical scope, feasibility, and budget assessment | Rasheed | Answered at design level (#176 docs, 3 Nov) |
 | Alignment on recovery objectives and tabletop scenario | Jason and Rasheed | Pending |
-| Requirements acceptance and PR merge | Faris | Pending |
-| Engineering build and code review | Rasheed / Maria | Not authorized by this draft |
+| Requirements acceptance and PR merge | Faris | v0.2 done; v0.3 pending |
+| Engineering build and code review | Rasheed / Maria | Build merged 7 Nov (#176); not deployed as of 29 Nov; builder's draft report in #201 |
 | Partner test results, tabletop, and BC/DR record | Jason | After build and exercise |
 | Validation / final project approval | Adam / Faris | Later project stage |
 
 **Handling:** The GitHub repository is public. Never publish account IDs, ARNs, real resource names, personal emails, credentials, client data, or raw incident evidence. Keep sensitive operational evidence in an approved restricted location and refer to sanitized summaries in the repository.
 
 **Submission note:** Submitted by pull request within Jason's non-engineering folder, as confirmed by Faris on Issue #41 (Oct 21, 2026). Faris accepts the requirements and merges the PR; the author does not merge their own PR. Do not update Jira manually unless directed.
+
+## 9. Version 0.3 amendment
+
+### 9.1 Two RTO clocks: component and service
+
+Section 2 defines service RTO: from the interruption to the point the service or data is usable again. The build measures something narrower, and both are valid if they are kept apart.
+
+| Measure | Clock starts | Clock stops | What it shows |
+| --- | --- | --- | --- |
+| Component RTO | Test start recorded by the controller (the simulated interruption) | The single validation completion instant, captured after integrity, configuration and recovered marker checks | One synthetic source can be restored and validated in time |
+| Service RTO | The interruption | The website or client data is usable again (service recovery level in section 2) | The business service is back |
+
+Requirements:
+
+1. Component results are reported as component results. A component pass is never recorded as a service RTO pass.
+2. The validation completion instant is the only stop point for component RTO. A completed restore job, an API success, or a polling guard is not a stop point.
+3. The one hour polling guard and three hour workflow timeout are lab limits. Reaching either is a failed or incomplete test, recorded with its reason. It is not a measured RTO.
+4. Service RTO for client data and the website stays untested in this build. The acceptance record lists it under "remains untested".
+
+### 9.2 Component RTO and RPO thresholds
+
+The build tests two synthetic components (a DynamoDB table and an S3 bucket). Rasheed recommends treating both as client data components against the 4 hour RTO and 24 hour RPO.
+
+Requirement for acceptance testing: each component passes if its component RTO is at most 14,400 seconds and its marker age RPO is at most 86,400 seconds, both measured per section 9.1.
+
+**Decision needed (Faris):** whether this is enough, or whether each component gets a smaller share of the 4 hour budget because a real client data recovery would restore several components in sequence. Option A: each component tested against the full 4 hours (simple; overstates readiness). Option B: each component tested against half, 2 hours (stricter; closer to a real sequence).
+
+**Partner recommendation (Jason): Option B, 7,200 seconds per component.** A real client data recovery restores more than one component, often one after another, so a component that uses the whole 4 hours leaves nothing for the rest. Testing against half shows margin instead of assuming it. The RPO threshold stays 86,400 seconds, because marker age does not add up across components the way restore time does.
+
+Until Faris decides, the acceptance test records each component RTO against both thresholds (7,200 and 14,400 seconds), so the test does not need to be repeated once the decision is made.
+
+### 9.3 RPO and backup cadence
+
+The engineering timing analysis (TIMING-DESIGN.md) shows that with one backup a day, the newest recoverable marker can be up to about 29 hours old at some interruption times (24 hour interval, plus 1 hour marker lead, plus up to 4 hours for the backup to start and complete). A 24 hour RPO is therefore not met at every interruption time with daily backups. Twice daily backups give about 18 hours in the same worst case.
+
+Requirements:
+
+1. Every measured marker age RPO above 86,400 seconds is a finding, whatever the cadence.
+2. A scheduled test that happens to fall in a favorable window (for example a 09:00 test recovering the same day's marker) shows the test passed. It does not show the 24 hour RPO holds at any time. The acceptance record says so.
+
+**Decision needed (Faris):** Option A: approve twice daily synthetic backups and marker refresh as a limited exception to GOVERNANCE's "daily or slower" rule, with the 15 minute cleanup monitor disclosed, subject to the budget check in 9.6. Option B: keep daily backups and record a risk acceptance that the 24 hour RPO can be exceeded by up to about 5 hours. Option C: change the component RPO to 30 hours for this lab. The business objective in section 2 stays 24 hours under every option.
+
+### 9.4 Evidence retention
+
+Requirements:
+
+1. DR reports, baselines and IR or tabletop records stay readable at least until the end of program teardown (finishing 18 January 2027), so partner testing, integration week and the final assessments can use them.
+2. EvidenceRetentionDays has no default and must be set before deployment. A value of about 100 days, as proposed in the 06 discussion, meets requirement 1 for any test run from now on.
+3. Event pinned original versions stay readable for the same period, so a later consumer can verify the exact version it was sent.
+4. Anything longer than GOVERNANCE's general 30 day evidence expiry is an exception and is recorded before use.
+
+**Decision needed (Faris):** approve the retention value and the exception to the 30 day rule.
+
+### 9.5 Detection sources
+
+| Source | Status for this build | Requirement |
+| --- | --- | --- |
+| Backup, workflow and validation outcomes | Built (alarms and findings) | Live alarm receipt and Jira routing shown in the forced failure test |
+| CloudTrail | Account trail exists, is multi-region and is logging (Internal Auditor console check, 21 November 2026) | Show the evidence collector reads the records it relies on |
+| GuardDuty | Not enabled (Internal Auditor console check, 29 November 2026); planned for 15 with owner approval | Recorded as deferred; the IR plan gives an interim manual check |
+| Google Workspace and Stripe alerts | Outside AWS | Covered by the IR plan and tabletop as manual procedures, not automation |
+| AWS Config (shared with 06) | Existing account recorder | Not counted as a 13 detection integration |
+
+Requirement: each deferral is listed in the final report with its interim procedure. No source is reported as covered unless a test or record shows it.
+
+### 9.6 Approver separation and cost
+
+Requirements:
+
+1. The IR approver is a different person from the operator who starts the runbook. Proposed: Rasheed operates; Faris approves. **Decision needed (Faris):** confirm the approver role.
+2. Evidence of separation is a negative test: the operator cannot approve their own quarantine or release step. Sanitized approve, reject and timeout outcomes are kept. Role labels only in the repository.
+3. Before the live test, the final report records the program forecast, the 13 incremental estimate, and the headroom left under the USD 10 cap. On 21 November 2026 the account budget showed USD 2.12 spent and USD 2.38 forecast for November; 13's provisional reserve is USD 3 a month before Inspector scanning.
+
+### 9.7 Status of the v0.2 open questions (section 7)
+
+| # | Question | Status |
+| --- | --- | --- |
+| 1 | Feasibility of 4h/24h and 8h/24h | Answered for components; RPO cadence risk found (9.3) |
+| 2 | Resources covered and excluded | Answered: two synthetic components; website and full service excluded |
+| 3 | How RTO/RPO are computed | Answered; clocks defined in 9.1 |
+| 4 | Forced failure to Jira | Designed; needs the live test |
+| 5 | Evidence for the assessment | Answered at design level; live evidence after deployment |
+| 6 | Blockers | Deployment not done as of 29 November; decisions in 9.2 to 9.6 open |
+| 7 | Human approvals | Designed (approval step before sandbox changes); approver to confirm (9.6) |
+
+### 9.8 Live test: run or defer
+
+Partner decision (29 November 2026, on #228): run the live component test if `grc-bcdr` is deployed by 7 December 2026. Otherwise defer it: the partner records findings on #111, and 13 is reported as not tested on AWS, with the builder's local checks (#201) as the only evidence. Either way the results go in RESULTS.md in this folder.
+
+### 9.9 Change log
+
+| Version | Date | Change |
+| --- | --- | --- |
+| 0.2 | 20 Oct 2026 | Draft for feasibility review; accepted by Faris 25 Oct 2026 |
+| 0.3 | 3 Dec 2026 | Records v0.2 acceptance; adds component and service RTO clocks, component thresholds, RPO cadence options, evidence retention, detection deferrals, approver separation, cost check, and the live test run or defer decision |
