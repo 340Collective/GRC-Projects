@@ -1,16 +1,21 @@
-<img width="1024" height="768" alt="image" src="https://github.com/user-attachments/assets/e6330168-92b7-403d-8e29-31ea665419bb" /># Phase 1 assessment (Internal Auditor)
+# Phase 1 assessment (Internal Auditor)
 
 **Status:** Draft for review. Not an approval.
+
 **Assessor:** Jason (Internal Auditor)
+
 **Phase:** P1, Oct 19 to 25, 2026
+
 **Assessed:** Nov 21, 2026 (late; due during P2)
+
 **Repository state:** main at 26e59d8
+
 **Tracking:** Jira GRC-107 (Assess Phase 1)
 
 ## 1. Scope and method
 
 - **Scope:** AWS only. The ISSM limited assessments to AWS and excluded GitHub on Oct 21 (#41). GitHub process items are listed separately in section 6 as observations, not findings.
-- **Projects:** Shared foundation (Faris, partner Adam), 06 Evidence Automation (Maria, partner Adam), 13 BC/DR and IR (Rasheed, partner Jason), 14 Identity and Access (Abdifatah, partner Adam).
+- **Projects:** Shared foundation (engineer Faris, partner Adam), 06 Evidence Automation (engineer Maria, partner Adam), 13 BC/DR and IR (engineer Rasheed, partner Jason), 14 Identity and Access (engineer Abdifatah, partner Adam).
 - **Partner assessed:** I wrote the 13 requirements and am the 13 partner. My assessment of 13 is partner assessed, so readers should weigh it with that in mind.
 - **Method:** Read only AWS console review in us-east-1, Nov 21 to 22, 2026, using the Internal Auditor IAM user. That user is not the GRC-Auditor seat described in GOVERNANCE: it has the AWS managed ReadOnlyAccess policy, no permissions boundary, and console access without MFA. Reported to the ISSM on Nov 22. Because the assessor does not review his own access, this is reported, not assessed as a finding here. Services checked: CloudFormation, CloudTrail, AWS Config, S3, Billing and Cost Management, IAM, EC2, AWS Artifact.
 - **Limits:** Cost and usage data was not visible to the auditor role (see A1). Project 14 is mostly Okta, which is outside AWS.
@@ -73,7 +78,7 @@ No AWS stack for 14 exists in the full stack list. The 14 build is Okta based, w
 **A6 (medium). Project keys are driving cost while the shared key does not exist.** The Nov 1 to 9 anomaly's root cause is AWS Key Management Service: USD 0.27 actual against USD 0.02 expected (USD 0.25 impact). It began the day the 06 stack was created, and the 06 evidence bucket uses its own customer managed key. Linking the anomaly to that key is an assumption, but the size fits one key at about USD 1 a month. GOVERNANCE names per project keys as the largest fixed cost (USD 13 to 16 a month if each build has its own) and says sharing the foundation key brings this to about USD 1. The foundation key is not deployed (F-01), so later builds have no shared key to use.
 *Action:* deploy the foundation key before more builds deploy, and have new builds use it instead of their own.
 
-**A7 (medium). A stack is deployed that is not in the repository.** The stack grc-uar-sim-users-6 (created Oct 24) is running, but the repository has templates only for users stacks 1 to 5, on main or any branch. GOVERNANCE requires deploys only from this repository's clean main. The stack also creates a synthetic IAM user named after a team member (with a deny all boundary, no password and no keys, per its description). It belongs to project 08 (Phase 2); recorded here because it is an account level control gap.
+**A7 (medium). A stack is deployed that is not in the repository.** A sixth UAR simulation users stack (created Oct 24) is running, but the repository has templates only for users stacks 1 to 5, on main or any branch. GOVERNANCE requires deploys only from this repository's clean main. The stack also creates a synthetic IAM user named after a team member (with a deny all boundary, no password and no keys, per its description). It belongs to project 08 (Phase 2); recorded here because it is an account level control gap.
 *Action:* commit the template by pull request or delete the stack, and use a synthetic name.
 *Action:* whoever has billing access records the root cause on the program record.
 
@@ -108,7 +113,7 @@ Excluded from findings per the Oct 21 scope decision. Listed so they are not los
 | Billing home and Cost Anomaly Detection | Nov 21 | Cost data denied; 1 budget OK; 3 anomalies in 90 days; alert at USD 100 and 40 percent |
 | S3 bucket list and tags | Nov 21 | 12 buckets; 2 program buckets untagged and not in code |
 | S3 evidence bucket (06) | Nov 21 | Public access blocked, SSE-KMS, tagged, lifecycle expiry enabled |
-| CloudFormation, full stack list (21 stacks) | Nov 21 | No grc-foundation, grc-bcdr, grc-platform or 14 stack; grc-uar-sim-users-6 present, not in repo |
+| CloudFormation, full stack list (21 stacks) | Nov 21 | No grc-foundation, grc-bcdr, grc-platform or 14 stack; a sixth UAR simulation users stack present, not in repo |
 | Budgets | Nov 21 | 1 budget, USD 10, USD 2.12 actual, USD 2.38 forecast, 1 action on standby |
 | Anomaly root cause (Nov 1 to 9) | Nov 21 | AWS Key Management Service, USD 0.25 impact |
 
