@@ -1,6 +1,8 @@
 # Final report: Shared foundation (part of 01 GRC-as-Code Platform)
 
-Engineer: Faris (ISSM). Partner: Adam (ISSO), who also validates. Build week: Week 1, Oct 19 to 25, 2026 (Phase 1). Jira epic: GRC-30.
+Engineer: ISSM. Partner: ISSO, who also validates. Build week: Week 1, Oct 19 to 25, 2026 (Phase 1). Jira epic: GRC-30.
+
+This is the foundation's report. The 01 platform's report is `FINAL-REPORT.md` in this folder (pull request #225), under its own Final report item, #63.
 
 Status: draft. The template is merged (#177), but the foundation stack is not deployed: a read-only check on 2026-11-26 (UTC) found no stack. Every deploy, test, and verification result below is marked **[PLACEHOLDER]**, to fill in after the deploy. Nothing in this draft is a test result, a sign-off, or an approval.
 
@@ -24,6 +26,8 @@ Controls, as mapped in FOUNDATION-REQUIREMENTS.md section 3 (ASFF `SecurityContr
 | Change control and roles | `CCF-CHG-01`, `CCF-CHG-02`, `CCF-CHG-02.2`, `CCF-HRS-11`, `CCF-CPL-02`, `CCF-HRS-03`, `CCF-PRM-05`, `CCF-RSK-03` | FR-1 to FR-10, FR-34 |
 
 Whether each control operates depends on the deploy and the tests below.
+
+Pull request #213 is open and not merged, and it is not deployed. It takes the key policy principal from `AWS::Partition` (the fix this report's section 4 flags) and adds a versioned, private staging bucket for Lambda packages (FR-35). The ISSO validated #213 at head 321685e on 2026-11-28 ([comment](https://github.com/340Collective/GRC-Projects/pull/213#issuecomment-7233810211)). The ISSE approved head 321685e on 2026-11-30 ([review](https://github.com/340Collective/GRC-Projects/pull/213#pullrequestreview-6105583443)). The sections 4 to 6 figures describe the template on `main` at 1788670, not #213, unless they say otherwise.
 
 ## 2. Before (manual)
 
@@ -59,7 +63,7 @@ Requirement status (FR numbers from FOUNDATION-REQUIREMENTS.md):
 | Status | Requirements | Basis |
 | --- | --- | --- |
 | Met in the merged template or in #177, evidence still needed after deploy | FR-1, FR-2, FR-4, FR-11 to FR-14, FR-16, FR-17, FR-19 to FR-23, FR-25, FR-26, FR-31 | Template content and #177. FR-4: #177 pastes the four `infrastructure/` checks. FR-17: #177 changed only the foundation template and the stack map |
-| Open in the review chain | FR-3, FR-5, FR-6 | FR-3: #177 has no approving code review (the only blocking review was dismissed). FR-5: the template holds no secrets, emails, or account IDs, but #177 says its secrets and identifier check was not run, so the output FR-5 asks for is not on the pull request. FR-6: no final approval is recorded |
+| Open in the review chain | FR-3, FR-5, FR-6 | FR-3: #177 has no approving code review (the only blocking review was dismissed). The ISSE's review of the current template is on #213: approved 9680232 on 2026-11-26 ([review](https://github.com/340Collective/GRC-Projects/pull/213#pullrequestreview-6079804318)), then approved head 321685e on 2026-11-30 ([review](https://github.com/340Collective/GRC-Projects/pull/213#pullrequestreview-6105583443)). #213 is not merged, so FR-3 stays open until it is. FR-5: the template holds no secrets, emails, or account IDs, but #177 says its secrets and identifier check was not run, so the output FR-5 asks for is not on the pull request. FR-6: no final approval is recorded |
 | Need the deploy or the tests | FR-7 to FR-10, FR-15, FR-18, FR-24, FR-27, FR-29, FR-30, FR-32, FR-34 | **[PLACEHOLDER]** Results from the deploy, tests T-1 to T-5, and walkthrough P-1 |
 | End of program | FR-28, FR-33 | The end-of-program teardown |
 
@@ -112,10 +116,10 @@ Requirements acceptance: the ISSO accepted FOUNDATION-REQUIREMENTS.md with condi
 
 Partner results: [non-engineering/Adam-Foundation/RESULTS.md](../../non-engineering/Adam-Foundation/RESULTS.md). The ISSO writes it; the engineer does not. So far it holds only the template headings. **[PLACEHOLDER]**
 
-Sign-off: **[PLACEHOLDER]** Link to the ISSO's comment on the Final report item, #49 ("Accepted by: <first name>", or findings).
+Sign-off: **[PLACEHOLDER]** Link to the ISSO's comment on the Final report item, #49 ("Accepted by: <first name>", or findings). This comes after the deploy and the tests.
 
 Validation: **[PLACEHOLDER]** Link to the ISSO's validation comment on #49. Add it before merge.
 
-Final approval: **[PLACEHOLDER]** FR-6 needs it before the deploy, as the ISSO's approval comment on #49, under today's GOVERNANCE.md. Pull request #204 proposes that the ISSM gives final approval on his own builds; FR-6 names the ISSO until it is changed.
+Final approval: **[PLACEHOLDER]** The ISSM records final approval on this pull request, as a comment, by the exception in GOVERNANCE.md. That is not given yet. FR-6 separately requires the ISSO's approval before the deploy, as a comment on #49. The ISSO's conditional approval of `grc-foundation` is on #49, dated 2026-11-28 ([comment](https://github.com/340Collective/GRC-Projects/issues/49#issuecomment-7243990538)). Its four conditions are not all met, so this report does not treat the stack as approved for creation.
 
 Phase assessment: the Internal Auditor's [Phase 1 assessment](../../non-engineering/Jason-04-Gap-Analysis/assessments/P1-assessment.md) (PR #190, phase assessment item #121) records finding F-01: the foundation stack is not deployed.
