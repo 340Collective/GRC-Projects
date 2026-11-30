@@ -1,6 +1,6 @@
 # Final report: 13 BC/DR and Incident Response Compliance
 
-**Builder's draft, 24 November 2026.** The build is merged. No live restore, incident-response exercise or project sign-off is evidenced.
+**Builder's draft, updated 29 November 2026.** The build is merged. No live restore, incident-response exercise or project sign-off is evidenced.
 
 Engineer: Rasheed (ISSE). Partner: Jason (Internal Auditor). Planned build week: 19 to 25 October 2026. Jira epic: GRC-14. Project: [#41](https://github.com/340Collective/GRC-Projects/issues/41). Final report item: [#111](https://github.com/340Collective/GRC-Projects/issues/111).
 
@@ -8,7 +8,7 @@ Engineer: Rasheed (ISSE). Partner: Jason (Internal Auditor). Planned build week:
 
 [Build PR #176](https://github.com/340Collective/GRC-Projects/pull/176) merged on 7 November. It adds synthetic DynamoDB and S3 backups, isolated restores, integrity and timing checks, and approval-gated incident response runbooks. The [auditor's 21 November check](https://github.com/340Collective/GRC-Projects/issues/111#issuecomment-7054633141) found no project stack in us-east-1. The [merged Phase 1 assessment](https://github.com/340Collective/GRC-Projects/pull/190) records that neither the project stack nor the shared foundation stack was present at that check. No later deployment or live test is recorded on #111.
 
-The [23 November request to the ISSM](https://github.com/340Collective/GRC-Projects/issues/111#issuecomment-7110610281) asks whether to keep the 23 to 25 November test window or defer it. No reply is recorded on #111 as of this draft. If the tests are deferred, link the scope decision and carry the untested items forward; a deferral does not demonstrate recovery.
+Jason [recorded the run-or-defer decision on #111](https://github.com/340Collective/GRC-Projects/issues/111#issuecomment-7251918694): run the live component test if `grc-bcdr` is deployed by 7 December 2026; otherwise the partner records findings there and the report states that the project was not tested on AWS. His [requirements amendment, #235](https://github.com/340Collective/GRC-Projects/pull/235), is proposed. It does not approve deployment settings or establish a recovery result.
 
 The scope is component recovery. Neither website availability nor end-to-end client-data recovery has been demonstrated. Control mappings for 06 remain [proposed](docs/CONTINUE-BUILD.md); there is no verified ASFF control result.
 
@@ -22,9 +22,11 @@ The merged template defines daily backups, a quarterly restore workflow, validat
 
 | Decision before deployment | Engineering recommendation and trade-off |
 | --- | --- |
-| Component targets | Confirm or revise 4h RTO / 24h RPO for each synthetic client-data component. The separate 8h/24h website objective needs a service test. |
-| Backup and monitor schedules | Prefer twice-daily backups with paired marker refresh if the ISSM approves the extra runs and cost. Even on a successful daily schedule, the recovered marker can approach 29h old; the twice-daily model gives about 18h under the same job-window assumptions. Neither is a measured RPO. Decide separately on the 15-minute monitor. See [timing design](docs/TIMING-DESIGN.md). |
-| Original evidence retention | Set the number of days that the exact report versions must remain readable. Thirty days does not span quarterly tests. About 100 days could support comparison but increases storage; the [06 planning agreement](https://github.com/340Collective/GRC-Projects/pull/175#issuecomment-6570155183) covers its receiving prefix, not the originals. |
+| Component targets | Jason recommends a 2h component RTO within the 4h client-data service objective. Faris must decide whether to use 2h or the full 4h per component. The business RPO remains 24h; the separate 8h/24h website objective needs a service test. |
+| Backup and monitor schedules | Prefer twice-daily backups with paired marker refresh if the ISSM approves the extra runs and cost. Even on a successful daily schedule, the recovered marker can approach 29h old; the twice-daily model gives about 18h under the same job-window assumptions. Neither is a measured RPO. The other options in #235 are daily backups with a recorded risk acceptance or a 30h component-only RPO with the 24h business objective retained. Record the decision on the 15-minute cleanup monitor too. See [timing design](docs/TIMING-DESIGN.md). |
+| Original evidence retention | Set the number of days that the exact report versions must remain readable. Thirty days does not span quarterly tests. About 100 days could support comparison but increases storage; the [06 planning agreement](https://github.com/340Collective/GRC-Projects/pull/175#issuecomment-6570155183) covers its receiving prefix, not the originals. Faris selects the value for the originals. |
+
+The [conditional foundation approval on #49](https://github.com/340Collective/GRC-Projects/issues/49#issuecomment-7243990538) does not create the key or staging bucket. For the ZIP use the deployed foundation outputs `FoundationKeyArn` and `FoundationStagingBucketName`. Jason proposes a different person for operation and IR approval; Faris must confirm the approver role.
 
 Before creating the stack, verify the approved shared key and its permissions, the uploaded ZIP's exact object version, the working Jira connection and webhook, the independent IR approver, and the subscribed alarm topic. Record the target decision and schedule start. The optional 06/07 receivers can wait for integration. Deploy using the [change-set procedure](../../infrastructure/README.md) from clean main after any approved template changes have merged.
 
@@ -41,7 +43,7 @@ For each component, measure RTO from test start through completion of validation
 ## 5. Evidence
 
 - [Engineering re-review at fc8cedc](https://github.com/340Collective/GRC-Projects/pull/176#pullrequestreview-5763257609): cfn-lint clean, AWS template validation OK, 48,480 bytes, 122 offline tests passed.
-- On 24 November the builder reproduced the [runtime package](docs/SOURCE-AND-BUILD.md) in a temporary directory. The ZIP contained all 10 source modules, byte for byte, and its digest matched the generated manifest. No upload or AWS operation was part of this check.
+- On 24 November the builder reproduced the [runtime package](docs/SOURCE-AND-BUILD.md) in a temporary directory. The ZIP contained all 10 source modules, byte for byte, and its digest matched the generated manifest. No upload or AWS operation was part of this check. On 29 November the staged ZIP was checked against the ten source blobs on current `main`; the ZIP is 15,313 bytes and has the digest below. There is no S3 object version yet.
 
 | Build artifact at [the reviewed revision](https://github.com/340Collective/GRC-Projects/commit/fc8cedcd63af24bc7240f746a602e3638145e514) | SHA-256 |
 | --- | --- |
@@ -61,4 +63,4 @@ The local packaging check removed its temporary files and created no cloud resou
 
 ## 8. Sign-off
 
-The partner has [reported status only](https://github.com/340Collective/GRC-Projects/issues/111#issuecomment-7054633141). Partner results, sign-off or findings, ISSO validation and final approval are pending. Link the partner's own results and decisions on [#111](https://github.com/340Collective/GRC-Projects/issues/111) after independent testing. The [Phase 1 assessment](https://github.com/340Collective/GRC-Projects/pull/190) is tracked on [#121](https://github.com/340Collective/GRC-Projects/issues/121); it does not sign off this project.
+The partner has [recorded the test or deferral checkpoint](https://github.com/340Collective/GRC-Projects/issues/111#issuecomment-7251918694). Partner results, sign-off or findings, ISSO validation and final approval are pending. Link the partner's own results and decisions on [#111](https://github.com/340Collective/GRC-Projects/issues/111) after independent testing. The [Phase 1 assessment](https://github.com/340Collective/GRC-Projects/pull/190) is tracked on [#121](https://github.com/340Collective/GRC-Projects/issues/121); it does not sign off this project.
