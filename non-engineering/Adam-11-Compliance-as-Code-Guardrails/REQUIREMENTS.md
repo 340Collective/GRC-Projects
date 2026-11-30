@@ -22,8 +22,9 @@ Prevent non-compliant AWS changes before they deploy, and detect any that slip t
 SCPs need an AWS Organization. If the account is not in one, the SCP layer is recorded as planned and the Rego gate plus Config rules carry the prevention.
 
 ## 3. Exceptions
-- Every exception needs: guardrail ID, resource, reason, owner, approver, and expiry date.
-- Approver: **ISSO (Adam)**. Maximum duration: **90 days**; renewal needs a new approval.
+- Every exception needs: guardrail ID, resource, reason, owner, approver, approval date (`approved_on`), and expiry date.
+- Approver: **ISSO (Adam)**. Maximum duration: **90 days**, counted from the approval date; renewal needs a new approval.
+- An exception applies only from the approval date through the expiry date, inclusive (UTC).
 - An expired exception fails the build again, and the ISSO flags it on the project item.
 
 ## 4. Build requirements (Faris)
