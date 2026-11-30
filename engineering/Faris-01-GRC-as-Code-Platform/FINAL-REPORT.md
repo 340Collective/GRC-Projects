@@ -10,17 +10,25 @@ Project item: #29. Final report item: #63. Shared foundation final report item: 
 
 ## 1. Summary
 
-Project 01 has two parts. The shared foundation is the base every later `grc-*` stack uses. The 01 platform is the GRC-as-Code pipeline that turns AWS Security Hub findings into one ASFF finding per event, routes them through EventBridge, and records them in a DynamoDB dedup table.
+Project 01 has two parts. The shared foundation is the base every later `grc-*` stack uses. Its own report is `FOUNDATION-FINAL-REPORT.md` in this folder (pull request #206), under the foundation's Final report item, #49. This report covers the 01 platform: the GRC-as-Code pipeline that turns AWS Security Hub findings into one ASFF finding per event, routes them through EventBridge, and records them in a DynamoDB dedup table.
 
-What is on `main` today:
+What is on `main` (commit 1dd4e71, 2026-11-28):
 
-- The shared foundation template, `infrastructure/cloudformation/grc-foundation.yaml`, merged in #177. Its key policy principal uses the hardcoded `aws` partition. Pull request #213 changes that line to `AWS::Partition`, and it is open with changes requested by the ISSE reviewer. It is not on `main`.
-- The 01 platform template, `infrastructure/cloudformation/grc-platform.yaml`, merged in #179. This is the core slice. The Jira creator Lambda is in the template, but Jira is off by default: with `JiraSiteUrl` empty, the Lambda makes no Jira call and reads no SSM parameter.
+- The 01 platform template, `infrastructure/cloudformation/grc-platform.yaml`, merged in #179. This is the core slice.
+- The deferred Jira slice, merged in #230 as 1dd4e71 on 2026-11-28. It adds an atomic claim on the DynamoDB dedup table before any Jira call, a recorded uncertain outcome with no blind retry, and a 22-test suite in this folder. The Jira creator Lambda is in the template, but Jira is off by default: with `JiraSiteUrl` empty, the Lambda makes no Jira call and reads no SSM parameter. #230 merged before its code review and its ISSO validation were recorded. Both were requested and are still open on #230.
+- The shared foundation template, `infrastructure/cloudformation/grc-foundation.yaml`, merged in #177. Its key policy principal still hardcodes the `aws` partition. It is not on `main`: the fix and a staging bucket for Lambda packages are in #213. The ISSO validated #213 at head 321685e on 2026-11-28. The ISSE approved that head on 2026-11-30. #213 is not merged.
 - The 01 design documents and lab steps in this folder.
 
-What is in flight and not on `main`:
+Nothing is deployed. The `grc-platform` stack does not exist, so no merged code runs anywhere yet.
 
-- The deferred Jira slice, issue #219. It adds an atomic claim on the DynamoDB dedup table before any Jira call, a recorded uncertain outcome with no blind retry, and a unit test set that runs inside the folder. No pull request is open for it. The branch `feat/01-jira-slice` exists on origin only.
+Open before any change that sets `JiraSiteUrl` (see #219 and the comment on #230):
+
+1. Redirect risk: urllib follows an HTTP 302 reply to a POST and resends the Authorization header. Fix it, or accept it on the record.
+2. Four missing tests: finding-hash stability, SLA hours by severity, ticket payload control IDs and SLA deadline, and no secret in any log output. Deadline for these tests: 2026-12-31.
+3. The Jira activation tests, which #219 says are required before Jira is enabled.
+4. A decision on who can read the Jira project. Tickets carry finding titles and resource ARNs.
+
+The ISSE's post-merge review of #230 found two more cases. A new ticket for an existing finding gets a later deadline than the stored finding, and the ticket omits a supplied ASFF control ID. A local fix passes all 27 tests, and it is not merged. The recommended route is a follow-up pull request, with Jira still off.
 
 Deferred, not built in this build:
 
@@ -28,13 +36,11 @@ Deferred, not built in this build:
 - The SLA-breach cron.
 - The Jira project-event path.
 
-Known gaps and limits:
+Other known gaps and limits:
 
-- `grc-platform` is not deployed.
-- Jira is off by default. Tickets are not created until `JiraSiteUrl` and the token parameter are set and the Jira slice is merged.
-- The approval webhook and the SLA-breach cron are deferred.
+- `grc-platform` is not deployed, and nothing live has been tested.
+- The seven unit tests from the scratch harness were not moved into this folder. The ISSM's waiver on #219 (2026-11-26) covers this build only.
 - The partner's 01 requirements file, `REQUIREMENTS.md` in the Internal Auditor's folder, is missing from `main`. The foundation requirements are in `FOUNDATION-REQUIREMENTS.md` in this folder.
-- Nothing live has been tested.
 
 Status against the GOVERNANCE.md build rule: the build is not complete. This report is a draft for the partner and the ISSO to review before the stack is deployed and tested.
 
@@ -48,9 +54,11 @@ What runs now, once deployed:
 
 - Security Hub findings are normalized to ASFF and sent through EventBridge to the platform's handler.
 - The handler records each finding in the DynamoDB dedup table, so a repeated finding does not create a second record.
-- Jira is off. Nothing is sent to Jira until the Jira slice is merged and the Jira settings are set.
+- Jira is off. The Jira slice is on `main` (#230), but nothing is sent to Jira until `JiraSiteUrl` and the token parameter are set. Setting them waits on the open items in section 1.
 
-Frequency and recipients: to fill in after deploy. Jira ticket creation for HIGH and CRITICAL findings applies only after the Jira slice is merged and enabled.
+Not built yet, so nothing runs for them: the Jira approval webhook, the SLA-breach cron, and the Jira project-event path.
+
+Frequency and recipients: to fill in after deploy. Jira ticket creation for HIGH and CRITICAL findings applies only after Jira is enabled.
 
 ## 4. Metrics
 
