@@ -1,11 +1,11 @@
 # Project 13: BC/DR and Incident Response Requirements
 
 **Organization:** 340 Collective  
-**Document status:** Version 0.3 (amendment). Version 0.2 was accepted by Faris on 25 October 2026 (PR #170, merged 1 November 2026). The v0.3 changes in section 9 are pending acceptance  
-**Prepared by:** Jason Stone (Internal Auditor / partner)  
-**Engineering reviewer:** Rasheed Jimoh  
-**Requirements acceptance:** Faris. v0.2 accepted 25 October 2026; v0.3 amendment pending  
-**Date:** v0.2 20 October 2026; v0.3 3 December 2026  
+**Document status:** Version 0.3 (amendment). Version 0.2 was accepted by the ISSM on 25 October 2026 (PR #170). Version 0.3 was accepted by the ISSM on 30 November 2026, with the section 9 decisions recorded on #111  
+**Prepared by:** Jason (Internal Auditor, partner for 13)  
+**Engineering reviewer:** Rasheed (ISSE)  
+**Requirements acceptance:** Faris (ISSM). v0.2 accepted 25 October 2026; v0.3 accepted with decisions on #111, 30 November 2026  
+**Date:** v0.2 20 October 2026; v0.3 29 November 2026; v0.3a 1 December 2026  
 **Repository location:** `non-engineering/Jason-13-BCDR-IR/REQUIREMENTS.md`  
 **Project record:** https://github.com/340Collective/GRC-Projects/issues/41
 
@@ -57,7 +57,7 @@ Prepare an IR plan covering:
 
 1. **Purpose**: objectives, applicability, and assumptions.
 2. **Scope**: systems, data, incidents, and exclusions.
-3. **Roles and contacts**: incident lead, engineering, business owner, escalation, and approval responsibilities (use role labels, not personal contact details in a public repository).
+3. **Roles and contacts**: incident lead, engineering, business owner, escalation, and approval responsibilities (use role labels, not personal contact details, in the repository).
 4. **Detection and triage**: consider GuardDuty findings, CloudTrail alerts, and Stripe dispute notices, as specified in the Project 13 lab instructions. Rasheed to confirm which detection sources are currently operational, which need implementing, and any dependencies. Also cover verification, severity, and evidence capture.
 5. **Containment**: isolate affected resources/accounts while preserving evidence and requiring appropriate authorization.
 6. **Eradication**: remove root cause, rotate affected credentials safely, and verify remediation.
@@ -118,7 +118,7 @@ Rasheed to provide an accessible demonstration and sanitized evidence for Jason 
 | Partner test results, tabletop, and BC/DR record | Jason | After build and exercise |
 | Validation / final project approval | Adam / Faris | Later project stage |
 
-**Handling:** The GitHub repository is public. Never publish account IDs, ARNs, real resource names, personal emails, credentials, client data, or raw incident evidence. Keep sensitive operational evidence in an approved restricted location and refer to sanitized summaries in the repository.
+**Handling:** The GitHub repository is private, but the program's data rules still apply. Never publish account IDs, ARNs, real resource names, personal emails, credentials, client data, or raw incident evidence. Keep sensitive operational evidence in an approved restricted location and refer to sanitized summaries in the repository.
 
 **Submission note:** Submitted by pull request within Jason's non-engineering folder, as confirmed by Faris on Issue #41 (Oct 21, 2026). Faris accepts the requirements and merges the PR; the author does not merge their own PR. Do not update Jira manually unless directed.
 
@@ -215,4 +215,5 @@ Partner decision (29 November 2026, on #228): run the live component test if `gr
 | Version | Date | Change |
 | --- | --- | --- |
 | 0.2 | 20 Oct 2026 | Draft for feasibility review; accepted by Faris 25 Oct 2026 |
-| 0.3 | 3 Dec 2026 | Records v0.2 acceptance; adds component and service RTO clocks, component thresholds, RPO cadence options, evidence retention, detection deferrals, approver separation, cost check, and the live test run or defer decision |
+| 0.3 | 29 Nov 2026 | Records v0.2 acceptance; adds component and service RTO clocks, component thresholds, RPO cadence options, evidence retention, detection deferrals, approver separation, cost check, and the live test run or defer decision |
+| 0.3a | 1 Dec 2026 | Records the ISSM's acceptance and decisions (#111); engineer named by first name and role; repository visibility corrected to private (follow-up from #228) |
