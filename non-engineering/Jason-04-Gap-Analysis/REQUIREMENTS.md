@@ -2,10 +2,10 @@
 
 **Organization:** 340 Collective
 **Document status:** Draft version 0.1. Submitted for requirements acceptance; not accepted
-**Prepared by:** Jason Stone (Internal Auditor, lead for 04)
-**Engineering partner:** Rasheed Jimoh (monthly scoring run only)
-**Requirements acceptance:** Faris (pending)
-**Date:** 3 December 2026
+**Prepared by:** Jason (Internal Auditor, lead for 04)
+**Engineering partner:** Rasheed (ISSE; monthly scoring run only)
+**Requirements acceptance:** Faris (ISSM), at kickoff; not yet recorded
+**Date:** 29 November 2026; v0.1a 1 December 2026
 **Repository location:** `non-engineering/Jason-04-Gap-Analysis/REQUIREMENTS.md`
 **Jira:** GRC-5 (epic)
 
@@ -167,10 +167,11 @@ Because I lead 04 and also assess, my phase assessment of 04 is marked partner a
 
 ## 12. Handling
 
-This repository is public. No account IDs, ARNs, real resource names, personal emails, credentials, client data or raw evidence. Evidence stays in AWS or in a restricted location; the repository holds sanitized results only.
+This repository is private, but the program's data rules still apply: no account IDs, ARNs, real resource names, personal emails, credentials, client data or raw evidence. Evidence stays in AWS or in a restricted location; the repository holds sanitized results only.
 
 ## 13. Change log
 
 | Version | Date | Change |
 | --- | --- | --- |
 | 0.1 | 22 Nov 2026 | First draft for acceptance: 18 controls (ISO 8.8 added), evidence access checked |
+| 0.1a | 1 Dec 2026 | Engineering partner named by first name and role; repository visibility corrected to private (follow-up from #228) |
