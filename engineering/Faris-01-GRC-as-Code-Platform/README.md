@@ -59,7 +59,7 @@ The program cap is 10 dollars a month for the whole account, with budget alerts 
 <summary>End-of-program teardown</summary>
 
 - Not a Day 7 step. After sign-off `grc-platform` stays deployed and running in the shared system. Test cleanup is separate: after every test, delete the test data, restored copies, temporary users, and trial-only resources the test made. Run the steps below only in the [end-of-program teardown](../../GOVERNANCE.md#end-of-program-teardown).
-- Empty every `grc-*` bucket, including all object versions and delete markers.
+- Empty every bucket owned by the stack you delete in this step, including all object versions and delete markers. Do not empty the foundation staging or evidence bucket here; LAB-STEPS step 4 does both before `grc-foundation` is deleted.
 - Delete `grc-platform` from clean `main` and wait for `DELETE_COMPLETE`. Keep `grc-foundation` while any later phase still uses it, and delete it last.
 - Turn off the Config recorder, Security Hub, GuardDuty, Inspector, and Audit Manager if this build turned them on.
 - Record teardown evidence where the ISSM designates, outside git, and note it on the project item.
