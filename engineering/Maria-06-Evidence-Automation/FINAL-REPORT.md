@@ -4,7 +4,7 @@ Engineer: Maria. Partner and ISSO validation: Adam. Build week: Week 1, Oct 19 t
 
 ## 1. Summary
 
-Built the `grc-evidence` CloudFormation stack ([PR #168](https://github.com/340Collective/GRC-Projects/pull/168), [PR #175](https://github.com/340Collective/GRC-Projects/pull/175)). It collects audit evidence daily and when a related setting changes, hashes every object (SHA-256) and lists it in a manifest, stores it in a temporary KMS-encrypted S3 evidence lake, maps it to controls in DynamoDB, makes it queryable in Athena, builds per-audit packages only after the owner approves the scope, and alarms when evidence goes stale.
+Built the `grc-evidence` CloudFormation stack ([PR #168](https://github.com/340Collective/GRC-Projects/pull/168), [PR #175](https://github.com/340Collective/GRC-Projects/pull/175)). It collects audit evidence daily and when a related setting changes, hashes every object (SHA-256) and lists it in a manifest, stores it in a temporary KMS-encrypted S3 evidence lake, maps it to controls in DynamoDB, makes it queryable in Athena, builds per-audit packages only after the owner approves the scope (the packager checks the approval link's format only; a reviewer follows the link to verify the approver and scope), and alarms when evidence goes stale.
 
 It covers the 6 first-wave controls in REQUIREMENTS.md ([PR #159](https://github.com/340Collective/GRC-Projects/pull/159)), with the crosswalk Adam confirmed on [issue #34](https://github.com/340Collective/GRC-Projects/issues/34):
 
@@ -100,7 +100,7 @@ The package Adam validated (rebuilt on 2026-11-11 after PR #175 added the approv
 
 ```text
 "audit_id": "sample-audit",
-"approved_by": "Adam",
+"approved_by": "ISSO",
 "approval_ref": "https://github.com/340Collective/GRC-Projects/issues/34#issuecomment-6735522971",
 "built_at": "2026-11-11T05:53:13+00:00",
 "scope": ["CCF-CFG-02", "CCF-CRY-05", "CCF-IAC-06", "CCF-IAC-17", "CCF-MON-01", "CCF-MON-02"],
@@ -152,6 +152,6 @@ Partner results: Adam completed ISSO validation on 2026-11-11 (Steps 2 to 4 pass
 
 Sign-off: Adam signs off on the [Final report item #83](https://github.com/340Collective/GRC-Projects/issues/83) against this report: [Accepted by: Adam (ISSO)](https://github.com/340Collective/GRC-Projects/issues/83#issuecomment-6909269910), validation completed 2026-11-11.
 
-Validation: ISSO validation by Adam, recorded on #83.
+Validation: ISSO validation by Adam, recorded on [Final report item #83](https://github.com/340Collective/GRC-Projects/issues/83#issuecomment-6909269910).
 
 Phase assessment: Jason's Phase 1 assessment ([P1-assessment.md](../../non-engineering/Jason-04-Gap-Analysis/assessments/P1-assessment.md), PR #190) found the 06 controls operating, with no AWS findings on the evidence bucket.
