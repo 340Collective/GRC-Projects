@@ -1,0 +1,16 @@
+# Synthetic gate input for the project 11 guardrail gate: GR-06, passing case.
+# Placeholder names only. Never deployed; used by the gate and its tests.
+deploy:
+  region: us-east-1
+  stack: grc-example-gr-06
+  commit: example
+template:
+  AWSTemplateFormatVersion: "2010-09-09"
+  Description: Synthetic GR-06 passing example. An owner-tagged topic deployed in us-east-1.
+  Resources:
+    ExampleTopic:
+      Type: AWS::SNS::Topic
+      Properties:
+        Tags:
+          - Key: owner
+            Value: example-team

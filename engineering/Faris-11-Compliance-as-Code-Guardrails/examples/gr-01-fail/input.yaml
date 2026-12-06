@@ -1,0 +1,25 @@
+# Synthetic gate input for the project 11 guardrail gate: GR-01, failing case.
+# Placeholder names only. Never deployed; used by the gate and its tests.
+deploy:
+  region: us-east-1
+  stack: grc-example-gr-01
+  commit: example
+template:
+  AWSTemplateFormatVersion: "2010-09-09"
+  Description: Synthetic GR-01 failing example. The bucket turns off all four public access block flags.
+  Resources:
+    ExampleBucket:
+      Type: AWS::S3::Bucket
+      Properties:
+        BucketEncryption:
+          ServerSideEncryptionConfiguration:
+            - ServerSideEncryptionByDefault:
+                SSEAlgorithm: AES256
+        PublicAccessBlockConfiguration:
+          BlockPublicAcls: false
+          BlockPublicPolicy: false
+          IgnorePublicAcls: false
+          RestrictPublicBuckets: false
+        Tags:
+          - Key: owner
+            Value: example-team

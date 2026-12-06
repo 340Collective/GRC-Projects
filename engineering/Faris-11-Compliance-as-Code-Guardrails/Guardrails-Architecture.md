@@ -78,7 +78,7 @@ S3 prefixes:
 - SCPs themselves are managed only from the management account, outside this pipeline.
 - CloudTrail records every SCP, Config rule, and pipeline change.
 - No secrets in templates or logs; gate reports carry rule IDs and resource logical names only.
-- Human approval points: the ISSM merges every change to Rego policies, SCPs, and Config rules after Adam's approval (11 is Faris-built), and the ISSO approves every exception with an expiry date.
+- Human approval points: the ISSM merges every change to Rego policies, SCPs, and Config rules after code review by another engineer, Adam's ISSO validation, and his own final approval as a pull request comment (11 is Faris-built; GOVERNANCE.md, Separation of duties), and the ISSO approves every exception with an expiry date.
 
 ## 340 Collective testbed
 
@@ -87,6 +87,26 @@ S3 prefixes:
 ## Cost note
 
 The main cost drivers are CodeBuild build minutes and Config rule evaluations (per evaluation, plus configuration items recorded). Lambda and Security Hub finding ingestion stay small at 340 Collective's deploy rate. SCPs have no charge. Confirm with the AWS Pricing Calculator before deploying.
+
+## Build slice 1 (as built)
+
+Slice 1 builds part of the build order below, without the pipeline, because this repo has no CodePipeline and deploys are human steps from clean `main`. Details and commands are in [README.md, Build slice 1](README.md#build-slice-1). Nothing is deployed.
+
+| Build order item | Slice 1 | Files |
+| --- | --- | --- |
+| 1. Rego policy bundle and test suite | Built: rules for GR-01, GR-02, GR-04, GR-05, GR-06 and GR-08, one passing and one failing example input each, and unit tests. The gate runs with `opa eval` on the engineer's machine | [policy/guardrails.rego](policy/guardrails.rego), [examples/](examples/) |
+| 2. CodeBuild gate stage | Not built: this repo has no pipeline | none |
+| 3. Violation reporter and Security Hub hand-off | Findings JSON only: failed gate results become ASFF findings. The engineer imports them after deploy; there is no reporter Lambda | [policy/findings.rego](policy/findings.rego) |
+| 4. Config proactive and custom rules | Managed rules only: eight AWS managed Config rules for GR-01, GR-02, GR-03, GR-04 (off by default for cost), GR-05, GR-07 and GR-08. No proactive evaluation, no custom rules, no rule evaluator Lambda | [grc-guardrails.yaml](../../infrastructure/cloudformation/grc-guardrails.yaml) |
+| 5. SCPs in the Organization | Outline only: this account is the organization's management account, and SCPs do not apply to it | [SCP-OUTLINE.md](SCP-OUTLINE.md) |
+| 6. Exception file, expiry check, and alarms | Exception file and expiry check only: entries missing a field, expired, or expiring more than 90 days out are ignored, and the violation fails again. No alarms, because no pipeline produces gate failures yet | [exceptions.json](exceptions.json) |
+
+Differences from the target design above:
+
+- The gate reads a YAML wrapper `{deploy: {region, stack, commit}, template}` instead of a synthesized template from CodeBuild, and gate reports stay in `/tmp`. There is no gate-report bucket and no KMS key yet.
+- The exception file in Git is the only exception store. There is no DynamoDB table.
+- The policy names are `guardrails.deny`, `guardrails.violation`, `guardrails.ignored_exceptions` and `guardrails.findings`, with each result keyed by guardrail ID (GR-01 to GR-08) instead of the example policy names in Processing.
+- The existing Config recorder is reused, and it does not record IAM.
 
 ## Build order
 

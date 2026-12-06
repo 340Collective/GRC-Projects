@@ -1,0 +1,21 @@
+# Synthetic gate input for the project 11 guardrail gate: GR-02, failing case.
+# Placeholder names only. Never deployed; used by the gate and its tests.
+deploy:
+  region: us-east-1
+  stack: grc-example-gr-02
+  commit: example
+template:
+  AWSTemplateFormatVersion: "2010-09-09"
+  Description: Synthetic GR-02 failing example. The bucket blocks public access but sets no default encryption.
+  Resources:
+    ExampleBucket:
+      Type: AWS::S3::Bucket
+      Properties:
+        PublicAccessBlockConfiguration:
+          BlockPublicAcls: true
+          BlockPublicPolicy: true
+          IgnorePublicAcls: true
+          RestrictPublicBuckets: true
+        Tags:
+          - Key: owner
+            Value: example-team
