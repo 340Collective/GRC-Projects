@@ -1,19 +1,19 @@
 # Project 04: Gap Analysis Requirements
 
 **Organization:** 340 Collective
-**Document status:** Draft version 0.1. Submitted for requirements acceptance; not accepted
+**Document status:** Draft version 0.1a. Submitted for requirements acceptance; not accepted
 **Prepared by:** Jason (Internal Auditor, lead for 04)
 **Engineering partner:** Rasheed (ISSE; monthly scoring run only)
 **Requirements acceptance:** Faris (ISSM), at kickoff; not yet recorded
-**Date:** 29 November 2026; v0.1a 1 December 2026
+**Date:** 29 November 2026; v0.1a 6 December 2026
 **Repository location:** `non-engineering/Jason-04-Gap-Analysis/REQUIREMENTS.md`
 **Jira:** GRC-5 (epic)
 
-> 04 was planned for Phase 3 (Nov 2 to 8, 2026). These requirements are late. Rasheed's build starts only after Faris accepts them.
+> 04 was planned for Phase 3 (Nov 2 to 8, 2026). These requirements are late. The ISSE's build starts only after the ISSM accepts them.
 
 ## 1. Purpose
 
-Measure how far 340 Collective's AWS environment is from ISO 27001:2022 Annex A, the same way every month, with evidence behind every score. I (Jason) own the scope, the control matrix, the scoring rules and the gap report. Rasheed builds only the monthly scoring run that reads AWS posture and my questionnaire answers and scores each control.
+Measure how far 340 Collective's AWS environment is from ISO 27001:2022 Annex A, the same way every month, with evidence behind every score. I (the Internal Auditor) own the scope, the control matrix, the scoring rules and the gap report. The ISSE builds only the monthly scoring run that reads AWS posture and my questionnaire answers and scores each control.
 
 ## 2. Framework
 
@@ -115,7 +115,7 @@ The matrix is committed to this folder as a CSV so the scoring run can load it a
 - Each answer states Yes, Partly or No, the evidence location, and the date checked.
 - Answers stay in the AWS answers prefix, not in this repository. The repository holds only the question list and a synthetic example.
 
-## 8. Build requirements for the scoring run (Rasheed)
+## 8. Build requirements for the scoring run (ISSE)
 
 1. Load the control library from my CSV matrix, with the crosswalk.
 2. Read Config and Security Hub results as they are; add no conformance pack without a cost check against the USD 10 monthly cap.
@@ -132,7 +132,7 @@ The matrix is committed to this folder as a CSV so the scoring run can load it a
 - A business stack in the account describes Amazon Inspector being turned off on 29 October 2026 and a Security Hub shutdown on 13 November 2026, at the end of their trials. If either is off, controls that depend on it (8.8, 8.16) are recorded as "input unavailable", not as a pass.
 - No IAM Access Analyzer exists. The external access analyzer is free (GOVERNANCE, Running system cost) and would supply 5.15 evidence.
 
-## 9. Acceptance test (Jason)
+## 9. Acceptance test (Internal Auditor)
 
 Pass requires all of the following:
 
@@ -145,7 +145,7 @@ Pass requires all of the following:
 
 Any difference is a finding with what I saw. My result is a pass or findings record, not an approval.
 
-## 10. Deliverables (Jason)
+## 10. Deliverables (Internal Auditor)
 
 1. This requirements file.
 2. The control matrix CSV with gaps marked (GRC-123).
@@ -159,11 +159,11 @@ Because I lead 04 and also assess, my phase assessment of 04 is marked partner a
 
 | # | For | Question |
 | --- | --- | --- |
-| 1 | Faris | Confirm Google Workspace and Stripe are excluded (GRC-115, GRC-116). |
-| 2 | Faris | Security Hub and GuardDuty are not enabled (checked 29 November). Should 8.8 and 8.16 be scored as input unavailable, or should Security Hub be re-enabled within the cap? |
-| 2a | Faris | May a free external access analyzer be created for 5.15? |
-| 3 | Rasheed | Can the scoring run load the matrix from CSV in this folder, or do you need another format? |
-| 4 | Rasheed | No Config rules exist (22 November). Which technical controls will you score by direct service reads, and which would need a rule (with cost)? |
+| 1 | The ISSM | Confirm Google Workspace and Stripe are excluded (GRC-115, GRC-116). |
+| 2 | The ISSM | Security Hub and GuardDuty are not enabled (checked 29 November). Should 8.8 and 8.16 be scored as input unavailable, or should Security Hub be re-enabled within the cap? |
+| 2a | The ISSM | May a free external access analyzer be created for 5.15? |
+| 3 | The ISSE | Can the scoring run load the matrix from CSV in this folder, or do you need another format? |
+| 4 | The ISSE | No Config rules exist (22 November). Which technical controls will you score by direct service reads, and which would need a rule (with cost)? |
 
 ## 12. Handling
 
@@ -174,4 +174,4 @@ This repository is private, but the program's data rules still apply: no account
 | Version | Date | Change |
 | --- | --- | --- |
 | 0.1 | 22 Nov 2026 | First draft for acceptance: 18 controls (ISO 8.8 added), evidence access checked |
-| 0.1a | 1 Dec 2026 | Engineering partner named by first name and role; repository visibility corrected to private (follow-up from #228) |
+| 0.1a | 1 and 6 Dec 2026 | Engineering partner named by first name and role; repository visibility corrected to private (#228); one version label and role labels in body text (#240). No change to scope, controls or scoring |
