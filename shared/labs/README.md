@@ -56,14 +56,16 @@ End-of-program teardown, once, Jan 11 to 18, 2027 (see [GOVERNANCE.md](../../GOV
 
 ## 6. No-lock evidence rule
 
-Evidence is temporary project data, never kept for compliance retention. Every evidence bucket follows the foundation pattern:
+Evidence is temporary project data, never kept for compliance retention, except for the one exception below. Temporary evidence buckets follow the foundation pattern:
 
 - versioned, private, and encrypted with SSE-KMS;
 - no Object Lock and no legal hold;
 - current objects expire after 30 days, noncurrent versions after 7 days, and incomplete multipart uploads after 1 day;
 - `DeletionPolicy` and `UpdateReplacePolicy` set to Delete.
 
-Integrity comes from a SHA-256 hash per object plus a manifest that lists every hash, so any change shows up on verification. The end-of-program teardown empties the bucket, including all versions, and then deletes the stack. Raw evidence never goes into git.
+Integrity comes from a SHA-256 hash per object plus a manifest that lists every hash, so any change shows up on verification. The end-of-program teardown empties the bucket, including all versions, and then deletes the stack, except for the exception below. Raw evidence never goes into git.
+
+Temporary evidence buckets keep the 30-day expiry. The one exception is the screenshot collector's private store, which keeps originals for 455 days in governance lock mode. It is recorded in [GOVERNANCE.md](../../GOVERNANCE.md#evidence-retention-exception) under "Evidence retention exception", and it takes effect only when the collector is built and deployed. Until then, the 30-day rule applies everywhere.
 
 ## 7. AWS data into Jira
 
@@ -92,7 +94,7 @@ Capture:
    - the URL, in the address bar;
    - the AWS account and region, in the console's top bar.
 4. Do not edit the original. Name it `<control>_<system>_<YYYY-MM-DD>_<what>.png`, where `<control>` is the ASFF `SecurityControlId` from the [control matrix](../../non-engineering/Jason-01-GRC-as-Code-Platform/ASFF-Control-Matrix-Indexed.xlsx). Example: `CCF-CRY-05_s3_2026-11-25_default-encryption.png`.
-5. Store the original in the private evidence store, once it is named, never in git or in your copy of the repo. Keep originals for at least 12 months. This is an exception to the 30-day evidence expiry in GOVERNANCE.md, and it is not approved yet: it is tracked as A6 on #218. Until the ISSM approves it and records it in GOVERNANCE.md, the 30-day rule applies. The 12 months apply to that store only; the temporary evidence buckets keep the 30-day lifecycle in section 6.
+5. Store the original in the private evidence store, once it is named, never in git or in your copy of the repo. Keep originals for at least 12 months. This is the exception to the 30-day evidence expiry in GOVERNANCE.md ('Evidence retention exception'). It takes effect only when the screenshot collector is built and deployed. Until then, the 30-day rule applies and no originals are captured. The 12 months apply to that store only; the temporary evidence buckets keep the 30-day lifecycle in section 6.
 6. Record each file's SHA-256 hash in a manifest kept with the originals, for example `shasum -a 256 <file> >> manifest.sha256` on macOS (`sha256sum` on Linux). Later, `shasum -a 256 -c manifest.sha256` checks every file against it.
 
 Redacted copies:
@@ -104,4 +106,4 @@ Planned and open:
 
 - Planned: a scheduled screenshot collector, being designed as an extension of [06 Evidence Automation](../../engineering/Maria-06-Evidence-Automation/README.md). It is not built. Until it is, capture by hand as above.
 - Open: the ISSM has not named the private evidence store yet. Until it is named, teams wait: no originals are captured or kept under this runbook. Redacted copies for final reports stay allowed under step 7.
-- Not approved: the 12-month retention in step 5 is an exception to the 30-day evidence expiry in GOVERNANCE.md. It is tracked as A6 on #218 and waits for the ISSM's decision. When the ISSM approves it, the approval and the store's name are recorded in GOVERNANCE.md, through its own pull request.
+- Recorded, not yet in effect: the retention in step 5 is the exception recorded in GOVERNANCE.md ('Evidence retention exception'). It takes effect when the screenshot collector is built and deployed. Until then, no originals are captured.
