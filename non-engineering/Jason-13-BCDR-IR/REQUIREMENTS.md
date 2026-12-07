@@ -1,15 +1,15 @@
 # Project 13: BC/DR and Incident Response Requirements
 
 **Organization:** 340 Collective  
-**Document status:** Version 0.3 (amendment). Version 0.2 was accepted by the ISSM on 25 October 2026 (PR #170). Version 0.3 was accepted by the ISSM on 30 November 2026, with the section 9 decisions recorded on #111  
-**Prepared by:** Jason (Internal Auditor, partner for 13)  
-**Engineering reviewer:** Rasheed (ISSE)  
-**Requirements acceptance:** Faris (ISSM). v0.2 accepted 25 October 2026; v0.3 accepted with decisions on #111, 30 November 2026  
-**Date:** v0.2 20 October 2026; v0.3 29 November 2026; v0.3a 1 December 2026  
+**Document status:** Version 0.3b (amendment). Version 0.2 was accepted by the ISSM on 25 October 2026 (PR #170). Version 0.3 was accepted by the ISSM on 30 November 2026, with the section 9 decisions recorded on #111  
+**Prepared by:** Internal Auditor (partner for 13)
+**Engineering reviewer:** ISSE
+**Requirements acceptance:** ISSM. v0.2 accepted 25 October 2026; v0.3 accepted with decisions on #111, 30 November 2026  
+**Date:** v0.2 20 October 2026; v0.3 29 November 2026; v0.3b 7 December 2026 
 **Repository location:** `non-engineering/Jason-13-BCDR-IR/REQUIREMENTS.md`  
 **Project record:** https://github.com/340Collective/GRC-Projects/issues/41
 
-> v0.3 keeps every v0.2 requirement unless section 9 changes it. Section 9 answers the engineering response to the v0.2 open questions (engineering/Rasheed-13-BCDR-IR/docs/REQUIREMENTS-REVIEW-RESPONSE.md and TIMING-DESIGN.md, merged with #176 on 7 November 2026). Items marked **Decision needed** are for Faris; they are not settled by this document.
+> v0.3 keeps every v0.2 requirement unless section 9 changes it. Section 9 answers the engineering response to the v0.2 open questions (the ISSE's engineering response and timing design for 13, merged with #176 on 7 November 2026). The ISSM's decisions on section 9 (30 November 2026) are recorded on #111 and summarized in each section below.
 
 ## 1. Purpose and objectives
 
@@ -34,7 +34,7 @@ Provide 340 Collective with a practicable incident response (IR) plan and demons
 | Data integrity | Restored data matches the source | Record counts, checksums |
 | Service recovery | The website or client data is usable again | Service check after reconnection |
 
-**Rationale to validate:** Prioritize access to client data ahead of public website availability, while assuming a low cost, small scale design; a 24 hour RPO implies a potential loss of up to 24 hours of changes if backups/snapshots are only daily. Rasheed should flag whether the actual data classes and business impacts require tighter objectives. Faris should decide whether residual risks are acceptable.
+**Rationale to validate:** Prioritize access to client data ahead of public website availability, while assuming a low cost, small scale design; a 24 hour RPO implies a potential loss of up to 24 hours of changes if backups/snapshots are only daily. The ISSE should flag whether the actual data classes and business impacts require tighter objectives. The ISSM should decide whether residual risks are acceptable.
 
 **Scope clarification needed:** Identify the precise website deployment and client data stores, service dependencies, backup frequency, replication/restore approach, and starting/ending timestamps for measuring each objective.
 
@@ -58,7 +58,7 @@ Prepare an IR plan covering:
 1. **Purpose**: objectives, applicability, and assumptions.
 2. **Scope**: systems, data, incidents, and exclusions.
 3. **Roles and contacts**: incident lead, engineering, business owner, escalation, and approval responsibilities (use role labels, not personal contact details, in the repository).
-4. **Detection and triage**: consider GuardDuty findings, CloudTrail alerts, and Stripe dispute notices, as specified in the Project 13 lab instructions. Rasheed to confirm which detection sources are currently operational, which need implementing, and any dependencies. Also cover verification, severity, and evidence capture.
+4. **Detection and triage**: consider GuardDuty findings, CloudTrail alerts, and Stripe dispute notices, as specified in the Project 13 lab instructions. The ISSE to confirm which detection sources are currently operational, which need implementing, and any dependencies. Also cover verification, severity, and evidence capture.
 5. **Containment**: isolate affected resources/accounts while preserving evidence and requiring appropriate authorization.
 6. **Eradication**: remove root cause, rotate affected credentials safely, and verify remediation.
 7. **Recovery**: staged restoration, validation, monitoring, and communication; map to approved recovery objectives.
@@ -79,7 +79,7 @@ Document escalation and communication triggers, evidence handling, and where des
 
 ## 6. Required engineering evidence and acceptance test
 
-Rasheed to provide an accessible demonstration and sanitized evidence for Jason to assess, including:
+The ISSE to provide an accessible demonstration and sanitized evidence for the Internal Auditor to assess, including:
 
 - Recovery runbook and covered resources (without sensitive identifiers).
 - Backup/recovery point configuration and relevant retention settings.
@@ -92,11 +92,11 @@ Rasheed to provide an accessible demonstration and sanitized evidence for Jason 
 
 **Component level results:** if the test restores only a component (for example the small synthetic table), the result is recorded as component level. It is not evidence that the full website or client data service meets its RTO. The acceptance record states what was tested, what passed, what remains untested, and any limitations or findings.
 
-**Consultation, not authorization:** sharing this draft with Rasheed is for feasibility review. Implementation starts only after Faris accepts the requirements.
+**Consultation, not authorization:** sharing this draft with the ISSE is for feasibility review. Implementation starts only after the ISSM accepts the requirements.
 
-**Assessment outcome:** Jason records **Pass** only when the agreed scope is demonstrated and each accepted criterion is met; otherwise records **Findings** with observed facts, impact, and remediation request. Partner sign off is an assessment, **not project approval**. Adam validates and Faris makes the final approval decision under the lab workflow.
+**Assessment outcome:** The Internal Auditor records **Pass** only when the agreed scope is demonstrated and each accepted criterion is met; otherwise records **Findings** with observed facts, impact, and remediation request. Partner sign off is an assessment, **not project approval**. The ISSO validates and the ISSM makes the final approval decision under the lab workflow.
 
-## 7. Open questions for Rasheed
+## 7. Open questions for the ISSE
 
 1. Do the 4h/24h client data and 8h/24h website objectives appear feasible within the current architecture and budget? If not, what alternatives and trade offs do you recommend?
 2. Exactly which resources and dependencies will the first test cover, and what is excluded?
@@ -110,17 +110,17 @@ Rasheed to provide an accessible demonstration and sanitized evidence for Jason 
 
 | Item | Owner | Current state |
 | --- | --- | --- |
-| Draft requirements and acceptance criteria | Jason | v0.2 accepted 25 Oct; v0.3 amendment submitted |
-| Technical scope, feasibility, and budget assessment | Rasheed | Answered at design level (#176 docs, 3 Nov) |
-| Alignment on recovery objectives and tabletop scenario | Jason and Rasheed | Pending |
-| Requirements acceptance and PR merge | Faris | v0.2 done; v0.3 pending |
-| Engineering build and code review | Rasheed / Maria | Build merged 7 Nov (#176); not deployed as of 29 Nov; builder's draft report in #201 |
-| Partner test results, tabletop, and BC/DR record | Jason | After build and exercise |
-| Validation / final project approval | Adam / Faris | Later project stage |
+| Draft requirements and acceptance criteria | The Internal Auditor | v0.3 submitted 29 Nov |
+| Technical scope, feasibility, and budget assessment | The ISSE | Answered at design level (#176 docs, 3 Nov) |
+| Alignment on recovery objectives and tabletop scenario | The Internal Auditor and the ISSE | Pending |
+| Requirements acceptance and PR merge | The ISSM | v0.2 accepted 25 Oct; v0.3 accepted 30 Nov (#111) |
+| Engineering build and code review | The ISSE and the Automation Engineer | Build merged 7 Nov (#176); not deployed as of 29 Nov; builder's draft report in #201 |
+| Partner test results, tabletop, and BC/DR record | The Internal Auditor | After build and exercise |
+| Validation / final project approval | The ISSO and the ISSM | Later project stage |
 
 **Handling:** The GitHub repository is private, but the program's data rules still apply. Never publish account IDs, ARNs, real resource names, personal emails, credentials, client data, or raw incident evidence. Keep sensitive operational evidence in an approved restricted location and refer to sanitized summaries in the repository.
 
-**Submission note:** Submitted by pull request within Jason's non-engineering folder, as confirmed by Faris on Issue #41 (Oct 21, 2026). Faris accepts the requirements and merges the PR; the author does not merge their own PR. Do not update Jira manually unless directed.
+**Submission note:** Submitted by pull request within the Internal Auditor's non-engineering folder, as confirmed by the ISSM on Issue #41 (Oct 21, 2026). The ISSM accepts the requirements and merges the PR; the author does not merge their own PR. Do not update Jira manually unless directed.
 
 ## 9. Version 0.3 amendment
 
@@ -142,15 +142,15 @@ Requirements:
 
 ### 9.2 Component RTO and RPO thresholds
 
-The build tests two synthetic components (a DynamoDB table and an S3 bucket). Rasheed recommends treating both as client data components against the 4 hour RTO and 24 hour RPO.
+The build tests two synthetic components (a DynamoDB table and an S3 bucket). The ISSE recommends treating both as client data components against the 4 hour RTO and 24 hour RPO.
 
-Requirement for acceptance testing: each component passes if its component RTO is at most 14,400 seconds and its marker age RPO is at most 86,400 seconds, both measured per section 9.1.
+Requirement for acceptance testing: each component passes if its component RTO is at most 7,200 seconds and its marker age RPO is at most 86,400 seconds, both measured per section 9.1.
 
-**Decision needed (Faris):** whether this is enough, or whether each component gets a smaller share of the 4 hour budget because a real client data recovery would restore several components in sequence. Option A: each component tested against the full 4 hours (simple; overstates readiness). Option B: each component tested against half, 2 hours (stricter; closer to a real sequence).
+**ISSM decision (30 November 2026, #111): Option B, 7,200 seconds per component; RPO stays 86,400 seconds.** The question was whether this is enough, or whether each component gets a smaller share of the 4 hour budget because a real client data recovery would restore several components in sequence. Option A: each component tested against the full 4 hours (simple; overstates readiness). Option B: each component tested against half, 2 hours (stricter; closer to a real sequence).
 
-**Partner recommendation (Jason): Option B, 7,200 seconds per component.** A real client data recovery restores more than one component, often one after another, so a component that uses the whole 4 hours leaves nothing for the rest. Testing against half shows margin instead of assuming it. The RPO threshold stays 86,400 seconds, because marker age does not add up across components the way restore time does.
+**Partner recommendation (Internal Auditor): Option B, 7,200 seconds per component.** A real client data recovery restores more than one component, often one after another, so a component that uses the whole 4 hours leaves nothing for the rest. Testing against half shows margin instead of assuming it. The RPO threshold stays 86,400 seconds, because marker age does not add up across components the way restore time does.
 
-Until Faris decides, the acceptance test records each component RTO against both thresholds (7,200 and 14,400 seconds), so the test does not need to be repeated once the decision is made.
+The acceptance test still records each component RTO against both thresholds (7,200 and 14,400 seconds), so both results stay on record.
 
 ### 9.3 RPO and backup cadence
 
@@ -161,7 +161,7 @@ Requirements:
 1. Every measured marker age RPO above 86,400 seconds is a finding, whatever the cadence.
 2. A scheduled test that happens to fall in a favorable window (for example a 09:00 test recovering the same day's marker) shows the test passed. It does not show the 24 hour RPO holds at any time. The acceptance record says so.
 
-**Decision needed (Faris):** Option A: approve twice daily synthetic backups and marker refresh as a limited exception to GOVERNANCE's "daily or slower" rule, with the 15 minute cleanup monitor disclosed, subject to the budget check in 9.6. Option B: keep daily backups and record a risk acceptance that the 24 hour RPO can be exceeded by up to about 5 hours. Option C: change the component RPO to 30 hours for this lab. The business objective in section 2 stays 24 hours under every option.
+**ISSM decision (30 November 2026, #111): Option B, risk acceptance.** Daily backups stay; the 24 hour RPO can be exceeded by up to about 5 hours (synthetic data only). Revisit after the live test and no later than 31 December 2026. The options were: Option A: approve twice daily synthetic backups and marker refresh as a limited exception to GOVERNANCE's "daily or slower" rule, with the 15 minute cleanup monitor disclosed, subject to the budget check in 9.6. Option B: keep daily backups and record a risk acceptance that the 24 hour RPO can be exceeded by up to about 5 hours. Option C: change the component RPO to 30 hours for this lab. The business objective in section 2 stays 24 hours under every option.
 
 ### 9.4 Evidence retention
 
@@ -172,7 +172,7 @@ Requirements:
 3. Event pinned original versions stay readable for the same period, so a later consumer can verify the exact version it was sent.
 4. Anything longer than GOVERNANCE's general 30 day evidence expiry is an exception and is recorded before use.
 
-**Decision needed (Faris):** approve the retention value and the exception to the 30 day rule.
+**ISSM decision (30 November 2026, #111):** retention approved at 100 days, as a recorded exception to the 30 day rule. Revisit at teardown, 18 January 2027 at the latest.
 
 ### 9.5 Detection sources
 
@@ -190,7 +190,7 @@ Requirement: each deferral is listed in the final report with its interim proced
 
 Requirements:
 
-1. The IR approver is a different person from the operator who starts the runbook. Proposed: Rasheed operates; Faris approves. **Decision needed (Faris):** confirm the approver role.
+1. The IR approver is a different person from the operator who starts the runbook. Proposed: the ISSE operates; the ISSM approves. **ISSM decision (30 November 2026, #111):** confirmed. The ISSE operates; the ISSM approves and does not operate.
 2. Evidence of separation is a negative test: the operator cannot approve their own quarantine or release step. Sanitized approve, reject and timeout outcomes are kept. Role labels only in the repository.
 3. Before the live test, the final report records the program forecast, the 13 incremental estimate, and the headroom left under the USD 10 cap. On 21 November 2026 the account budget showed USD 2.12 spent and USD 2.38 forecast for November; 13's provisional reserve is USD 3 a month before Inspector scanning.
 
@@ -208,12 +208,13 @@ Requirements:
 
 ### 9.8 Live test: run or defer
 
-Partner decision (29 November 2026, on #228): run the live component test if `grc-bcdr` is deployed by 7 December 2026. Otherwise defer it: the partner records findings on #111, and 13 is reported as not tested on AWS, with the builder's local checks (#201) as the only evidence. Either way the results go in RESULTS.md in this folder.
+Partner decision (29 November 2026, on #228): run the live component test if the 13 BC/DR stack is deployed by 7 December 2026. Otherwise defer it: the partner records findings on #111, and 13 is reported as not tested on AWS, with the builder's local checks (#201) as the only evidence. Either way the results go in RESULTS.md in this folder.
 
 ### 9.9 Change log
 
 | Version | Date | Change |
 | --- | --- | --- |
-| 0.2 | 20 Oct 2026 | Draft for feasibility review; accepted by Faris 25 Oct 2026 |
+| 0.2 | 20 Oct 2026 | Draft for feasibility review; accepted by the ISSM 25 Oct 2026 |
 | 0.3 | 29 Nov 2026 | Records v0.2 acceptance; adds component and service RTO clocks, component thresholds, RPO cadence options, evidence retention, detection deferrals, approver separation, cost check, and the live test run or defer decision |
 | 0.3a | 1 Dec 2026 | Records the ISSM's acceptance and decisions (#111); engineer named by first name and role; repository visibility corrected to private (follow-up from #228) |
+| 0.3b | 7 Dec 2026 | Section 9 records the ISSM's decisions from #111 with revisit dates; acceptance threshold corrected to 7,200 seconds; role labels in header and body text; folder and stack names replaced (follow-ups from #241 and #228) || 0.3b | 6 Dec 2026 | Section 9 records the ISSM's decisions from #111 with revisit dates; role labels in body text (follow-up from #241) |
