@@ -79,7 +79,7 @@ Create outcome, with a write that checks `status = CLAIMED` and version `c`:
 | --- | --- | --- |
 | ticket key returned | `OPEN`, `jira_ticket_id` = key, `last_jira_error` empty | `created` |
 | HTTP 4xx | `REJECTED`, `last_jira_error` `HTTP-<code>` | `rejected` |
-| timeout, connection error, HTTP 5xx, a 2xx reply that is not JSON, or a 2xx reply with no key | `UNCERTAIN`, `uncertain_at` now, `last_jira_error` | `uncertain` |
+| timeout, connection error, HTTP 3xx (a redirect, which is never followed), HTTP 5xx, a 2xx reply that is not JSON, or a 2xx reply with no key | `UNCERTAIN`, `uncertain_at` now, `last_jira_error` | `uncertain` |
 
 If the ticket was created and the write that records it is refused by its condition, the action is `created-unrecorded`, or `reconciled-unrecorded` for a ticket the search found. The record stays `CLAIMED`. After 120 s the lease rule makes it `UNCERTAIN`, and a later event finds the ticket by its label. If DynamoDB returns an error instead, the invocation fails with that error. The record also stays `CLAIMED`, with the same outcome.
 

@@ -3,14 +3,18 @@
 Run from the repo root:
     python3 -B -m unittest discover -s engineering/Faris-01-GRC-as-Code-Platform/tests -v
 
-boto3 and botocore are replaced by small fakes before the source loads, and
-urllib.request.urlopen is replaced by a fake that answers each Jira call from a script.
-No network and no AWS call is made.
+boto3 and botocore are replaced by small fakes before the source loads, and the
+opener and urlopen that the Jira calls use are replaced by a fake that answers each
+Jira call from a script. The redirect tests are the exception: they run real HTTP
+against two servers on 127.0.0.1, and no other host is contacted.
+No AWS call is made.
 """
 
+from base64 import b64encode
 import contextlib
 import copy
 import hashlib
+import http.server
 import importlib.util
 import io
 import itertools
@@ -19,6 +23,7 @@ import os
 import pathlib
 import re
 import sys
+import threading
 import types
 import unittest
 import urllib.error
@@ -151,9 +156,12 @@ class FakeTable:
 class FakeSsm:
     def __init__(self, timeline):
         self.timeline = timeline
+        self.error = None
 
     def get_parameter(self, Name, WithDecryption):
         self.timeline.append(("get_parameter", Name))
+        if self.error is not None:
+            raise self.error
         assert Name == TOKEN_PARAM, Name
         assert WithDecryption is True
         return {"Parameter": {"Name": Name, "Value": TOKEN}}
@@ -245,6 +253,16 @@ class FakeJira:
         return self.replies.pop(0)(request)
 
 
+class FakeOpener:
+    """Stands in for the opener that jira_request calls. Each call goes to the fake Jira."""
+
+    def __init__(self, jira):
+        self.jira = jira
+
+    def open(self, request, timeout):
+        return self.jira.urlopen(request, timeout)
+
+
 _load_counter = itertools.count()
 
 
@@ -279,9 +297,15 @@ def synthetic_finding(**overrides):
 
 
 class JiraCreatorTestCase(unittest.TestCase):
-    """Base for tests that load the handler with the fakes in place. Jira is on unless a subclass says otherwise."""
+    """Base for tests that load the handler with the fakes in place. Jira is on unless a subclass says otherwise.
+
+    The fake transport replaces the opener that jira_request uses and also urllib.request.urlopen,
+    so a Jira call that skipped the opener would still reach the fake, not the network.
+    Subclasses with loopback = True keep the real transport.
+    """
 
     site_url = SITE
+    loopback = False
 
     def setUp(self):
         self.timeline = []
@@ -291,10 +315,11 @@ class JiraCreatorTestCase(unittest.TestCase):
         STUBS["table"] = self.table
         STUBS["ssm"] = self.ssm
         self.index = load_index(self.site_url)
-        for patch in (
-            mock.patch.object(self.index, "now_epoch", lambda: NOW, create=True),
-            mock.patch.object(urllib.request, "urlopen", self.jira.urlopen),
-        ):
+        patches = [mock.patch.object(self.index, "now_epoch", lambda: NOW, create=True)]
+        if not self.loopback:
+            patches.append(mock.patch.object(urllib.request, "urlopen", self.jira.urlopen))
+            patches.append(mock.patch.object(self.index, "_JIRA_OPENER", FakeOpener(self.jira), create=True))
+        for patch in patches:
             patch.start()
             self.addCleanup(patch.stop)
 
@@ -569,6 +594,219 @@ class ExternalIdTests(JiraCreatorTestCase):
         self.run_handler(no_id)
         expected = "grc01-" + hashlib.sha256(("dedup|" + DEDUP_HASH).encode("utf-8")).hexdigest()
         self.assertIn(expected, self.creates()[0][2]["fields"]["labels"])
+
+
+PINNED_DEDUP_HASH = "ff6ca16eba06dc6102beebf64dbc7169179af6392025677864935be7b6a3c93f"
+
+
+class FindingHashTests(JiraCreatorTestCase):
+    def test_finding_hash_is_pinned(self):
+        self.assertEqual(self.index.finding_hash("synthetic:resource/1", "synthetic/check-1"), PINNED_DEDUP_HASH)
+
+    def test_hash_ignores_fields_other_than_resource_and_check(self):
+        first = self.index.finding_fields(synthetic_finding())
+        other = self.index.finding_fields(
+            synthetic_finding(Id="f-2", Title="SYNTHETIC-OTHER-TITLE", Severity={"Label": "CRITICAL"})
+        )
+        self.assertEqual(first["dedup_hash"], PINNED_DEDUP_HASH)
+        self.assertEqual(other["dedup_hash"], PINNED_DEDUP_HASH)
+
+    def test_hash_changes_with_resource_or_check(self):
+        other_resource = synthetic_finding(Resources=[{"Id": "synthetic:resource/2"}])
+        other_check = synthetic_finding(GeneratorId="synthetic/check-2")
+        self.assertNotEqual(self.index.finding_fields(other_resource)["dedup_hash"], PINNED_DEDUP_HASH)
+        self.assertNotEqual(self.index.finding_fields(other_check)["dedup_hash"], PINNED_DEDUP_HASH)
+
+
+class SlaTests(JiraCreatorTestCase):
+    site_url = ""
+
+    def test_sla_hours_by_severity(self):
+        self.assertEqual(self.index.sla_hours_for("CRITICAL"), 72)
+        self.assertEqual(self.index.sla_hours_for("HIGH"), 168)
+
+    def test_record_deadline_follows_severity(self):
+        self.run_handler(synthetic_finding(Severity={"Label": "CRITICAL"}))
+        self.assertEqual(self.record()["sla_deadline"], NOW + 72 * 3600)
+        self.table.items.clear()
+        self.run_handler(synthetic_finding(Severity={"Label": "HIGH"}))
+        self.assertEqual(self.record()["sla_deadline"], NOW + 168 * 3600)
+
+
+def adf_text(document):
+    """The text of an Atlassian Document Format document, one line per paragraph."""
+    return "\n".join(paragraph["content"][0]["text"] for paragraph in document["content"])
+
+
+class TicketPayloadTests(JiraCreatorTestCase):
+    def test_create_payload_carries_control_ids_and_sla_deadline(self):
+        self.jira.script(ok({"key": "GRC-50"}))
+        self.run_handler(synthetic_finding(Compliance={"RelatedRequirements": ["SOC2-CC6.1", "NIST 800-53 AC-2"]}))
+        self.assertEqual(len(self.creates()), 1)
+        fields = self.creates()[0][2]["fields"]
+        text = adf_text(fields["description"])
+        self.assertIn("Frameworks: SOC2-CC6.1, NIST 800-53 AC-2", text)
+        self.assertIn(f"SLA deadline (epoch seconds): {NOW + 168 * 3600}", text)
+        self.assertIn("SOC2-CC6.1", fields["labels"])
+        self.assertIn("NIST-800-53-AC-2", fields["labels"])
+
+
+class JiraActivationTests(JiraCreatorTestCase):
+    """Jira is on. Each test runs one path against the fake Jira, and the fake fails on any call outside SITE."""
+
+    def test_create_path_makes_one_ticket_and_records_it(self):
+        self.jira.script(ok({"key": "GRC-40"}))
+        output = self.run_handler(synthetic_finding())
+        self.assertEqual([call[:2] for call in self.jira.calls], [("POST", "/rest/api/3/issue")])
+        self.assertEqual(self.record()["status"], "OPEN")
+        self.assertEqual(self.record()["jira_ticket_id"], "GRC-40")
+        self.assertEqual(self.results(output), [{"action": "created", "ticket": "GRC-40"}])
+
+    def test_repeat_finding_comments_on_existing_ticket(self):
+        self.seed(status="OPEN", version=1, jira_ticket_id="GRC-41", external_id=EXTERNAL_ID, last_jira_error="")
+        self.jira.script(ok({}))
+        output = self.run_handler(synthetic_finding())
+        self.assertEqual([call[:2] for call in self.jira.calls],
+                         [("POST", "/rest/api/3/issue/GRC-41/comment")])
+        self.assertEqual(self.results(output), [{"action": "sighted", "ticket": "GRC-41"}])
+        self.assertEqual(self.record()["comment_status"], "OK")
+        self.assertEqual(self.record()["times_seen"], 2)
+
+    def test_uncertain_create_is_not_retried_and_waits_for_settle(self):
+        self.jira.script(timeout())
+        output = self.run_handler(synthetic_finding())
+        self.assertEqual(self.results(output), [{"action": "uncertain", "ticket": "none"}])
+        self.assertEqual(self.record()["status"], "UNCERTAIN")
+        self.jira.calls.clear()
+        output = self.run_handler(synthetic_finding())
+        self.assertEqual(self.jira.calls, [])
+        self.assertEqual(self.results(output), [{"action": "uncertain-awaiting-settle", "ticket": "none"}])
+
+    def test_reconcile_adopts_ticket_found_by_external_id(self):
+        self.seed(status="UNCERTAIN", version=2, uncertain_at=NOW - 3600, external_id=EXTERNAL_ID,
+                  jira_ticket_id="", last_jira_error="HTTP-503")
+        self.jira.script(search_reply("GRC-42"))
+        output = self.run_handler(synthetic_finding())
+        self.assertEqual([call[:2] for call in self.jira.calls], [("POST", "/rest/api/3/search/jql")])
+        self.assertEqual(self.record()["status"], "OPEN")
+        self.assertEqual(self.record()["jira_ticket_id"], "GRC-42")
+        self.assertEqual(self.results(output), [{"action": "reconciled", "ticket": "GRC-42"}])
+
+    def test_ssm_token_is_read_once_before_the_first_jira_call(self):
+        self.jira.script(ok({"key": "GRC-43"}))
+        self.run_handler(synthetic_finding())
+        reads = [i for i, entry in enumerate(self.timeline) if entry[0] == "get_parameter"]
+        self.assertEqual(len(reads), 1)
+        self.assertEqual(self.timeline[reads[0]], ("get_parameter", TOKEN_PARAM))
+        self.assertLess(reads[0], self.first_index(lambda entry: entry[0] == "jira"))
+
+
+class _RecordingHandler(http.server.BaseHTTPRequestHandler):
+    """Records the Authorization header of each request. A server with a location answers 302 to it."""
+
+    def log_message(self, format, *args):
+        pass
+
+    def _answer(self):
+        length = int(self.headers.get("Content-Length") or 0)
+        if length:
+            self.rfile.read(length)
+        self.server.seen.append(self.headers.get("Authorization"))
+        if self.server.location:
+            self.send_response(302)
+            self.send_header("Location", self.server.location)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+        body = json.dumps({"key": "GRC-30"}).encode("utf-8")
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    do_GET = _answer
+    do_POST = _answer
+
+
+def start_server(location=None):
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _RecordingHandler)
+    server.location = location
+    server.seen = []
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    return server
+
+
+def stop_server(server):
+    server.shutdown()
+    server.server_close()
+
+
+class JiraRedirectTests(JiraCreatorTestCase):
+    """Real HTTP on 127.0.0.1. The Jira site answers 302 to a second loopback server."""
+
+    loopback = True
+
+    def setUp(self):
+        self.elsewhere = start_server()
+        self.addCleanup(stop_server, self.elsewhere)
+        port = self.elsewhere.server_address[1]
+        self.site_server = start_server(location=f"http://127.0.0.1:{port}/rest/api/3/issue")
+        self.addCleanup(stop_server, self.site_server)
+        self.site_url = f"http://127.0.0.1:{self.site_server.server_address[1]}"
+        super().setUp()
+
+    def test_302_to_a_create_does_not_send_the_credential_to_the_new_location(self):
+        output = self.run_handler(synthetic_finding())
+        self.assertEqual(self.elsewhere.seen, [], "a request reached the redirect target")
+        self.assertEqual(len(self.site_server.seen), 1)
+        self.assertTrue(self.site_server.seen[0].startswith("Basic "))
+        self.assertEqual(self.record()["status"], "UNCERTAIN")
+        self.assertEqual(self.record()["last_jira_error"], "HTTP-302")
+        self.assertEqual(self.results(output), [{"action": "uncertain", "ticket": "none"}])
+
+
+class LogTests(JiraCreatorTestCase):
+    """No secret value appears in stdout or stderr, on success or on any error path."""
+
+    def secrets(self):
+        auth = b64encode(f"{EMAIL}:{TOKEN}".encode("utf-8")).decode("ascii")
+        return [TOKEN, EMAIL, auth, f"Basic {auth}", ERROR_BODY.decode("ascii")]
+
+    def run_capturing(self, *findings):
+        errors = io.StringIO()
+        with contextlib.redirect_stderr(errors):
+            output = self.run_handler(*findings)
+        return output + errors.getvalue()
+
+    def test_no_secret_in_output_on_any_jira_path(self):
+        replies = {
+            "timeout": timeout(),
+            "http-400": http_error(400),
+            "http-503": http_error(503),
+            "http-302": http_error(302),
+            "non-json-reply-with-token": ok_raw(TOKEN.encode("utf-8")),
+            "reply-without-key": ok({"id": "10001"}),
+        }
+        for name, reply in replies.items():
+            with self.subTest(name):
+                self.reset_fakes()
+                self.jira.script(reply)
+                output = self.run_capturing(synthetic_finding())
+                for secret in self.secrets():
+                    self.assertNotIn(secret, output)
+
+    def test_no_secret_in_output_when_the_token_read_fails(self):
+        self.ssm.error = ClientError("AccessDeniedException")
+        errors = io.StringIO()
+        with contextlib.redirect_stdout(io.StringIO()) as out, contextlib.redirect_stderr(errors):
+            with self.assertRaises(ClientError) as raised:
+                self.index.handler({"detail": {"findings": [synthetic_finding()]}}, None)
+        self.assertEqual(out.getvalue(), "")
+        for secret in self.secrets():
+            self.assertNotIn(secret, str(raised.exception))
+            self.assertNotIn(secret, errors.getvalue())
 
 
 if __name__ == "__main__":
