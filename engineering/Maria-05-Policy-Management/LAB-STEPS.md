@@ -4,7 +4,7 @@ Note: The Deploy and Test sections describe the target AWS build and are deferre
 
 Build and test the 340 Collective Policy Management design on AWS, then hand it to operation as part of the running shared system. It is removed only in the end-of-program teardown. 340 Collective is the subject organization.
 
-Track: engineering. You: Maria (Automation Engineer). Partner: Adam (ISSO). Mirror: [non-engineering/Adam-05-Policy-Management/LAB-STEPS.md](../../non-engineering/Adam-05-Policy-Management/LAB-STEPS.md). General guide: [shared/labs/README.md](../../shared/labs/README.md).
+Track: engineering. You: Faris (ISSM), builder by takeover on 2026-11-27. Code review: Maria. Partner: Adam (ISSO). Mirror: [non-engineering/Adam-05-Policy-Management/LAB-STEPS.md](../../non-engineering/Adam-05-Policy-Management/LAB-STEPS.md). General guide: [shared/labs/README.md](../../shared/labs/README.md).
 
 ## Design
 
@@ -24,7 +24,7 @@ Track: engineering. You: Maria (Automation Engineer). Partner: Adam (ISSO). Mirr
    - EventBridge rule, reminder Lambda, and SES.
    - Scheduler review checks, CloudTrail, and alarms.
 2. Name every resource `grc-*`, tag KMS keys and APIs `grc-project`, attach the permissions boundary to every `grc-*` role, and put no secrets, emails, or account IDs in the template.
-3. Open a pull request to `main` in this repo; Rasheed does the code review. Paste the `infrastructure/` checks from CONTRIBUTING.md section 4 (cfn-lint clean) in the pull request.
+3. Open a pull request to `main` in this repo; Maria does the code review, and Rasheed is the backup. Paste the `infrastructure/` checks from CONTRIBUTING.md section 4 (cfn-lint clean) in the pull request.
 4. After Faris's approval, deploy the `grc-policy` stack from this repo's clean `main` (equal to `origin/main`) with your GRC-Engineer seat and wait for `CREATE_COMPLETE`. Then tag that commit `live-YYYY-MM-DD` and push the tag.
 
 ## Test
