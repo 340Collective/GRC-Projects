@@ -1,11 +1,11 @@
 # Project 04: Gap Analysis Requirements
 
 **Organization:** 340 Collective
-**Document status:** Draft version 0.1a. Submitted for requirements acceptance; not accepted
-**Prepared by:** Jason (Internal Auditor, lead for 04)
-**Engineering partner:** Rasheed (ISSE; monthly scoring run only)
-**Requirements acceptance:** Faris (ISSM), at kickoff; not yet recorded
-**Date:** 29 November 2026; v0.1a 6 December 2026
+**Document status:** Draft version 0.1b. Submitted for requirements acceptance; not accepted
+**Prepared by:** Internal Auditor (lead for 04)
+**Engineering partner:** ISSE (monthly scoring run only)
+**Requirements acceptance:** ISSM, at kickoff; not yet recorded
+**Date:** 29 November 2026; v0.1a 6 December 2026; v0.1b 7 December 2026
 **Repository location:** `non-engineering/Jason-04-Gap-Analysis/REQUIREMENTS.md`
 **Jira:** GRC-5 (epic)
 
@@ -18,7 +18,7 @@ Measure how far 340 Collective's AWS environment is from ISO 27001:2022 Annex A,
 ## 2. Framework
 
 - **Primary:** ISO 27001:2022 Annex A.
-- **Crosswalk:** each control also carries its SOC 2 (2017 TSC) and NIST CSF 2.0 IDs, as the engineering architecture expects, and its program control matrix ID (ASFF `SecurityControlId`, from the control matrix in `non-engineering/Jason-01-GRC-as-Code-Platform/`) where one exists.
+- **Crosswalk:** each control also carries its SOC 2 (2017 TSC) and NIST CSF 2.0 IDs, as the engineering architecture expects, and its program control matrix ID (ASFF `SecurityControlId`, from the 01 control matrix) where one exists.
 
 ## 3. Scope summary
 
@@ -173,5 +173,6 @@ This repository is private, but the program's data rules still apply: no account
 
 | Version | Date | Change |
 | --- | --- | --- |
-| 0.1 | 22 Nov 2026 | First draft for acceptance: 18 controls (ISO 8.8 added), evidence access checked |
-| 0.1a | 1 and 6 Dec 2026 | Engineering partner named by first name and role; repository visibility corrected to private (#228); one version label and role labels in body text (#240). No change to scope, controls or scoring |
+| 0.1 | 29 Nov 2026 | First draft for acceptance: 18 controls (ISO 8.8 added), evidence access checked |
+| 0.1a | 6 Dec 2026 | Engineering partner named by first name and role; repository visibility corrected to private (#228); one version label and role labels in body text (#240). No change to scope, controls or scoring |
+| 0.1b | 7 Dec 2026 | Header lines name roles, not people; 0.1a date reconciled; folder reference replaced with project number (#228). No change to scope, controls or scoring |
