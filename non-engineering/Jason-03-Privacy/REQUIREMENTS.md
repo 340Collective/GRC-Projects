@@ -1,59 +1,81 @@
-# Phase 3 assessment (Internal Auditor)
+# Project 03: Privacy Operations Requirements
 
-**Status:** Draft for review. Not an approval.
+**Organization:** 340 Collective
 
-**Assessor:** Internal Auditor
+**Document status:** Draft version 0.1. Submitted for requirements acceptance; not accepted
 
-**Phase:** P3, Nov 2 to 8, 2026
+**Prepared by:** Jason (Internal Auditor, partner for 03)
 
-**Assessed:** [DATE OF CONSOLE CHECK], written up Dec 8, 2026 (late; due during P4)
+**Engineer:** Maria (Automation Engineer)
 
-**Tracking:** #123 (Assess Phase 3)
+**Requirements acceptance:** the ISSM, at kickoff; not yet recorded
 
-## 1. Scope and method
+**Date:** 7 December 2026
 
-- **Scope:** AWS only, per the ISSM's scope decisions (Oct 21 on #41; Nov 22).
-- **Projects:** 03 Privacy Operations (engineer: Automation Engineer; partner: Internal Auditor), 09 Control Testing (engineer: ISSE; partner: Internal Auditor), 11 Compliance as Code Guardrails (engineer: ISSM; partner: ISSO), and the 04 scoring run (engineer: ISSE; lead: Internal Auditor).
-- **Partner assessed:** I am the partner for 03 and 09 and the lead for 04, so my assessment of those is partner assessed. My review of the 11 requirements (findings F1 to F8 on #184) is separate from this assessment.
-- **Method:** Read only AWS console review in us-east-1, using the Internal Auditor IAM user with MFA. [IF STILL TRUE: The user also held an Admin group membership that is not part of the auditor design; reported on a blocker ticket and not assessed here.] Only read actions were taken.
-- **Data handling:** No account IDs, ARNs, user names or undocumented resource names. People and resources are described by role.
+**Project item:** #31
 
-## 2. Summary
+> These requirements are late (Day 1 was 2 November 2026) and kept to one page so the build can start.
 
-| Project | Deployed on AWS ([DATE]) | Result |
+## 1. Purpose
+
+Know where personal data is held and why, and answer data subject requests (DSARs) on time, with a human approval before anything leaves the account.
+
+## 2. Scope
+
+| Item | In or out | Basis |
 | --- | --- | --- |
-| 03 Privacy Operations | [CONFIRM: no privacy stack; Macie enabled or not] | [Not assessable on AWS / result] |
-| 09 Control Testing | [CONFIRM: no control testing stack] | [Not assessable on AWS / result] |
-| 11 Guardrails | [CONFIRM: guardrail stack present or not; AWS Config rules count] | [result] |
-| 04 scoring run | [CONFIRM: no scoring stack] | Requirements merged Dec 1 (#233); acceptance pending |
+| Personal data stored in the AWS account, us-east-1 | In | ISSM scope decision, 22 November 2026 (AWS only) |
+| Records of processing for the contact form, newsletter, checkout and invoicing, and client file delivery | In, as records only | 03 LAB-STEPS. Third party services (for example the payment provider) are listed as recipients; they are not assessed |
+| GDPR Art. 15, 17, 30; CCPA right to know and delete | In | Engineering architecture |
+| Real personal data in tests | Out | Synthetic test subjects only |
 
-## 3. Findings
+## 3. Records of processing (RoPA)
 
-**P3-01 (medium). No preventive or detective guardrails are running.** [CONFIRM] AWS Config has [0] rules, and no guardrail stack is deployed, so nothing prevents or detects a noncompliant change (ISO 27001 8.9, 8.32). The 11 requirements review (#184) raised eight findings, including two high (GR-04 conflicts with the access model; GR-05 requires a tag no stack uses), which would make the first run fail if built as written.
-*Action:* resolve F1 and F2 from the 11 review, then deploy the guardrails within the cost cap.
+Columns: Processing Activity, Purpose, Data Categories, Data Subjects, Lawful Basis, Source, Storage Location (generic, for example "AWS account, S3"), Recipients, Retention Period, Owner (role).
 
-**P3-02 (medium). Phase 3 builds wait on late requirements.** 03 and 09 requirements were submitted Dec 7 and the 04 requirements merged Dec 1, after the phase ended. The builds could not start on time. This is a finding against the partner (the Internal Auditor), recorded because this assessment is partner assessed.
-*Action:* ISSM acceptance of the 03, 04 and 09 requirements; builds follow, or scope is cut.
+One row each: contact form, newsletter sign ups, checkout and invoicing, client file delivery. A PII inventory tab lists each personal data field (name, email, phone, billing details) with its sensitivity and where it is stored or shared.
 
-**P3-03 (carried from P2-01). The detection layer is off.** Security Hub and GuardDuty remain off (#237, ISSM decision pending as of Dec 4). 11 routes guardrail violations to Security Hub, and 04 and 09 read Security Hub results, so all three depend on it.
+## 4. DSAR requirements
 
-## 4. Earlier findings rechecked ([DATE])
-
-| Finding | Status |
+| Item | Requirement |
 | --- | --- |
-| F-01 foundation not deployed | [CONFIRM] |
-| P2-01 Security Hub and GuardDuty off | [CONFIRM] |
-| P2-03 console users without MFA | [CONFIRM count] |
-| A5 and A7 resources and a stack outside code | [CONFIRM] |
+| Request types | Access and deletion (rectification and objection logged, handled manually) |
+| Identity check | The requester confirms control of the email address on record before any search runs |
+| Approval point | The ISSO approves every response package before it is delivered |
+| Deadline | 30 days from receipt (inside both the GDPR one month and CCPA 45 day clocks); an alert at day 20 |
+| Record | Every request, approval and delivery is logged with timestamps |
 
-## 5. Evidence log
+## 5. Build requirements (Automation Engineer)
 
-| Check | Date | Result |
+1. Store the RoPA, the consent and opt out ledger, and DSAR requests in tables, with timestamps on every change.
+2. A DSAR workflow: intake, identity check, locate records across the RoPA systems, wait for approval, deliver.
+3. Macie is optional and only as a sampled, scoped job on buckets that can hold personal data, within the USD 10 cap. If not used, the PII inventory is maintained by hand.
+4. Use the shared foundation key once deployed, instead of a new key (P1 finding A6).
+5. If time is short, a smaller build is acceptable: the tables and the DSAR workflow with approval, without the public API. Record which was built.
+
+## 6. Acceptance test (partner)
+
+Pass requires: one synthetic access request and one synthetic deletion request each complete every step in section 4; neither is delivered without the ISSO's approval; the deletion removes the synthetic subject's records and the log shows it; a request past day 20 raises the alert; test cost is recorded against the cap.
+
+My result is a pass or findings record, not an approval. Because I am both partner and assessor for 03, my phase assessment of 03 is marked partner assessed.
+
+## 7. Deliverables (partner)
+
+RoPA and PII inventory workbook; a DSAR runbook with one synthetic walkthrough; a consent and opt out register (pseudonymous subject IDs); RESULTS.md.
+
+## 8. Open questions
+
+| # | For | Question |
 | --- | --- | --- |
-| CloudFormation, full stack list | [DATE] | [new program stacks since Nov 29, or none] |
-| AWS Config rules | [DATE] | [count] |
-| Macie | [DATE] | [enabled or not] |
-| Security Hub (both consoles), GuardDuty | [DATE] | [enabled or not] |
-| IAM credential report | [DATE] | [X of Y console users without MFA] |
+| 1 | ISSM | Macie on a sampled job, or a manual PII inventory, given the cap? |
+| 2 | ISSM | Full build or the smaller build (section 5, item 5)? |
 
-Screenshots are held privately by the assessor and are not committed.
+## 9. Handling
+
+The repository is private, but the program's data rules still apply: no real personal data, account IDs, ARNs, undocumented resource names, emails or raw evidence. People are named by role where possible.
+
+## 10. Change log
+
+| Version | Date | Change |
+| --- | --- | --- |
+| 0.1 | 7 Dec 2026 | First draft for acceptance |
