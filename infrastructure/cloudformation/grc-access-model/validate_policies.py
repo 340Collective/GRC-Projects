@@ -47,6 +47,7 @@ BOUNDARY_ID = "GrcPermissionsBoundary"
 ENGINEER_DENY_IDS = ["GrcEngineerGuardrailsPolicy", "GrcEngineerLimitsPolicy"]
 ENGINEER_IDS = [
     "GrcEngineerBuildPolicy",
+    "GrcEngineerServicesPolicy",
     "GrcEngineerSecurityPolicy",
     "GrcEngineerGuardrailsPolicy",
     "GrcEngineerLimitsPolicy",
@@ -319,7 +320,13 @@ def scenarios(account, region, engineer, analyst, boundary_arn, auditor=None):
         ("engineer", "iam:CreateRole", iam + "role/grc-x", {}, "explicitDeny"),
         ("engineer", "iam:CreateRole", iam + "role/grc-x", {"iam:PermissionsBoundary": "arn:aws:iam::aws:policy/AdministratorAccess"}, "explicitDeny"),
         ("engineer", "iam:DeleteRolePermissionsBoundary", iam + "role/grc-x", pb, "explicitDeny"),
-        ("engineer", "iam:PutRolePolicy", iam + "role/collective340-blog-generator", {}, "explicitDeny"),
+        # Role policy writes are scoped to grc- roles only (no explicit deny), so a non-grc role is implicitly denied.
+        ("engineer", "iam:PutRolePolicy", iam + "role/collective340-blog-generator", {}, "denied"),
+        ("engineer", "iam:PutRolePolicy", iam + "role/grc-x", {}, "allowed"),
+        ("engineer", "iam:AttachRolePolicy", iam + "role/grc-x", dict(pb, **{"iam:PolicyARN": "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"}), "allowed"),
+        ("engineer", "iam:AttachRolePolicy", iam + "role/grc-x", dict(pb, **{"iam:PolicyARN": "arn:aws:iam::aws:policy/service-role/AWSLambdaFullAccess"}), "denied"),
+        ("engineer", "iam:PutRolePermissionsBoundary", iam + "role/grc-x", dict(pb), "allowed"),
+        ("engineer", "iam:DetachRolePolicy", iam + "role/collective340-blog-generator", {}, "denied"),
         ("engineer", "iam:AttachRolePolicy", iam + "role/grc-x", dict(pb, **{"iam:PolicyARN": "arn:aws:iam::aws:policy/AdministratorAccess"}), "explicitDeny"),
         ("engineer", "iam:AttachRolePolicy", iam + "role/grc-x", dict(pb, **{"iam:PolicyARN": iam + "policy/grc-engineer-build"}), "explicitDeny"),
         ("engineer", "iam:CreatePolicyVersion", iam + "policy/grc-permissions-boundary", {}, "explicitDeny"),

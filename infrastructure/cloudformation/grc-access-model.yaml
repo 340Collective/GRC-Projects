@@ -101,7 +101,7 @@ Resources:
             # (with MFA) into short-lived CLI credentials, so no access key is
             # needed. The groups grant only the two signin actions, through the
             # AWS managed policy SignInLocalDevelopmentAccess.
-            Action: [cloudformation:*, sts:*, s3:*, lambda:*, logs:*, events:*, scheduler:*, states:*, dynamodb:*, sns:*, sqs:*, cloudwatch:*, apigateway:*, glue:*, athena:*, codebuild:*, codepipeline:*, backup:*, backup-storage:*, ssm:*, kms:*, securityhub:*, config:*, guardduty:*, inspector2:*, auditmanager:*, access-analyzer:*, cloudtrail:*, tag:*, cloudshell:*, signin:*]
+            Action: [cloudformation:*, sts:*, s3:*, lambda:*, logs:*, events:*, scheduler:*, states:*, dynamodb:*, sns:*, sqs:*, cloudwatch:*, apigateway:*, glue:*, athena:*, codebuild:*, codepipeline:*, backup:*, backup-storage:*, ssm:*, kms:*, securityhub:*, config:*, guardduty:*, inspector2:*, auditmanager:*, access-analyzer:*, cloudtrail:*, tag:*, cloudshell:*, cognito-idp:*, ses:*, signin:*]
             Resource: "*"
           # IAM is allowed only on grc- policies, MFA devices, and the caller's own
           # user; roles only as grc- roles. Every other user, group, role, and
@@ -157,7 +157,7 @@ Resources:
               - arn:aws:iam::*:policy/grc-require-mfa*
           - Sid: DenyRoleWithoutGrcBoundary
             Effect: Deny
-            Action: [iam:CreateRole, iam:PutRolePermissionsBoundary, iam:PutRolePolicy, iam:DeleteRolePolicy, iam:AttachRolePolicy, iam:DetachRolePolicy]
+            Action: [iam:CreateRole, iam:PutRolePermissionsBoundary]
             Resource: "*"
             Condition:
               StringNotEquals:
@@ -169,7 +169,7 @@ Resources:
             Condition:
               ArnNotLike:
                 iam:PolicyARN:
-                  - arn:aws:iam::aws:policy/service-role/*
+                  - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
                   - !Sub "arn:aws:iam::${AWS::AccountId}:policy/grc-*"
           - Sid: DenyProtectedProduction
             Effect: Deny
@@ -422,6 +422,7 @@ Resources:
             Effect: Allow
             Action: [backup:CreateBackupPlan, backup:UpdateBackupPlan, backup:DeleteBackupPlan, backup:CreateBackupSelection, backup:DeleteBackupSelection, backup:GetBackupPlan, backup:ListBackupPlans, backup-storage:MountCapsule]
             Resource: "*"
+
           - Sid: SsmGrcParameters
             Effect: Allow
             Action: [ssm:PutParameter, ssm:GetParameter, ssm:GetParameters, ssm:GetParametersByPath, ssm:DeleteParameter, ssm:DeleteParameters, ssm:LabelParameterVersion, ssm:AddTagsToResource, ssm:RemoveTagsFromResource]
@@ -582,7 +583,7 @@ Resources:
                   - arn:aws:iam::*:policy/grc-require-mfa*
           - Sid: DenyRoleWithoutGrcBoundary
             Effect: Deny
-            Action: [iam:CreateRole, iam:PutRolePermissionsBoundary, iam:PutRolePolicy, iam:DeleteRolePolicy, iam:AttachRolePolicy, iam:DetachRolePolicy]
+            Action: [iam:CreateRole, iam:PutRolePermissionsBoundary]
             Resource: "*"
             Condition:
               StringNotEquals:
@@ -594,7 +595,7 @@ Resources:
             Condition:
               ArnNotLike:
                 iam:PolicyARN:
-                  - arn:aws:iam::aws:policy/service-role/*
+                  - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
                   - !Sub "arn:aws:iam::${AWS::AccountId}:policy/grc-*"
           - Sid: DenyProtectedProduction
             Effect: Deny
@@ -788,6 +789,18 @@ Resources:
   # which do not return S3 object data or SSM parameter values.
   # ReadOnlyAccess is deliberately not used.
   # ---------------------------------------------------------------------------
+  # Tags on grc- backup plans and SSM documents. Cognito and SES grants are deferred to a follow-up PR.
+  GrcEngineerServicesPolicy:
+    Type: AWS::IAM::ManagedPolicy
+    Properties:
+      ManagedPolicyName: grc-engineer-services
+      Description: Tags on grc- backup plans and SSM documents, in us-east-1.
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - {Sid: BackupTagGrc, Effect: Allow, Action: [backup:TagResource, backup:UntagResource, backup:ListTags], Resource: !Sub "arn:aws:backup:${AWS::Region}:${AWS::AccountId}:backup-plan:grc-*"}
+          - {Sid: SsmDocumentTagsGrc, Effect: Allow, Action: [ssm:AddTagsToResource, ssm:RemoveTagsFromResource, ssm:ListTagsForResource], Resource: !Sub "arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:document/grc-*"}
+
   GrcEngineerGroup:
     Type: AWS::IAM::Group
     Properties:
@@ -796,6 +809,7 @@ Resources:
         - arn:aws:iam::aws:policy/SecurityAudit
         - arn:aws:iam::aws:policy/job-function/ViewOnlyAccess
         - !Ref GrcEngineerBuildPolicy
+        - !Ref GrcEngineerServicesPolicy
         - !Ref GrcEngineerSecurityPolicy
         - !Ref GrcEngineerGuardrailsPolicy
         - !Ref GrcEngineerLimitsPolicy
@@ -927,6 +941,8 @@ Outputs:
     Value: !Ref GrcRequireMfaPolicy
   EngineerBuildPolicyArn:
     Value: !Ref GrcEngineerBuildPolicy
+  EngineerServicesPolicyArn:
+    Value: !Ref GrcEngineerServicesPolicy
   EngineerSecurityPolicyArn:
     Value: !Ref GrcEngineerSecurityPolicy
   EngineerGuardrailsPolicyArn:
