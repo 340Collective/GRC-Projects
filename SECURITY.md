@@ -8,7 +8,7 @@ This repo holds GRC documentation, policy drafts, governance trackers, diagram s
 
 Do not open a public or team-visible issue, pull request, discussion, or comment about a vulnerability. Do not include exploit details or sensitive values in commit messages.
 
-This repo is public. Report directly to the repo owner and ISSM, GitHub user @aboutfaris:
+This repo is private, but collaborators and tools can read it. Report directly to the repo owner and ISSM, GitHub user @aboutfaris:
 
 1. Send a private message to the ISSM: use the team's direct channel, or a direct message to @aboutfaris reached from the GitHub profile. This is the only route for details.
 2. If you have no direct channel, send only a short "please contact me privately about a security issue in GRC-Projects" note to the published 340 Collective intake address, help@340collective.com. That address is a shared, public intake mailbox. Put no exploit details, no secret or credential location, and no personal data in that note. Wait for the ISSM to reach you privately, then report.
