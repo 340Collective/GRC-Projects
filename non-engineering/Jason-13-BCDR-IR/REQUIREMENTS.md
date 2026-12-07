@@ -2,14 +2,14 @@
 
 **Organization:** 340 Collective  
 **Document status:** Version 0.3b (amendment). Version 0.2 was accepted by the ISSM on 25 October 2026 (PR #170). Version 0.3 was accepted by the ISSM on 30 November 2026, with the section 9 decisions recorded on #111  
-**Prepared by:** Jason (Internal Auditor, partner for 13)  
-**Engineering reviewer:** Rasheed (ISSE)  
-**Requirements acceptance:** Faris (ISSM). v0.2 accepted 25 October 2026; v0.3 accepted with decisions on #111, 30 November 2026  
+**Prepared by:** Internal Auditor (partner for 13)
+**Engineering reviewer:** ISSE
+**Requirements acceptance:** ISSM. v0.2 accepted 25 October 2026; v0.3 accepted with decisions on #111, 30 November 2026  
 **Date:** v0.2 20 October 2026; v0.3 29 November 2026; v0.3b 6 December 2026  
 **Repository location:** `non-engineering/Jason-13-BCDR-IR/REQUIREMENTS.md`  
 **Project record:** https://github.com/340Collective/GRC-Projects/issues/41
 
-> v0.3 keeps every v0.2 requirement unless section 9 changes it. Section 9 answers the engineering response to the v0.2 open questions (engineering/Rasheed-13-BCDR-IR/docs/REQUIREMENTS-REVIEW-RESPONSE.md and TIMING-DESIGN.md, merged with #176 on 7 November 2026). The ISSM's decisions on section 9 (30 November 2026) are recorded on #111 and summarized in each section below.
+> v0.3 keeps every v0.2 requirement unless section 9 changes it. Section 9 answers the engineering response to the v0.2 open questions (the ISSE's engineering response and timing design for 13, merged with #176 on 7 November 2026). The ISSM's decisions on section 9 (30 November 2026) are recorded on #111 and summarized in each section below.
 
 ## 1. Purpose and objectives
 
@@ -144,7 +144,7 @@ Requirements:
 
 The build tests two synthetic components (a DynamoDB table and an S3 bucket). The ISSE recommends treating both as client data components against the 4 hour RTO and 24 hour RPO.
 
-Requirement for acceptance testing: each component passes if its component RTO is at most 14,400 seconds and its marker age RPO is at most 86,400 seconds, both measured per section 9.1.
+Requirement for acceptance testing: each component passes if its component RTO is at most 7,200 seconds and its marker age RPO is at most 86,400 seconds, both measured per section 9.1.
 
 **ISSM decision (30 November 2026, #111): Option B, 7,200 seconds per component; RPO stays 86,400 seconds.** The question was whether this is enough, or whether each component gets a smaller share of the 4 hour budget because a real client data recovery would restore several components in sequence. Option A: each component tested against the full 4 hours (simple; overstates readiness). Option B: each component tested against half, 2 hours (stricter; closer to a real sequence).
 
@@ -208,7 +208,7 @@ Requirements:
 
 ### 9.8 Live test: run or defer
 
-Partner decision (29 November 2026, on #228): run the live component test if `grc-bcdr` is deployed by 7 December 2026. Otherwise defer it: the partner records findings on #111, and 13 is reported as not tested on AWS, with the builder's local checks (#201) as the only evidence. Either way the results go in RESULTS.md in this folder.
+Partner decision (29 November 2026, on #228): run the live component test if the 13 BC/DR stack is deployed by 7 December 2026. Otherwise defer it: the partner records findings on #111, and 13 is reported as not tested on AWS, with the builder's local checks (#201) as the only evidence. Either way the results go in RESULTS.md in this folder.
 
 ### 9.9 Change log
 
@@ -217,4 +217,4 @@ Partner decision (29 November 2026, on #228): run the live component test if `gr
 | 0.2 | 20 Oct 2026 | Draft for feasibility review; accepted by the ISSM 25 Oct 2026 |
 | 0.3 | 29 Nov 2026 | Records v0.2 acceptance; adds component and service RTO clocks, component thresholds, RPO cadence options, evidence retention, detection deferrals, approver separation, cost check, and the live test run or defer decision |
 | 0.3a | 1 Dec 2026 | Records the ISSM's acceptance and decisions (#111); engineer named by first name and role; repository visibility corrected to private (follow-up from #228) |
-| 0.3b | 6 Dec 2026 | Section 9 records the ISSM's decisions from #111 with revisit dates; role labels in body text (follow-up from #241) |
+| 0.3b | 6 and 7 Dec 2026 | Section 9 records the ISSM's decisions from #111 with revisit dates; acceptance threshold corrected to 7,200 seconds; role labels in header and body text; folder and stack names replaced (follow-ups from #241 and #228) || 0.3b | 6 Dec 2026 | Section 9 records the ISSM's decisions from #111 with revisit dates; role labels in body text (follow-up from #241) |
