@@ -72,3 +72,36 @@ Integrity comes from a SHA-256 hash per object plus a manifest that lists every 
 3. Metrics: project 12's daily job posts to the "GRC Metrics" Jira issue.
 
 Do not use the AWS Service Management Connector; AWS retires it after 2027-03-31. Jira tokens live in Secrets Manager (through an EventBridge connection) or an SSM SecureString parameter under `/grc/`, never in git.
+
+## 8. Evidence capture runbook
+
+How to capture audit evidence from the AWS account, in every project. Screenshots are the default evidence mechanism. System exports from the AWS CLI or AWS Config are the backup. Owner decision, 2026-11-25.
+
+Before you capture:
+
+Do not capture any original until the ISSM has named the private evidence store (see Planned and open below).
+
+1. Ask the auditor early which requests need screenshots and which accept exports. Track every request on the PBC (provided by client) request list in [10 Audit Engagement Manager](../../engineering/Maria-10-Audit-Engagement-Manager/README.md).
+2. Use a clean browser profile, with no bookmarks and no personal tabs.
+
+Capture:
+
+3. Take a full-screen capture, so each screenshot shows:
+   - the setting, with enough of the page around it to show what it belongs to;
+   - the date and time, from the computer's clock (set it to show the date as well as the time);
+   - the URL, in the address bar;
+   - the AWS account and region, in the console's top bar.
+4. Do not edit the original. Name it `<control>_<system>_<YYYY-MM-DD>_<what>.png`, where `<control>` is the ASFF `SecurityControlId` from the [control matrix](../../non-engineering/Jason-01-GRC-as-Code-Platform/ASFF-Control-Matrix-Indexed.xlsx). Example: `CCF-CRY-05_s3_2026-11-25_default-encryption.png`.
+5. Store the original in the private evidence store, once it is named, never in git or in your copy of the repo. Keep originals for at least 12 months. This is an exception to the 30-day evidence expiry in GOVERNANCE.md, and it is not approved yet: it is tracked as A6 on #218. Until the ISSM approves it and records it in GOVERNANCE.md, the 30-day rule applies. The 12 months apply to that store only; the temporary evidence buckets keep the 30-day lifecycle in section 6.
+6. Record each file's SHA-256 hash in a manifest kept with the originals, for example `shasum -a 256 <file> >> manifest.sha256` on macOS (`sha256sum` on Linux). Later, `shasum -a 256 -c manifest.sha256` checks every file against it.
+
+Redacted copies:
+
+7. Only redacted copies go in the repo, for final reports. Redact a copy, never the original: crop or blur account IDs, ARNs, emails, names, IP addresses, and tokens, including those in the address bar and the account menu, then check the result by eye ([data rules](../../CONTRIBUTING.md#data-rules-apply-to-every-phase)).
+8. Never paste screenshots into GitHub issues, comments, or pull request descriptions. GitHub hosts those images, and they stay reachable by URL even after the link is removed ([GitHub Docs, About anonymized URLs](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/about-anonymized-urls)). If one is pasted by mistake, follow [Incident and rollback](../../CONTRIBUTING.md#9-incident-and-rollback).
+
+Planned and open:
+
+- Planned: a scheduled screenshot collector, being designed as an extension of [06 Evidence Automation](../../engineering/Maria-06-Evidence-Automation/README.md). It is not built. Until it is, capture by hand as above.
+- Open: the ISSM has not named the private evidence store yet. Until it is named, teams wait: no originals are captured or kept under this runbook. Redacted copies for final reports stay allowed under step 7.
+- Not approved: the 12-month retention in step 5 is an exception to the 30-day evidence expiry in GOVERNANCE.md. It is tracked as A6 on #218 and waits for the ISSM's decision. When the ISSM approves it, the approval and the store's name are recorded in GOVERNANCE.md, through its own pull request.
