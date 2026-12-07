@@ -41,9 +41,10 @@ Builder's offline checks, run on head d130165 (full output is in the pull reques
 | `opa fmt --list --fail` and `opa check --strict` | No output (pass) |
 | Gate on the synthetic examples | Each failing input exits 1 with its guardrail ID. Each passing input exits 0 with no output. |
 | cfn-lint 1.57.2 on all 15 templates in `infrastructure/cloudformation/` | No output (pass) |
-| `validate-template` on `grc-guardrails.yaml` | Exit 0. This is a read-only AWS call the builder ran before the head was final. This report made no AWS call. |
 | `validate_policies.py --skip-aws` | `RESULT: all checks passed` |
 | Template size, `grc-guardrails.yaml` | 8,720 bytes, under the 51,200 byte limit |
+
+The builder ran read-only AWS template validation on `d130165`; it exited 0. No stack was deployed. This report made no AWS call.
 
 Offline dry run: 13 of the 15 templates would fail GR-05 today, because no current stack uses the `owner` tag. This is open finding F2 (section 7).
 
@@ -118,4 +119,4 @@ These items come from the "Not built in slice 1" section of [the project README]
 - Validation: the ISSO validated d130165 on 2026-11-30 with five conditions, recorded on #216. Condition 1: nothing is deployed, so live Config results and the Security Hub import are not validated. Condition 2 (validate-template not yet run) and condition 4 (test output for d130165 missing from the pull request body) were addressed by the ISSM on 2026-12-04. The ISSO has not recorded a re-validation. Condition 3: F1 and F2 are open. Condition 5 is closed by #238. The validation is to be recorded on #103 before merge.
 - Code review: the ISSE approved d130165 on 2026-11-30, after the requested changes were fixed in commits d6d1004 and d130165.
 - Final approval of the build: the ISSM, 2026-12-05, comment on #216, for head d130165. Final approval of this report: to be recorded as a comment on the pull request that carries it.
-- Phase assessment: to be added. The Internal Auditor's phase assessment item does not exist yet.
+- Phase 3 assessment: tracked on #123; no assessment result is recorded there yet. The assessment merged as PR #257 on 2026-12-07 and refs #123. Its body records four findings (P3-01 to P3-04). The live results and this report's sign-off stay pending.
