@@ -282,6 +282,17 @@ Resources:
                   self.code = code
 
 
+          class _NoRedirect(urllib.request.HTTPRedirectHandler):
+              """Refuses every redirect. A 3xx reply then reaches the caller as an HTTPError."""
+
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  return None
+
+
+          # urllib would follow a 302 to a POST and resend the Authorization header to the new location.
+          _JIRA_OPENER = urllib.request.build_opener(_NoRedirect)
+
+
           def now_epoch():
               return int(time.time())
 
@@ -342,10 +353,11 @@ Resources:
                   },
               )
               try:
-                  with urllib.request.urlopen(request, timeout=10) as resp:
+                  with _JIRA_OPENER.open(request, timeout=10) as resp:
                       body = resp.read()
               except urllib.error.HTTPError as error:
                   # The error body is never read, because it can repeat parts of the request.
+                  # A 3xx reply is a redirect that was not followed, so the outcome is unknown, not refused.
                   code = f"HTTP-{error.code}"
                   if 400 <= error.code < 500:
                       raise JiraRefused(code) from None
