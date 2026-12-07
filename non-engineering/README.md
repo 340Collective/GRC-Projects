@@ -14,7 +14,7 @@ Each folder is named `<Partner>-<NN>-<Project>`, so find your own folder by your
 | Where does it go? | Your own folder, `non-engineering/<You>-<NN>-<Project>/`, by pull request (see [CONTRIBUTING.md](../CONTRIBUTING.md#partner-pull-requests)). Your sign-off goes on the project's Final report item. |
 | Who checks it? | Faris reviews and merges your pull requests. Engineers never review or approve your records. Adam reviews Faris's own 00 folder. |
 
-This repo is public. Redact account IDs, ARNs, real resource names, personal emails, and client data before you commit.
+This repo is private, but collaborators and tools can read it. Redact account IDs, ARNs, real resource names, personal emails, and client data before you commit.
 
 ## Team
 

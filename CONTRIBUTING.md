@@ -24,7 +24,7 @@ Adam and Jason push their own work. Your requirements, test results, operating r
 
 1. Make a branch named `docs/<NN>-<topic>`, for example `docs/06-requirements`.
 2. Change only your own folder, `non-engineering/<You>-<NN>-<Project>/`. Never edit an engineering folder or another partner's folder.
-3. Commit with sign-off (`git commit -s`) and stage files by name (section 5). The data rules below apply: sanitized content only. This repo is public, so no account IDs, ARNs, real resource names, personal emails, or client data.
+3. Commit with sign-off (`git commit -s`) and stage files by name (section 5). The data rules below apply: sanitized content only. This repo is private, but collaborators and tools can read it, so no account IDs, ARNs, real resource names, personal emails, or client data.
 4. Run `python3 shared/check_links.py` from the repo root. It must report 0 broken. If you use the GitHub website, say in the pull request that you did not run it.
 5. Open the pull request against `main` and link the project's Final report item with `Refs #N`, not `Closes #N`, so your pull request does not close it. That item is your issue, so you do not need a new one.
 6. Faris reviews and merges it. Engineers do not review or approve partner records. For Faris's own 00 folder, Adam reviews before Faris merges.
@@ -36,7 +36,7 @@ Adam and Jason push their own work. Your requirements, test results, operating r
 - Infrastructure in [infrastructure/](infrastructure/README.md): the GRC CloudFormation templates, the access-model policy validator, the evidence bucket init script, and the GRC change records (runbooks).
 - Infrastructure lives in `infrastructure/`. Only the ISSM deploys the shared stacks (`grc-access-model`, `grc-internal-auditor`, `grc-engineer-users`, `compliance-evidence`, and `grc-uar-sim-*`). Each engineer deploys, tags, and runs their own project stack, and removes it only in the end-of-program teardown. Every deploy runs from this repo's clean `main` equal to `origin/main`, after approval, under the 340 change-control rule. Nothing deploys from a branch. Engineers author `grc-*` templates in pull requests; see [infrastructure/README.md](infrastructure/README.md) and [shared/access-model/README.md](shared/access-model/README.md). Business stacks (the website, blog, intake, invoicing, account baseline) stay in the private website repo.
 - Nothing here publishes anywhere. There is no GitHub Pages site, no package, and no CI pipeline. A merge to `main` is the release.
-- Public repo. Every commit, pull request, and file is public, and every clone and git history keep whatever is committed. Commit only sanitized content.
+- Private repo, but collaborators and tools can read it. Every commit, pull request, and file is readable by them, and every clone and git history keeps whatever is committed. Commit only sanitized content.
 - Branch flow: this repo takes pull requests straight into `main`. The 340 Collective website repo still has its own `dev` -> `test` -> `main` flow and its own CONTRIBUTING file for the business stacks. If you work in both, follow each repo's own rules and do not carry one flow into the other.
 
 ## Data rules (apply to every phase)
