@@ -291,6 +291,18 @@ Actual spend (owner-verified, read-only checks 2026-10-17):
 - September 2026: about 0.66 dollars total (S3 0.55 dollars, Cost Explorer API 0.11 dollars).
 - October 1 to 16, 2026: about 1.53 dollars (Bedrock about 1.32 dollars including Claude Haiku, S3 0.17 dollars, Cost Explorer 0.05 dollars).
 
+## Evidence retention exception
+
+Owner decision, 2026-12-07. This records approvals A6 and A7 on [#218](https://github.com/340Collective/GRC-Projects/issues/218), the 06 screenshot evidence collector. The ISSM approved both on 2026-12-07. The exception covers the screenshot collector only. It does not change the no-lock evidence rule in [shared/labs/README.md](shared/labs/README.md#6-no-lock-evidence-rule) for any other evidence.
+
+- The collector's stack, its bucket, and the access-model pieces it depends on stay in place past the end-of-program teardown until the last retain-until date.
+- Originals in the private evidence store are kept 455 days in governance lock mode. This is an exception to the 30-day evidence expiry.
+- The private evidence store is the collector's screenshot bucket, once it is deployed. Until then, no originals are captured.
+- The exception covers originals and the collector's records only. Temporary evidence buckets keep the 30-day lifecycle.
+- The exception takes effect when the collector is built and deployed. It is reviewed at the end of the audit period. The compensating controls are access limited to GRC seats and the monthly checks in the collector design.
+
+Status: design approved. Nothing is deployed, and no originals are captured yet.
+
 ## Access to the real environment
 
 Access to 340 Collective's AWS account is granted only after the accounts exist and only through least-privilege IAM defined in CloudFormation. Access is not granted by hand.
