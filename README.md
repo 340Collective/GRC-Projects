@@ -112,8 +112,8 @@ Timeline (dates and who builds what are in [Timeline](#timeline)):
 
 - This weekend (Oct 17 and 18) is prep: read the repo, learn the basic git commands below, and set up your AI tool by the [AGENTS.md](AGENTS.md) rules if you use one.
 - Monday 2026-10-19 is the official start. 7 days per project per person, one build at a time ([7-day build rule](GOVERNANCE.md#7-day-build-rule)).
-- This is a 3-month engagement (about 2026-10-19 to 2027-01-18).
-- The system stays running through integration week (Nov 23 to 25) and the December and January side projects. The end-of-program teardown runs Jan 11 to 18, 2027.
+- This engagement runs about 2026-10-19 to 2027-02-15 (owner decision, 2026-12-08, in [GOVERNANCE.md](GOVERNANCE.md#timeline)).
+- The system stays running through integration week (Nov 23 to 25), the December and January side projects, and until the end-of-program teardown, which runs Feb 8 to 15, 2027.
 
 Getting started this weekend:
 

@@ -123,7 +123,7 @@ Two different things are called cleanup. Keep them apart.
 - Test cleanup: after every test, delete the test data, restored copies, temporary users, and trial-only resources the test made. Always required, in every phase.
 - End-of-program teardown: deleting the running system. It happens once, at the end of the program. It is never a Day 7 step and never a phase-end step.
 
-The full teardown runs Jan 11 to 18, 2027, and finishes by 2027-01-18. Owner decision, 2026-10-19. The system stays running through integration week (Nov 23 to 25) and the December and January side projects.
+The full teardown runs Feb 8 to 15, 2027, and finishes by 2027-02-15. Owner decision, 2026-12-08 (see [Timeline](#timeline)). The system stays running through integration week (Nov 23 to 25), the December and January side projects, and until the teardown. Superseded history: owner decision, 2026-10-19, set the teardown to Jan 11 to 18, 2027, and finishing by 2027-01-18.
 
 Nothing in the infrastructure is permanent, by design. Every resource is created by a CloudFormation stack in this repo, carries the `grc-project` tag, and is removed by deleting its stack. So the account can be emptied cleanly at any time. A build must not create a hand-made or retained resource (for example `DeletionPolicy: Retain`, or anything created by hand) without a documented teardown step.
 
@@ -277,7 +277,7 @@ Every build stays running until the end-of-program teardown, so the cost that ma
 | Textract, Comprehend | 02 | 0 when idle | Per page and per unit, only during tests |
 | Scheduled Lambdas, Step Functions, EventBridge, DynamoDB on demand, API Gateway, S3, Athena, SES, SNS, SQS, Cognito | 02 to 15 | 0 to 1 | Free tiers at daily, weekly, monthly, or quarterly cadence |
 | NAT gateway, EC2, RDS, QuickSight | none | 0 | Blocked by the access model's budget-breaker deny list |
-| Okta Integrator Free Plan | 14 | 0 | Not a cost. The org deactivates after 90 days with no sign-in. Needs a monthly sign-in to last to 2027-01-18 |
+| Okta Integrator Free Plan | 14 | 0 | Not a cost. The org deactivates after 90 days with no sign-in. Needs a monthly sign-in to last to 2027-02-15 |
 | Existing non-GRC account spend | account | about 1 to 2 | October 2026: Bedrock, S3, Cost Explorer |
 | Total, as designed (own keys, unused access analyzer left on, security services on after trials) | | about 70 to 100 | Far over the 10 dollar cap. 01's own design estimate is 75 to 120 with full coverage |
 | Total, cheap mode (one shared key, unused access analyzer only during a campaign, security services paused or scaled down, 3 dashboards, SSM over Secrets Manager) | | about 4 to 9 | Fits the cap with little margin |
@@ -334,4 +334,14 @@ The value is the connections between them: Okta fronting access, GitHub driving 
 
 ## Timeline
 
-This is a 3-month engagement, about 2026-10-19 to 2027-01-18. The five 7-day phases run 2026-10-19 to 2026-11-22, which leaves an integration week (Nov 23 to 25) before Thanksgiving (2026-11-26) for the end-to-end system check and final reports. Side projects and stretch work run December 2026 to January 2027. The system keeps running through the side projects until the end-of-program teardown, Jan 11 to 18, 2027, which finishes by 2027-01-18. Put a project on your resume only after you complete your section, and follow the resume rule in the root [README](README.md#how-we-work). The more sections you complete, the more experience you earn.
+This engagement runs about 2026-10-19 to 2027-02-15. The five 7-day phases run 2026-10-19 to 2026-11-22, which leaves an integration week (Nov 23 to 25) before Thanksgiving (2026-11-26) for the end-to-end system check and final reports. Side projects and stretch work run December 2026 to January 2027, and the post-quantum cryptography side project (epic #266) starts 2027-01-06. The system keeps running through the side projects until the end-of-program teardown, Feb 8 to 15, 2027, which finishes by 2027-02-15. Put a project on your resume only after you complete your section, and follow the resume rule in the root [README](README.md#how-we-work). The more sections you complete, the more experience you earn.
+
+Owner decision, 2026-12-08. The program completes by 2027-02-15. The decision has five parts:
+
+1. Build-out: builds and deploys finish before the holiday break, target 2026-12-20.
+2. Off time: 2026-12-21 to 2027-01-05. No program work is expected.
+3. January 2027: partner testing and results, phase assessments, and final reports. The post-quantum cryptography side project (epic #266) starts 2027-01-06.
+4. End-of-program teardown: moves from Jan 11 to 18 to Feb 8 to 15, 2027. It keeps the same one-week length and finishes by 2027-02-15.
+5. Running cost: the system keeps running about four more weeks, from 2027-01-11 to 2027-02-08 (28 days). From the running system cost table, that adds about 4 to 8 dollars in cheap mode and about 64 to 92 dollars as designed. The owner decision of 2026-10-19 already accepts exceeding the 10 dollar cap when everything runs.
+
+Superseded, owner decision of 2026-10-19 (history, replaced by the decision of 2026-12-08 above): This is a 3-month engagement, about 2026-10-19 to 2027-01-18. The five 7-day phases run 2026-10-19 to 2026-11-22, which leaves an integration week (Nov 23 to 25) before Thanksgiving (2026-11-26) for the end-to-end system check and final reports. Side projects and stretch work run December 2026 to January 2027. The system keeps running through the side projects until the end-of-program teardown, Jan 11 to 18, 2027, which finishes by 2027-01-18.

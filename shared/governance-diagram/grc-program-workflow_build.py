@@ -317,8 +317,8 @@ node("cleanup", "glyph:cleanup", S1[2], L3, "Test cleanup", "after every test")
 # timeline (GOVERNANCE.md Timeline, Integration week, End-of-program teardown)
 node("phases", "glyph:calendar", S2[0], L3, "Phases 1 to 5", "Oct 19 to Nov 22")
 node("integration", "glyph:handoff", S2[1], L3, "Integration week", "Nov 23 to 25")
-node("running", "glyph:gauge", S2[2], L3, "System keeps running", "December, January")
-node("teardown", CFN, S3[0], L3, "Teardown", "Jan 11 to 18, 2027")
+node("running", "glyph:gauge", S2[2], L3, "System keeps running", "December to February")
+node("teardown", CFN, S3[0], L3, "Teardown", "Feb 8 to 15, 2027")
 
 # ---------------- EDIT: connections (kind: service, external, business) ----------------
 P = port
@@ -362,7 +362,7 @@ path([P("operate", "b"), (S1[1], FIN), (S2[1], FIN), P("integration", "b")],
      "operate", "integration")
 # 11 Jason assesses once per phase, in his own folder; he never approves
 link("jason", "b", "assess", "t", "external")
-# 12 the system keeps running through December and January, then the teardown
+# 12 the system keeps running through December, January, and early February, then the teardown
 link("integration", "r", "running", "l")
 link("running", "r", "teardown", "l")
 # 13 budget alerts only notify: the team scales down instead of tearing down
@@ -421,7 +421,7 @@ STEPS = [
     "The build stays deployed and the partner operates it. Test artifacts are cleaned up after every test.",
     "Phases run Oct 19 to Nov 22. In integration week, Nov 23 to 25, partners commit final results.",
     "Jason assesses once per phase and commits it to his own folder. He builds nothing and never approves.",
-    "The system keeps running through December and January. Teardown runs Jan 11 to 18, 2027.",
+    "The system keeps running until the teardown. Teardown runs Feb 8 to 15, 2027.",
     "The budget cap is 10 dollars. Alerts at 1, 5, and 10 dollars only notify, so the team scales down.",
     "Jira tracks tasks only. Requirements, results, and sign-off live in GitHub.",
     "Faris keeps David, the stakeholder, informed. David approves nothing.",
