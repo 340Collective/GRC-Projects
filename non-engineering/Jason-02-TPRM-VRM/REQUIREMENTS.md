@@ -2,15 +2,15 @@
 
 **Organization:** 340 Collective
 
-**Document status:** Draft version 0.1. Submitted for requirements acceptance; not accepted
+**Document status:** Draft version 0.1a. Submitted for requirements acceptance; not accepted
 
-**Prepared by:** Jason (Internal Auditor, partner for 02)
+**Prepared by:** Internal Auditor (partner for 02)
 
-**Engineer:** Maria (Automation Engineer)
+**Engineer:** Automation Engineer
 
 **Requirements acceptance:** the ISSM, at kickoff; not yet recorded
 
-**Date:** 7 December 2026
+**Date:** 7 December 2026; v0.1a 8 December 2026
 
 **Project item:** #30
 
@@ -87,3 +87,4 @@ The repository is private, but the program's data rules still apply: no account 
 | Version | Date | Change |
 | --- | --- | --- |
 | 0.1 | 7 Dec 2026 | First draft for acceptance |
+| 0.1a | 8 Dec 2026 | Header lines name roles, not people (#228). No change to scope or requirements |
