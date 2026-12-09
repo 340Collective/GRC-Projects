@@ -1,11 +1,11 @@
 # Project 13: BC/DR and Incident Response Requirements
 
 **Organization:** 340 Collective  
-**Document status:** Version 0.3b (amendment). Version 0.2 was accepted by the ISSM on 25 October 2026 (PR #170). Version 0.3 was accepted by the ISSM on 30 November 2026, with the section 9 decisions recorded on #111  
+**Document status:** Version 0.3c (amendment). Version 0.2 was accepted by the ISSM on 25 October 2026 (PR #170). Version 0.3 was accepted by the ISSM on 30 November 2026, with the section 9 decisions recorded on #111  
 **Prepared by:** Internal Auditor (partner for 13)
 **Engineering reviewer:** ISSE
 **Requirements acceptance:** ISSM. v0.2 accepted 25 October 2026; v0.3 accepted with decisions on #111, 30 November 2026  
-**Date:** v0.2 20 October 2026; v0.3 29 November 2026; v0.3b 7 December 2026 
+**Date:** v0.2 20 October 2026; v0.3 29 November 2026; v0.3b 7 December 2026; v0.3c 8 December 2026 
 **Repository location:** `non-engineering/Jason-13-BCDR-IR/REQUIREMENTS.md`  
 **Project record:** https://github.com/340Collective/GRC-Projects/issues/41
 
@@ -167,12 +167,12 @@ Requirements:
 
 Requirements:
 
-1. DR reports, baselines and IR or tabletop records stay readable at least until the end of program teardown (finishing 18 January 2027), so partner testing, integration week and the final assessments can use them.
+1. DR reports, baselines and IR or tabletop records stay readable at least until the end of program teardown (finishing 15 February 2027, owner decision of 8 December 2026, #267), so partner testing, integration week and the final assessments can use them.
 2. EvidenceRetentionDays has no default and must be set before deployment. A value of about 100 days, as proposed in the 06 discussion, meets requirement 1 for any test run from now on.
 3. Event pinned original versions stay readable for the same period, so a later consumer can verify the exact version it was sent.
 4. Anything longer than GOVERNANCE's general 30 day evidence expiry is an exception and is recorded before use.
 
-**ISSM decision (30 November 2026, #111):** retention approved at 100 days, as a recorded exception to the 30 day rule. Revisit at teardown, 18 January 2027 at the latest.
+**ISSM decision (30 November 2026, #111):** retention approved at 100 days, as a recorded exception to the 30 day rule. Revisit at teardown (recorded as 18 January 2027; teardown now finishes 15 February 2027 under #267, and 100 days still covers it).
 
 ### 9.5 Detection sources
 
@@ -180,7 +180,7 @@ Requirements:
 | --- | --- | --- |
 | Backup, workflow and validation outcomes | Built (alarms and findings) | Live alarm receipt and Jira routing shown in the forced failure test |
 | CloudTrail | Account trail exists, is multi-region and is logging (Internal Auditor console check, 21 November 2026) | Show the evidence collector reads the records it relies on |
-| GuardDuty | Not enabled (Internal Auditor console check, 29 November 2026); planned for 15 with owner approval | Recorded as deferred; the IR plan gives an interim manual check |
+| GuardDuty | Not enabled (Internal Auditor console check, 7 December 2026). ISSM decision of 7 December 2026 (#63): GuardDuty stays off | Recorded as deferred; the IR plan gives an interim manual check |
 | Google Workspace and Stripe alerts | Outside AWS | Covered by the IR plan and tabletop as manual procedures, not automation |
 | AWS Config (shared with 06) | Existing account recorder | Not counted as a 13 detection integration |
 
@@ -203,12 +203,14 @@ Requirements:
 | 3 | How RTO/RPO are computed | Answered; clocks defined in 9.1 |
 | 4 | Forced failure to Jira | Designed; needs the live test |
 | 5 | Evidence for the assessment | Answered at design level; live evidence after deployment |
-| 6 | Blockers | Deployment not done as of 29 November; decisions in 9.2 to 9.6 open |
-| 7 | Human approvals | Designed (approval step before sandbox changes); approver to confirm (9.6) |
+| 6 | Blockers | Not deployed as of 7 December 2026, so the live test is deferred (9.8). The decisions in 9.2 to 9.6 were made by the ISSM on 30 November 2026 (#111) |
+| 7 | Human approvals | Designed (approval step before sandbox changes); approver confirmed (9.6) |
 
 ### 9.8 Live test: run or defer
 
 Partner decision (29 November 2026, on #228): run the live component test if the 13 BC/DR stack is deployed by 7 December 2026. Otherwise defer it: the partner records findings on #111, and 13 is reported as not tested on AWS, with the builder's local checks (#201) as the only evidence. Either way the results go in RESULTS.md in this folder.
+
+Outcome (7 December 2026): not deployed, so the live test is deferred. Findings are on #111 and the results are in RESULTS.md (#271).
 
 ### 9.9 Change log
 
@@ -216,5 +218,6 @@ Partner decision (29 November 2026, on #228): run the live component test if the
 | --- | --- | --- |
 | 0.2 | 20 Oct 2026 | Draft for feasibility review; accepted by the ISSM 25 Oct 2026 |
 | 0.3 | 29 Nov 2026 | Records v0.2 acceptance; adds component and service RTO clocks, component thresholds, RPO cadence options, evidence retention, detection deferrals, approver separation, cost check, and the live test run or defer decision |
-| 0.3a | 1 Dec 2026 | Records the ISSM's acceptance and decisions (#111); engineer named by first name and role; repository visibility corrected to private (follow-up from #228) |
-| 0.3b | 7 Dec 2026 | Section 9 records the ISSM's decisions from #111 with revisit dates; acceptance threshold corrected to 7,200 seconds; role labels in header and body text; folder and stack names replaced (follow-ups from #241 and #228) || 0.3b | 6 Dec 2026 | Section 9 records the ISSM's decisions from #111 with revisit dates; role labels in body text (follow-up from #241) |
+| 0.3a | 1 Dec 2026 | Records the ISSM's acceptance and decisions (#111); engineer identified in the header (replaced by a role label in 0.3b); repository visibility corrected to private (follow-up from #228) |
+| 0.3b | 7 Dec 2026 | Section 9 records the ISSM's decisions from #111 with revisit dates; acceptance threshold corrected to 7,200 seconds; role labels in header and body text; folder and stack names replaced (follow-ups from #241 and #228) |
+| 0.3c | 8 Dec 2026 | Teardown and retention revisit dates follow the program end of 15 February 2027 (#267); 9.5 GuardDuty status per the ISSM's 7 December decision (#63); 9.7 status updated; 9.8 outcome recorded; duplicate change log row removed (follow-ups from #228) |
