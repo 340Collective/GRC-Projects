@@ -76,7 +76,7 @@ Every later `grc-*` build reuses one shared base. The foundation is that base. I
 | ID | Requirement | Acceptance check (evidence the ISSO sees) |
 | --- | --- | --- |
 | FR-16 | The foundation does not create, change, stop, or delete the account trail. CloudTrail stays on for the whole account and records every build, test, and teardown. | The stack's Resources tab has no `AWS::CloudTrail::Trail`. A CloudTrail console screenshot shows the existing trail with logging on, taken after deploy. |
-| FR-17 | Engineers cannot stop or change CloudTrail. This is already enforced by the access model's `DenyAuditTampering` statement. The foundation must not weaken it. | The pull request diff shows no change to `grc-access-model.yaml`. A screenshot of an access-denied result when the engineer seat tries to stop logging, or the policy validator's simulation output for that scenario. |
+| FR-17 | Engineers cannot stop or change CloudTrail. This is already enforced by the access model's `DenyAudit` statement. The foundation must not weaken it. | The pull request diff shows no change to `grc-access-model.yaml`. A screenshot of an access-denied result when the engineer seat tries to stop logging, or the policy validator's simulation output for that scenario. |
 | FR-18 | The foundation's own actions appear in CloudTrail. | CloudTrail Event history (console, readable by the ISSO's analyst seat) shows the stack creation, the key creation, and the bucket creation events for the deploy date. |
 
 ### 2.4 Temporary evidence bucket pattern

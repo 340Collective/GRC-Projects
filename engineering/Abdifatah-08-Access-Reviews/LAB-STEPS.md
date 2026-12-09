@@ -12,7 +12,7 @@ You build it yourself. No scripts, templates, or ready-made commands are provide
 2. Turn Adam's worksheet columns and review rules (agreed at kickoff) into the items table and the package format.
 3. Check the package format against the synthetic dataset in [uar-simulation](uar-simulation/README.md) before the live run.
 4. Check every service in the design against the permissions boundary and the budget-breaker deny list in [shared/access-model/README.md](../../shared/access-model/README.md). Anything outside them needs an access-change PR and a cost check before you build.
-5. Use the external access analyzer (no charge). Unused access analysis is a paid analyzer, which the access model denies (`DenyOrgAdminAndCostly`), unless an access-change PR allows it.
+5. Use the external access analyzer (no charge). Unused access analysis is a paid analyzer, which the access model denies (`DenyOrgCost`), unless an access-change PR allows it.
 6. Plan to stay under 10 dollars a month: The external access analyzer has no charge; the rest stays near the free tier at a quarterly cadence.
 
 ## Deploy
