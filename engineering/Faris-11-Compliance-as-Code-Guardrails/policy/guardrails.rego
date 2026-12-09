@@ -33,13 +33,13 @@ meta := {
 		"requirements": ["CCF-CRY-05", "SOC2-CC6.1", "ISO27002-8.24"],
 	},
 	"GR-04": {
-		"title": "No IAM users with access keys",
+		"title": "No IAM user has an active access key; humans sign in with MFA (console or aws login)",
 		"control": "CCF-IAC-10",
 		"severity": "MEDIUM",
 		"requirements": ["CCF-IAC-10", "SOC2-CC6.1", "ISO27002-5.17", "ISO27002-8.5"],
 	},
 	"GR-05": {
-		"title": "Every resource carries the required tag",
+		"title": "Every resource carries the grc-project tag",
 		"control": "CCF-AST-03",
 		"severity": "LOW",
 		"requirements": ["CCF-AST-03", "SOC2-CC6.1", "ISO27002-5.9"],
@@ -63,10 +63,9 @@ meta := {
 # that us-east-1 is the approved region (#207; finding F7 on #184).
 approved_regions := {"us-east-1"}
 
-# REQUIREMENTS.md section 2, GR-05: "Every resource carries an owner tag".
-# Still open: finding F2 on #184 (owner or grc-project). Changing the key here
-# is the whole change on the gate side.
-required_tag_key := "owner"
+# REQUIREMENTS.md section 2, GR-05: "Every resource carries a grc-project tag".
+# The ISSO decided this on #184 (finding F2, 2026-12-07).
+required_tag_key := "grc-project"
 
 # REQUIREMENTS.md section 2, GR-05 ("every resource"): the 17 taggable
 # resource types this repo's templates use (from the cfn-lint 1.57.2 resource
@@ -176,8 +175,8 @@ approved_sse_algorithm(alg) if alg == "AES256"
 # aws:kms and aws:kms:dsse
 approved_sse_algorithm(alg) if startswith(alg, "aws:kms")
 
-# GR-04: any IAM access key. Only the "no IAM users with access keys" part is
-# enforced; the IAM Identity Center clause stays open (finding F1 on #184).
+# GR-04: any IAM access key. Only the access key part of the requirement is
+# enforced; the MFA sign-in clause (finding F1 on #184) is not checked here.
 violation contains v if {
 	some id, r in input.template.Resources
 	r.Type == "AWS::IAM::AccessKey"

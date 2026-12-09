@@ -6,11 +6,11 @@ deploy:
   commit: example
 template:
   AWSTemplateFormatVersion: "2010-09-09"
-  Description: Synthetic GR-05 failing example. A topic tagged only with grc-project.
+  Description: Synthetic GR-05 failing example. A topic tagged only with owner, the key GR-05 no longer accepts.
   Resources:
     ExampleTopic:
       Type: AWS::SNS::Topic
       Properties:
         Tags:
-          - Key: grc-project
-            Value: "11"
+          - Key: owner
+            Value: example-team

@@ -46,10 +46,9 @@ Parameters:
   RequiredTagKey:
     Type: String
     Description: >-
-      Tag key every resource must carry (REQUIREMENTS.md GR-05, which says
-      owner). Open finding F2 asks whether the key should be grc-project
-      instead; change this value once the ISSO decides.
-    Default: owner
+      Tag key every resource must carry (REQUIREMENTS.md GR-05: every
+      resource carries a grc-project tag; ISSO decision F2 on #184).
+    Default: grc-project
     AllowedPattern: "^[A-Za-z0-9_.:/=+-]{1,128}$"
   EvaluationFrequency:
     Type: String
@@ -107,15 +106,15 @@ Resources:
         Owner: AWS
         SourceIdentifier: CLOUD_TRAIL_ENABLED
   # maxAccessKeyAge 1 flags any active access key older than one day, which
-  # is the closest managed check to "no IAM users with access keys".
+  # is the closest managed check to "no IAM user has an active access key".
   Gr04IamAccessKeysRule:
     Type: AWS::Config::ConfigRule
     Condition: AccessKeyRuleOn
     Properties:
       ConfigRuleName: grc-guardrails-gr04-iam-access-keys
       Description: >-
-        GR-04 (CCF-IAC-10): No IAM users with access keys. REQUIREMENTS.md
-        section 2.
+        GR-04 (CCF-IAC-10): No IAM user has an active access key; humans
+        sign in with MFA (console or aws login). REQUIREMENTS.md section 2.
       MaximumExecutionFrequency: !Ref EvaluationFrequency
       InputParameters:
         maxAccessKeyAge: "1"
@@ -128,7 +127,7 @@ Resources:
     Properties:
       ConfigRuleName: grc-guardrails-gr05-required-tags
       Description: >-
-        GR-05 (CCF-AST-03): Every resource carries the required owner tag.
+        GR-05 (CCF-AST-03): Every resource carries the grc-project tag.
         REQUIREMENTS.md section 2.
       InputParameters:
         tag1Key: !Ref RequiredTagKey
