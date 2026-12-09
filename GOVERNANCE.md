@@ -29,11 +29,11 @@ The shared control reference for every project is the [ASFF control matrix](non-
 | Person | Role | Track | Responsibility |
 | --- | --- | --- | --- |
 | David | Business Owner / Stakeholder | Outside both tracks | Owns 340 Collective and its AWS account. Faris reports to David. David is informed only: he does not approve pull requests or changes. |
-| Faris | ISSM / Architect (Program Lead) | Engineering, and 00 on the non-engineering side | Owns governance and gives final approval on every engineer pull request and access change, including his own builds by the exception in [Separation of duties](#separation-of-duties), but not a change to his own seat (Adam approves that). Scope-reviews and merges partner pull requests, which are not approved. Also builds: the shared foundation (Phase 1), 01 (Phase 2), 11 (Phase 3), and the 00 overview (every phase). Accepts each partner's requirements at the Day 1 kickoff, except for his own builds: Adam accepts the 01 requirements, and Jason reviews the 11 requirements. |
+| Faris | ISSM / Architect (Program Lead) | Engineering, and 00 on the non-engineering side | Owns governance and gives final approval on every engineer pull request and access change, including his own builds by the exception in [Separation of duties](#separation-of-duties), but not a change to his own seat (Adam approves that). Scope-reviews and merges partner pull requests, which are not approved. Also builds: the shared foundation (Phase 1), 01 (Phase 2), 11 (Phase 3), the 00 overview (every phase), and 05 (by owner takeover, 2026-11-27). Accepts each partner's requirements at the Day 1 kickoff, except for his own builds: Adam accepts the 01 requirements, and Jason reviews the 11 requirements. |
 | Rasheed | ISSE / Engineer | Engineering | Builds 07, 13, 09 with the 04 monthly scoring run, 12, and 15. Reviews code for Faris, Maria, and Abdifatah. Named backup on the critical-path foundation. |
-| Maria | Automation Engineer | Engineering | Builds 06, 10, 03, 02, and 05. Reviews code for Rasheed (including 15) and Abdifatah, and is the backup reviewer on Faris's builds. |
+| Maria | Automation Engineer | Engineering | Builds 06, 10, 03, and 02. Reviews code for Rasheed (including 15) and Abdifatah, is the code reviewer for 05 in place of building it, and is the backup reviewer on Faris's builds. |
 | Abdifatah | IAM / Identity Engineer | Engineering | Builds 14 and 08. Adds review capacity from Phase 3. |
-| Adam | ISSO / Analyst | Non-engineering | Partner for 05, 06, 07, 08, 11, 12, 14, and 15: writes requirements, accepts the build, operates it, and reports. Validates all engineer work, including Faris-built work (foundation, 01, 11, 00). Accepts the requirements for Faris-built work, except 11, which he writes and Jason reviews. Pushes his own records to his non-engineering folders. |
+| Adam | ISSO / Analyst | Non-engineering | Partner for 05, 06, 07, 08, 11, 12, 14, and 15: writes requirements, accepts the build, operates it, and reports. Validates all engineer work, including Faris-built work (foundation, 01, 11, 00, 05). Accepts the requirements for Faris-built work, except 11, which he writes and Jason reviews. Pushes his own records to his non-engineering folders. |
 | Jason | Internal Auditor / Assessor | Non-engineering | Partner for 01, 02, 03, 04 (lead), 09, 10, and 13: writes requirements and runs the acceptance test, recorded as a pass or findings record, not an approval. Reviews the 11 requirements Adam writes (pass or findings). Assesses independently once per phase. Builds nothing and never approves. Pushes his own records to his non-engineering folders. |
 
 "Independent" in the Internal Auditor's role means independent from the work under review, not from the organization. His AWS access is the access model's read-only `GRC-Auditor` group (MFA required). He cannot change that access, and every change to it is an ISSM-approved pull request. His findings are internal assessment, not independent attestation.
@@ -51,7 +51,7 @@ Why two tracks: the split separates duties. The person who builds a thing does n
 | 02 | TPRM/VRM | Maria | Jason | 4 | 2 |
 | 03 | Privacy | Maria | Jason | 3 | 2 |
 | 04 | Gap Analysis | Rasheed (monthly scoring run only) | Jason (lead) | 3 | 1 |
-| 05 | Policy Management | Maria | Adam | 5 | 1 |
+| 05 | Policy Management | Faris (owner takeover, 2026-11-27) | Adam | 5 | 1 |
 | 06 | Evidence Automation | Maria | Adam | 1 | 3 |
 | 07 | Risk Register | Rasheed | Adam | 2 | 2 |
 | 08 | Access Reviews | Abdifatah | Adam | 2 | 2 |
@@ -158,7 +158,7 @@ The rule is that no one validates or approves their own work, and nobody validat
 3. Code review: another engineer reviews in GitHub. Rasheed reviews Faris (Maria as backup) and Maria. Maria reviews Rasheed, including 15. Rasheed or Maria reviews Abdifatah. Abdifatah adds review capacity from Phase 3.
 4. Partner sign-off: the partner commits test and operating results to their own folder, compares them with the engineer's report (FINAL-REPORT.md), and signs off on the Final report item with a link to the results. On Jason's projects (01, 02, 03, 04, 09, 10, 13) his sign-off is a pass or findings record, not an approval.
 5. Validation: Adam validates engineer work and records it on the Final report item.
-6. Final approval: Faris approves or denies. For Faris-built work (foundation, 01, 11, 00), Adam still validates, and Faris gives final approval by the exception below. Faris merges after approval.
+6. Final approval: Faris approves or denies. For Faris-built work (foundation, 01, 11, 00, 05), Adam still validates, and Faris gives final approval by the exception below. Faris merges after approval.
 7. Assessment: Jason assesses independently once per phase, never per pull request. He commits each assessment to `non-engineering/Jason-04-Gap-Analysis/assessments/` and links it on the phase assessment item. He builds nothing and never approves.
 8. Merge: template and build pull requests merge after code review and final approval, so the stack can deploy. The engineer's pull request that finishes the project (FINAL-REPORT.md, `Closes #N`) links its project item and merges only after the partner's sign-off is on the Final report item. Only Faris merges.
 9. Partner pull requests: a partner's pull request changes only their own folder. Faris reviews it for scope and the data rules, and merges it. He does not change or approve the partner's findings. Engineers do not review or approve partner records. For Faris's own 00 folder, Adam reviews before Faris merges.
@@ -167,7 +167,9 @@ Adam is both partner and validator on his own projects. That is accepted because
 
 Jason is both partner and assessor on 01, 02, 03, 04 (lead), 09, 10, and 13, where he writes the requirements and runs the acceptance test. That is accepted because his acceptance is a pass or findings record and never an approval, and he builds nothing. His phase assessment of those projects is marked partner-assessed in his assessment file, so a reader knows he also set the requirements. Faris still gives final approval (on 01 by the exception below). Owner decision, 2026-10-17.
 
-Faris gives final approval on his own builds (the foundation, 00, 01, and 11), in place of Adam. This is an exception to the rule that nobody signs off on their own work. The other checks stay: code review by another engineer, and Adam's ISSO validation, are still required before merge. GitHub does not let anyone approve their own pull request, so Faris records his final approval as a comment on the pull request. The exception covers these four builds only: a change to Faris's own seat still needs Adam's final approval. Owner decision by Faris, 2026-11-25.
+Faris gives final approval on his own builds (the foundation, 00, 01, 05, and 11), in place of Adam. This is an exception to the rule that nobody signs off on their own work. The other checks stay: code review by another engineer, and Adam's ISSO validation, are still required before merge. GitHub does not let anyone approve their own pull request, so Faris records his final approval as a comment on the pull request. The exception covers these five builds only: a change to Faris's own seat still needs Adam's final approval. Owner decision by Faris, 2026-11-25.
+
+Project 05 (Policy Management) is also built by Faris, by owner takeover dated 2026-11-27 and recorded on #223 and #33, because the build had stalled. Maria, as Automation Engineer, is the code reviewer in place of building it. Rasheed, as ISSE, is the backup reviewer. Adam, as ISSO, validates. Faris gives final approval as a pull request comment under this exception, the same as for the foundation, 00, 01, and 11. Owner decision by Faris, 2026-11-27.
 
 ### RACI
 
@@ -181,7 +183,7 @@ Engineer builds. Code review is in GitHub. Partner writes requirements and signs
 | 02 TPRM/VRM | Maria | Rasheed | Jason (acceptance test) | Adam | Faris | Jason (also partner; see note) | David |
 | 03 Privacy | Maria | Rasheed | Jason (acceptance test) | Adam | Faris | Jason (also partner; see note) | David |
 | 04 Gap Analysis | Rasheed (scoring run) | Maria | Jason (lead, acceptance test) | Adam | Faris | Jason (also partner; see note) | David |
-| 05 Policy Management | Maria | Rasheed | Adam | Adam | Faris | Jason | David |
+| 05 Policy Management | Faris (owner takeover, 2026-11-27) | Maria (in place of building); Rasheed backup | Adam | Adam | Faris (exception; see above) | Jason | David |
 | 06 Evidence Automation | Maria | Rasheed | Adam | Adam | Faris | Jason | David |
 | 07 Risk Register | Rasheed | Maria | Adam | Adam | Faris | Jason | David |
 | 08 Access Reviews | Abdifatah | Rasheed or Maria | Adam | Adam | Faris | Jason | David |
