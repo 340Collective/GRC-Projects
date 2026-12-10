@@ -105,7 +105,7 @@ The projects form one system. Later builds read from earlier builds, so earlier 
 - 13 (Phase 1) routes failed DR tests to 07 and 06. 07 lands in Phase 2, so the route to 07 is tested end to end in integration week.
 - 08 (Phase 2) reads the 14 Okta export from the 06 evidence lake. It needs 14 and 06 live.
 - 11 builds on the foundation and 01.
-- Evidence buckets expire current objects after 30 days. That is data retention, not teardown. 12 trends and 09 samples see only the last 30 days of evidence.
+- Evidence buckets expire current objects after 30 days by default. That is data retention, not teardown. 12 trends and 09 samples see only the last 30 days of ordinary temporary evidence. Project 13's designated BC/DR evidence keeps its separately approved 100-day retention, and the 06 collector originals keep the exception under "Evidence retention exception" below.
 
 ### Integration week
 
@@ -296,9 +296,9 @@ Actual spend (owner-verified, read-only checks 2026-10-17):
 Owner decision, 2026-12-07. This records approvals A6 and A7 on [#218](https://github.com/340Collective/GRC-Projects/issues/218), the 06 screenshot evidence collector. The ISSM approved both on 2026-12-07. The exception covers the screenshot collector only. It does not change the no-lock evidence rule in [shared/labs/README.md](shared/labs/README.md#6-no-lock-evidence-rule) for any other evidence.
 
 - The collector's stack, its bucket, and the access-model pieces it depends on stay in place past the end-of-program teardown until the last retain-until date.
-- Originals in the private evidence store are kept 455 days in governance lock mode. This is an exception to the 30-day evidence expiry.
-- The private evidence store is the collector's screenshot bucket, once it is deployed. Until then, no originals are captured.
-- The exception covers originals and the collector's records only. Temporary evidence buckets keep the 30-day lifecycle.
+- Originals in the private evidence store are kept 455 days in governance lock mode. This is an exception to the 30-day default.
+- The private evidence store is the collector's screenshot bucket, once it is deployed. No new originals are captured until the collector is deployed and its private store exists.
+- The exception covers originals and the collector's records only. The 30-day expiry stays the default for ordinary temporary evidence. It does not override project 13's designated BC/DR evidence, which keeps its separately approved 100-day retention ([#111 decision](https://github.com/340Collective/GRC-Projects/issues/111#issuecomment-7270251441)).
 - The exception takes effect when the collector is built and deployed. It is reviewed at the end of the audit period. The compensating controls are access limited to GRC seats and the monthly checks in the collector design.
 
 Status: design approved. Nothing is deployed, and no originals are captured yet.
