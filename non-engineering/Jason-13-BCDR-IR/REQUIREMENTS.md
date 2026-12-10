@@ -172,7 +172,7 @@ Requirements:
 3. Event pinned original versions stay readable for the same period, so a later consumer can verify the exact version it was sent.
 4. Anything longer than GOVERNANCE's general 30 day evidence expiry is an exception and is recorded before use.
 
-**ISSM decision (30 November 2026, #111):** retention approved at 100 days, as a recorded exception to the 30 day rule. Revisit at teardown (recorded as 18 January 2027; teardown now finishes 15 February 2027 under #267, and 100 days still covers it).
+**ISSM decision (30 November 2026, #111):** retention approved at 100 days, as a recorded exception to the 30 day rule. Revisit at teardown, 15 February 2027 at the latest (moved from 18 January 2027 under #267; 100 days still covers it).
 
 ### 9.5 Detection sources
 
