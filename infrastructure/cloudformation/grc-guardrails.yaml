@@ -47,8 +47,10 @@ Parameters:
     Type: String
     Description: >-
       Tag key every resource must carry (REQUIREMENTS.md GR-05: every
-      resource carries a grc-project tag; ISSO decision F2 on #184).
+      resource carries a grc-project tag; ISSO decision F2 on #184). Pinned
+      to the approved key, the same key the Rego gate enforces.
     Default: grc-project
+    AllowedValues: [grc-project]
     AllowedPattern: "^[A-Za-z0-9_.:/=+-]{1,128}$"
   EvaluationFrequency:
     Type: String
@@ -105,16 +107,19 @@ Resources:
       Source:
         Owner: AWS
         SourceIdentifier: CLOUD_TRAIL_ENABLED
-  # maxAccessKeyAge 1 flags any active access key older than one day, which
-  # is the closest managed check to "no IAM user has an active access key".
+  # maxAccessKeyAge 1 flags an active access key older than one day. It does
+  # not flag a younger active key, so it does not show that no active key
+  # exists. The Rego gate flags any declared AWS::IAM::AccessKey, and the
+  # grc-require-mfa policy covers MFA sign-in.
   Gr04IamAccessKeysRule:
     Type: AWS::Config::ConfigRule
     Condition: AccessKeyRuleOn
     Properties:
       ConfigRuleName: grc-guardrails-gr04-iam-access-keys
       Description: >-
-        GR-04 (CCF-IAC-10): No IAM user has an active access key; humans
-        sign in with MFA (console or aws login). REQUIREMENTS.md section 2.
+        GR-04 (CCF-IAC-10), partial: flags an active IAM access key older than
+        one day. Does not confirm no active key exists or check MFA sign-in
+        (grc-require-mfa). REQUIREMENTS.md section 2.
       MaximumExecutionFrequency: !Ref EvaluationFrequency
       InputParameters:
         maxAccessKeyAge: "1"
