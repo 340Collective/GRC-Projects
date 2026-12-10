@@ -46,7 +46,7 @@ Builder's offline checks, run on head d130165 (full output is in the pull reques
 
 The builder ran read-only AWS template validation on `d130165`; it exited 0. No stack was deployed. This report made no AWS call.
 
-Offline dry run: 13 of the 15 templates would fail GR-05 today, because no current stack uses the `owner` tag. This is open finding F2 (section 7).
+Offline GR-05 dry run, with the `grc-project` key and no stack-level tags supplied (https://github.com/340Collective/GRC-Projects/pull/184#issuecomment-7539655213, on head 8a89445): 12 of the 15 templates fail, with 263 resources without the tag. Three pass: `grc-foundation.yaml`, `grc-guardrails.yaml` and `grc-uar-sim-base.yaml`. With the old `owner` key on `main`, 13 templates fail and 299 resources lack the tag. PR #278 (draft, head b0014bb) changes the tag key that the gate and the Config template enforce from `owner` to `grc-project`. No current stack carries the `owner` tag, so the 263 resources need the `grc-project` tag before their stacks deploy.
 
 Live metrics, to fill after deploy:
 
@@ -73,7 +73,8 @@ Acceptance tests (from the ISSO's requirements, section 5):
 
 - Build pull request #216, merged. Head d130165 (full SHA d130165bd113af204bf76c718624fce04cf2b423). Its "Tests run" section holds the command output for d130165.
 - ISSE code review: approval on #216, 2026-11-30, head d130165.
-- ISSO validation: comment on #216, 2026-11-30, head d130165, with conditions.
+- ISSO validation: comment on #216, 2026-11-30, head d130165, with conditions. Re-validation: recorded on #216 on 2026-12-07 (https://github.com/340Collective/GRC-Projects/issues/103#issuecomment-7507124446).
+- F1 and F2 decisions: ISSO comment on #184, 2026-12-07 (https://github.com/340Collective/GRC-Projects/pull/184#issuecomment-7506955526).
 - ISSM final approval: comment on #216, 2026-12-05, head d130165.
 - Requirements change: pull request #238 (merged 2026-12-04) adds `approved_on` to the ISSO's exception record in section 3 of the requirements.
 - Live evidence: none yet. Sanitized live evidence, redacted screenshots, and the hash manifest are to be added after deploy.
@@ -92,11 +93,15 @@ What stays running after sign-off: the Config rules from `grc-guardrails.yaml`, 
 
 Open before deploy:
 
-- ISSO decisions F1 and F2, recorded on #184. F1 is the GR-04 clause on IAM Identity Center. F2 is the `owner` tag key, which 13 of the 15 templates fail today. The ISSO has not decided either one.
-- GR-04 rule: it ships off. The ISSO must decide whether to turn it on, turn it on after the UAR simulation users are removed, or record a deviation.
+- ISSO decisions F1 and F2, recorded on #184 on 2026-12-07. F1: the GR-04 requirement reads "No IAM user has an active access key; humans sign in with MFA (console or `aws login`)", with the IAM Identity Center clause removed. F2: the tag key is `grc-project`, not `owner`. PR #278 (draft) changes the gate and the Config template to that key, and its description of the GR-04 Config rule to what the rule checks.
+- GR-04 rule: it ships off. Whether to turn it on waits until deploy time, per the ISSO decision on #184.
 - T6 and T7 are proposed, but not yet in the requirements (finding F3).
 
-Internal Auditor's requirements review (pass or findings, recorded on #184 on 2026-11-21): findings F1 to F8, with no pass. F7 is answered by the ISSM's decisions on 2026-11-26 (region us-east-1 and the SCP outline). F8 (trail evidence not on file) is to be recorded in the ISSO's foundation results. F1 and F2 stay open.
+Internal Auditor's requirements review (pass or findings, recorded on #184 on 2026-11-21): findings F1 to F8, with no pass. F1 and F2 are decided (see above).
+
+F7 is partly answered. The ISSM's decisions of 2026-11-26 answer open question 1 (the approved region, us-east-1, #207) and accept the SCP outline. The rest of F7, the open questions, is still open. The follow-up on #228 (https://github.com/340Collective/GRC-Projects/issues/228#issuecomment-7538040840, 2026-12-09) lists F7 as open on project 11, together with F3 to F6.
+
+F8 (trail evidence not on file) is to be recorded in the ISSO's foundation results.
 
 ### Not built in slice 1
 
@@ -114,9 +119,13 @@ These items come from the "Not built in slice 1" section of [the project README]
 
 ## 8. Sign-off
 
-- Partner results: to be added. The ISSO writes them in the partner's own folder. That file does not exist yet.
-- Sign-off on the Final report item #103 ("Accepted by", or findings): to be added by the ISSO. Not recorded.
-- Validation: the ISSO validated d130165 on 2026-11-30 with five conditions, recorded on #216. Condition 1: nothing is deployed, so live Config results and the Security Hub import are not validated. Condition 2 (validate-template not yet run) and condition 4 (test output for d130165 missing from the pull request body) were addressed by the ISSM on 2026-12-04. The ISSO has not recorded a re-validation. Condition 3: F1 and F2 are open. Condition 5 is closed by #238. The validation is to be recorded on #103 before merge.
+- Partner sign-off on the Final report item #103: findings, not "Accepted by" (https://github.com/340Collective/GRC-Projects/issues/103#issuecomment-7507124446, 2026-12-07). Status of each finding:
+  - P1 (section 8 said no re-validation was recorded): fixed. The re-validation is on #216, 2026-12-07, and section 8 says so.
+  - P2 (section 7 listed F1 and F2 as undecided): fixed. Both are decided on #184, 2026-12-07. The GR-05 dry run is rerun with `grc-project`: 12 of 15 templates, 263 resources (section 4).
+  - P3 (every live result is a placeholder): open. The ISSO accepts live results only after deploy, with evidence.
+  - P4 (the partner results file does not exist): open. The ISSO adds it after deploy, with the live results.
+- Validation: the ISSO validated d130165 offline on 2026-11-30 with five conditions, recorded on #216. Conditions 2, 4 and 5 are closed. Condition 2 (validate-template not yet run) and condition 4 (test output for d130165 missing from the pull request body) were addressed by the ISSM on 2026-12-04. Condition 5 is closed by #238. Condition 3 (F1 and F2 open) is closed by the ISSO's decisions on #184, 2026-12-07. Condition 1 stays open: nothing is deployed, so live Config results and the Security Hub import are not validated.
+- Acceptance: not recorded. The ISSO's "Accepted by" on #103 waits for P3 and P4.
 - Code review: the ISSE approved d130165 on 2026-11-30, after the requested changes were fixed in commits d6d1004 and d130165.
 - Final approval of the build: the ISSM, 2026-12-05, comment on #216, for head d130165. Final approval of this report: to be recorded as a comment on the pull request that carries it.
-- Phase 3 assessment: tracked on #123; no assessment result is recorded there yet. The assessment merged as PR #257 on 2026-12-07 and refs #123. Its body records four findings (P3-01 to P3-04). The live results and this report's sign-off stay pending.
+- Phase 3 assessment: #123 is closed. Its comment (https://github.com/340Collective/GRC-Projects/issues/123#issuecomment-7499354134) records four Phase 3 findings: P3-01 (no guardrails running, medium); P3-02 (late requirements, against the partner, medium); P3-03 (detection layer off, carried from P2-01, with the ISSM's 2026-12-07 decision on #63: Security Hub FSBP once 01 deploys, GuardDuty stays off); and P3-04 (Admin group wider than the access model, including an unmapped user without MFA; high; raised on #236). The assessment merged as PR #257 on 2026-12-07. This report records these findings and does not change their status. The live results and this report's sign-off stay pending.
