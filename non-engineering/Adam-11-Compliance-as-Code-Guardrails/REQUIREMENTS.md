@@ -53,7 +53,7 @@ Guardrail register: Guardrail ID, Rule Type, What It Blocks, Control It Enforces
 2. Confirm whether the account is in an AWS Organization, so the SCP layer is built or recorded as planned.
 
 ## 8. Data handling
-This repo is public. Example templates use placeholder names only. No account IDs, ARNs, real bucket names or personal emails.
+This repo is private, and its content is classified Internal. Example templates use placeholder names only. No account IDs, ARNs, real bucket names or personal emails.
 
 ## 9. Sign-off
 Day 7: Faris commits FINAL-REPORT.md. Adam compares it with RESULTS.md, signs off and gives final approval on the Final report item ("Accepted by: Adam", or findings), since Faris built 11. Faris merges after sign-off.
