@@ -19,7 +19,7 @@ The shared control reference for every project is the [ASFF control matrix](non-
 ## Principles
 
 - Build it as code. Infrastructure is created only through CloudFormation. Anything created by hand in the console is deleted.
-- Keep it cheap. Target under 10 dollars a month across the whole project; the alerts notify if spend goes over. 0 dollars is the goal. Build, test, and keep each build running cheaply as part of one system. Tear it down only in the end-of-program teardown, Jan 11 to 18, 2027.
+- Keep it cheap. Target under 10 dollars a month across the whole project; the alerts notify if spend goes over. 0 dollars is the goal. Build, test, and keep each build running cheaply as part of one system. Tear it down only in the end-of-program teardown, 8 to 15 February 2027.
 - Nobody signs off on their own work. Separation of duties is enforced through roles, code review, the partner's sign-off on the final report, and pull request approval. The one exception is final approval on Faris-built work, which Faris gives (see [Separation of duties](#separation-of-duties)).
 - Change is controlled. Every change is a pull request. Faris gives final approval on engineer pull requests, including his own builds by the exception in [Separation of duties](#separation-of-duties). Partner pull requests are scope-reviewed and merged by Faris, not approved. If a needed change cannot be made, it goes through a deviation request.
 - Do not make an expensive mess. Check service quotas and limits before building. If a service is not free, confirm the cost before enabling it.
@@ -170,6 +170,8 @@ Jason is both partner and assessor on 01, 02, 03, 04 (lead), 09, 10, and 13, whe
 Faris gives final approval on his own builds (the foundation, 00, 01, 05, and 11), in place of Adam. This is an exception to the rule that nobody signs off on their own work. The other checks stay: code review by another engineer, and Adam's ISSO validation, are still required before merge. GitHub does not let anyone approve their own pull request, so Faris records his final approval as a comment on the pull request. The exception covers these five builds only: a change to Faris's own seat still needs Adam's final approval. Owner decision by Faris, 2026-11-25.
 
 Project 05 (Policy Management) is also built by Faris, by owner takeover dated 2026-11-27 and recorded on #223 and #33, because the build had stalled. Maria, as Automation Engineer, is the code reviewer in place of building it. Rasheed, as ISSE, is the backup reviewer. Adam, as ISSO, validates. Faris gives final approval as a pull request comment under this exception, the same as for the foundation, 00, 01, and 11. Owner decision by Faris, 2026-11-27.
+
+Risk: the builder also gives final approval on 05, so the independent checks are code review by the Automation Engineer and the ISSO's validation. Revisit on 2027-02-15, or on the date 05 is handed back to the Automation Engineer, whichever is first.
 
 ### RACI
 
@@ -343,7 +345,7 @@ Owner decision, 2026-12-08. The program completes by 2027-02-15. The decision ha
 1. Build-out: builds and deploys finish before the holiday break, target 2026-12-20.
 2. Off time: 2026-12-21 to 2027-01-05. No program work is expected.
 3. January 2027: partner testing and results, phase assessments, and final reports. The post-quantum cryptography side project (epic #266) starts 2027-01-06.
-4. End-of-program teardown: moves from Jan 11 to 18 to Feb 8 to 15, 2027. It keeps the same one-week length and finishes by 2027-02-15.
+4. End-of-program teardown: Feb 8 to 15, 2027. It keeps the one-week length and finishes by 2027-02-15.
 5. Running cost: the system keeps running about four more weeks, from 2027-01-11 to 2027-02-08 (28 days). From the running system cost table, that adds about 4 to 8 dollars in cheap mode and about 64 to 92 dollars as designed. The owner decision of 2026-10-19 already accepts exceeding the 10 dollar cap when everything runs.
 
 Superseded, owner decision of 2026-10-19 (history, replaced by the decision of 2026-12-08 above): This is a 3-month engagement, about 2026-10-19 to 2027-01-18. The five 7-day phases run 2026-10-19 to 2026-11-22, which leaves an integration week (Nov 23 to 25) before Thanksgiving (2026-11-26) for the end-to-end system check and final reports. Side projects and stretch work run December 2026 to January 2027. The system keeps running through the side projects until the end-of-program teardown, Jan 11 to 18, 2027, which finishes by 2027-01-18.
