@@ -2,15 +2,15 @@
 
 **Organization:** 340 Collective
 
-**Document status:** Draft version 0.1. Submitted for requirements acceptance; not accepted
+**Document status:** Draft version 0.1a. Submitted for requirements acceptance; not accepted
 
-**Prepared by:** Jason (Internal Auditor, partner for 03)
+**Prepared by:** Internal Auditor (partner for 03)
 
-**Engineer:** Maria (Automation Engineer)
+**Engineer:** Automation Engineer
 
 **Requirements acceptance:** the ISSM, at kickoff; not yet recorded
 
-**Date:** 7 December 2026
+**Date:** 7 December 2026; v0.1a 8 December 2026
 
 **Project item:** #31
 
@@ -41,7 +41,7 @@ One row each: contact form, newsletter sign ups, checkout and invoicing, client 
 | --- | --- |
 | Request types | Access and deletion (rectification and objection logged, handled manually) |
 | Identity check | The requester confirms control of the email address on record before any search runs |
-| Approval point | The ISSO approves every response package before it is delivered |
+| Approval point | The ISSM approves every response package before it is delivered. The ISSO does not approve responses, so the ISSO can validate the build independently |
 | Deadline | 30 days from receipt (inside both the GDPR one month and CCPA 45 day clocks); an alert at day 20 |
 | Record | Every request, approval and delivery is logged with timestamps |
 
@@ -55,7 +55,7 @@ One row each: contact form, newsletter sign ups, checkout and invoicing, client 
 
 ## 6. Acceptance test (partner)
 
-Pass requires: one synthetic access request and one synthetic deletion request each complete every step in section 4; neither is delivered without the ISSO's approval; the deletion removes the synthetic subject's records and the log shows it; a request past day 20 raises the alert; test cost is recorded against the cap.
+Pass requires: one synthetic access request and one synthetic deletion request each complete every step in section 4; neither is delivered without the ISSM's approval; the deletion removes the synthetic subject's records and the log shows it; a request past day 20 raises the alert; test cost is recorded against the cap.
 
 My result is a pass or findings record, not an approval. Because I am both partner and assessor for 03, my phase assessment of 03 is marked partner assessed.
 
@@ -79,3 +79,4 @@ The repository is private, but the program's data rules still apply: no real per
 | Version | Date | Change |
 | --- | --- | --- |
 | 0.1 | 7 Dec 2026 | First draft for acceptance |
+| 0.1a | 8 Dec 2026 | Header lines name roles, not people; DSAR approver changed from the ISSO to the ISSM, so the ISSO validates independently (#228). No change to scope |

@@ -28,7 +28,8 @@ Every policy starts with the same header. The build must reject a policy that is
 | Version | `MAJOR.MINOR`, starting at `1.0` |
 | Owner | A named role, not a team |
 | Approver | ISSM |
-| Effective Date | `YYYY-MM-DD`, the date the ISSM approves the version |
+| Status | `draft` or `approved`. A policy stays `draft` until the ISSM approves it |
+| Effective Date | `YYYY-MM-DD`, the date the ISSM approves the version; `pending` while the status is `draft` |
 | Next Review Date | `YYYY-MM-DD`, set by the review cycle in section 5, never in the past |
 | Change log | Table: Version, Date, Author, Summary of change |
 
@@ -44,7 +45,7 @@ If approval happens on a different day, the Effective Date is the actual approva
 ## 4. Content rules (how 340 Collective actually operates)
 - **POL-01 Information Security:** the umbrella policy. Points to the other five policies, names the ISSM as accountable and the ISSO as responsible, and references the risk register (project 07).
 - **POL-02 Acceptable Use:** company accounts and data are for 340 Collective work only; no client data on personal devices or in public repos.
-- **POL-03 Access Control:** all AWS access through IAM Identity Center with MFA; no IAM users with long-lived access keys; least privilege roles; access reviewed at least every 90 days (project 08); Okta MFA for GitHub and Jira (project 14).
+- **POL-03 Access Control:** humans sign in to AWS with MFA (console or `aws login`); no IAM user has an active access key; least privilege roles; access reviewed at least every 90 days (project 08); Okta MFA for GitHub and Jira (project 14).
 - **POL-04 Vendor Management:** every vendor (for example AWS, Stripe, GitHub, Jira) has a named owner and is reassessed at least annually (project 02).
 - **POL-05 Incident Response:** how to report a suspected incident, severity levels, and who is notified; aligned with the ConMon severities and SLAs in project 15 (critical 15 days, high 30 days, medium 90 days).
 - **POL-06 Data Retention:** documents the retention periods: contact form records kept 12 months; invoice records kept 7 years; evidence buckets expire objects after 30 days (GOVERNANCE.md). Per the ISSM (2026-11-16), these periods are documented in the policy only; the engineering build does not enforce them, since this is a learning project.

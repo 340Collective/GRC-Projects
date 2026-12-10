@@ -13,8 +13,8 @@ Prevent non-compliant AWS changes before they deploy, and detect any that slip t
 | GR-01 | S3 buckets block public access unless an approved exception exists | Rego, Config | SOC 2 CC6.1, CC6.6 · ISO 27001 A.8.3 |
 | GR-02 | S3 buckets are encrypted at rest (SSE-KMS or SSE-S3) | Rego, Config | SOC 2 CC6.1 · ISO 27001 A.8.24 |
 | GR-03 | CloudTrail stays enabled; `StopLogging` and `DeleteTrail` are denied | Config, SCP | SOC 2 CC7.2 · ISO 27001 A.8.15 |
-| GR-04 | No IAM users with access keys; humans use IAM Identity Center | Rego, Config | SOC 2 CC6.1 · ISO 27001 A.5.17, A.8.5 |
-| GR-05 | Every resource carries an `owner` tag | Rego, Config | SOC 2 CC6.1 · ISO 27001 A.5.9 |
+| GR-04 | No IAM user has an active access key; humans sign in with MFA (console or `aws login`) | Rego, Config | SOC 2 CC6.1 · ISO 27001 A.5.17, A.8.5 |
+| GR-05 | Every resource carries a `grc-project` tag | Rego, Config | SOC 2 CC6.1 · ISO 27001 A.5.9 |
 | GR-06 | Resources deploy only in approved regions (proposed: us-east-1 only, pending ISSM confirmation) | Rego, SCP | SOC 2 CC8.1 · ISO 27001 A.5.23 |
 | GR-07 | Root user has MFA and no access keys | Config | SOC 2 CC6.1 · ISO 27001 A.8.2 |
 | GR-08 | Security groups do not allow 0.0.0.0/0 on SSH (22) or RDP (3389) | Rego, Config | SOC 2 CC6.6 · ISO 27001 A.8.20 |
