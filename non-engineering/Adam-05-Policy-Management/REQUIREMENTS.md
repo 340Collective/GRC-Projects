@@ -17,7 +17,7 @@ Write, version, publish and track acknowledgment of 340 Collective's six core se
 | POL-05 | Incident Response | ISSO | ISSM |
 | POL-06 | Data Retention | ISSO | ISSM |
 
-Policy text is not committed to this repo; this folder holds only the requirements, sanitized results and schedules.
+Each policy is one Markdown file. Approved policies are published on the 340 Collective website for collaborators to review and read (ISSM decision, 2026-11-16). Policy text is not committed to this repo; this folder holds only the requirements, sanitized results and schedules.
 
 ## 3. Required header block
 Every policy starts with the same header. The build must reject a policy that is missing any field.
