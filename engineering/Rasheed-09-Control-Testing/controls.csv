@@ -1,0 +1,11 @@
+iso,asff,control,source,rule,method,procedure
+8.5,CCF-IAC-06,Console MFA,IAM credential report (06),all,inspection,Compare each console-enabled identity with its MFA status and record exceptions.
+8.2,CCF-IAC-21,Privileged access,Administrator principal inventory,all,inspection,Match each administrator grant to its approved purpose and role.
+8.15,CCF-MON-02,Trail logging and validation,Daily trail evidence (06),five_days,re-performance,Check logging and log validation on each selected day against the required settings.
+8.24,CCF-CRY-05,Encryption at rest,Bucket encryption evidence (06),all,inspection,Compare each bucket's encryption setting with the documented requirement.
+8.9,CCF-CFG-02,Configuration recording,Daily recorder evidence (06),five_days,inspection,Check that the recorder ran and covered the required scope on each selected day.
+8.16,CCF-MON-01,Monitoring and findings,Daily Security Hub evidence (06),five_days,inspection,Check that monitoring was enabled and its results were reviewed on each selected day.
+8.32,CCF-CHG-02,Change management,Running stacks and templates on main,all,re-performance,Trace each program stack to a reviewed template revision and compare the recorded settings.
+5.18,CCF-IAC-17,Access review,Access review actions (08),all,inspection,Trace every review action to a decision and check whether required changes were completed.
+8.13,CCF-BCD-11,Backup,Backup jobs in the period,all,inspection,Compare every job with its expected completion status and record exceptions.
+5.24,CCF-IRO-04,Incident response readiness,Risk register (07) and IR records (13),one,inspection,Trace one readiness record to its risk or response plan and inspect the recorded exercise or action.

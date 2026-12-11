@@ -72,7 +72,15 @@ SOC 2 readiness and NIST SP 800-53A style assessment.
 
 An AWS-native control testing workbench for an internal assessor. A library of controls and test procedures drives a Step Functions test run that pulls a population, picks a reproducible sample, records test of design and test of operating effectiveness results with their history, writes one workpaper per control, and assembles a SOC 2 readiness report or a NIST SP 800-53A style Security Assessment Report (SAR). Sampling, result recording, workpapers, report assembly, and delivery are automated; the assessor signs off every conclusion, and the control owner responds to every exception.
 
-Status: target design, not yet deployed.
+Status: the smaller offline build is implemented in this branch. The AWS workbench below is target design, not deployed by this build.
+
+## Run the offline build
+
+The [ten procedures](controls.csv) implement the [partner's sampling rules](../../non-engineering/Jason-09-Control-Testing/REQUIREMENTS.md). The ISSM selected the sampler and recorder with manual workpapers on [the final report item](https://github.com/340Collective/GRC-Projects/issues/95#issuecomment-7498177654). All samples here are synthetic; none is audit evidence.
+
+Use the [worked example](examples/README.md) or run `python3 -B -m unittest discover -s tests -v` from this folder. The [sampler](control_sampler.py) selects all eligible records, five distinct days, or one record as specified. SHA-256 ranks each eligible ID with the seed, control and period. A [manual workpaper](WORKPAPER.md) ties selected items to per-item design and operating results. The [draft report](FINAL-REPORT.md) explains what was tested.
+
+Keep the original fixture for a redraw: a changed population changes its hash. Each retest appends a new JSON line. The tool does not make a local file tamper-proof. Work only with synthetic files in this folder or the system temporary directory. Sampling alone never records a pass. Nothing runs on a schedule or connects to AWS.
 
 ![Control Testing and Assessment AWS architecture](diagram/control-testing-aws-architecture.png)
 

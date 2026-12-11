@@ -4,6 +4,10 @@ Build and test the Control Testing and Assessment design on AWS, then hand it to
 
 Track: engineering. You: Rasheed (ISSE / Engineer). Partner: Jason (Internal Auditor). Mirror: [non-engineering/Jason-09-Control-Testing/LAB-STEPS.md](../../non-engineering/Jason-09-Control-Testing/LAB-STEPS.md). General guide: [shared/labs/README.md](../../shared/labs/README.md).
 
+## Accepted smaller build
+
+For the current offline build, follow the [synthetic exercise](examples/README.md), then complete one [workpaper](WORKPAPER.md) by hand. Compare the redraw with the first sample, append an exception and a retest, and check the separate unavailable and empty outcomes. Report pass or findings on [the final report item](https://github.com/340Collective/GRC-Projects/issues/95). The following design and deployment steps describe the future AWS workbench.
+
 ## Design
 
 1. Read the [architecture doc](Control-Testing-Architecture.md) and agree scope with Jason at the Day 1 kickoff before you write any template. Jason writes REQUIREMENTS.md in his own folder, and Faris accepts it.
