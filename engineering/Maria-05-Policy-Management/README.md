@@ -3,9 +3,9 @@
 | Field | Value |
 | --- | --- |
 | Project | 05 340 Collective Policy Management |
-| Your role | Maria (Automation Engineer), engineer: you design, deploy, test, and hand over to operation; you also run the end-of-program teardown |
+| Your role | Faris (ISSM), builder by owner takeover on 2026-11-27 (see #33). Maria (Automation Engineer), code reviewer, in place of building. |
 | Your partner | Adam (ISSO) |
-| Reviewer or validator | Code review: Rasheed. Sign-off and validation: Adam, on the Final report item, with a link to his results. Final approval: Faris, who merges. |
+| Reviewer or validator | Code review: Maria (takeover 2026-11-27, see #223); backup: Rasheed. Sign-off and validation: Adam, on the Final report item, with a link to his results. Final approval: Faris, who merges. |
 | Phase | Phase 5, 1 point (S) |
 | Week | Week 5, Nov 16 to 22, 2026 |
 | Jira epic | [GRC-6](https://340collective.atlassian.net/browse/GRC-6) |
@@ -74,8 +74,22 @@ SOC 2 CC1.4 and CC5.3, ISO 27001:2022 A.5.1 and clause 7.5, NIST CSF 2.0 GV.PO.
 A policy-as-code lifecycle for 340 Collective. Policies are written as Markdown in Git, reviewed through pull requests, validated and rendered in CodePipeline, published to a versioned S3 library, and tracked through staff attestation and annual review reminders. It supports SOC 2 CC1.4 and CC5.3, ISO 27001:2022 A.5.1 and clause 7.5, and NIST CSF 2.0 GV.PO. Validation, publishing, attestation requests, and reminders are automated; the policy owner approves every change.
 
 Status: target design, not yet deployed.
+Offline build: checker and register tool only. No AWS resource.
 
 ![340 Collective Policy Management AWS architecture](diagram/policy-management-aws-architecture.png)
+
+## Offline build (2026-11-27)
+Standard library only, no network calls. Files:
+- [policy_pipeline.py](policy_pipeline.py): `check` validates the header block and change log of a policy. `publish` copies an approved policy into a versioned library. `attest` records one acknowledgment in a CSV register and refuses people not on the roster. `report` prints review and attestation reminders and writes no files.
+- [tests/](tests/): unit tests for the checker and register tool, using synthetic fixtures.
+- [examples/](examples/): synthetic policies and a synthetic roster. Example data only, with example.com addresses.
+
+Run from this folder with Python 3:
+```bash
+python3 -B -m unittest discover -s tests -v
+python3 -B policy_pipeline.py check examples/synthetic-policy-approved.md --as-of 2026-11-27
+```
+No AWS resource exists for this build. The API, library bucket, table, and scheduled reminders in the design below are target design.
 
 ## Automation moving parts
 
