@@ -3,9 +3,9 @@
 | Field | Value |
 | --- | --- |
 | Project | 12 GRC Metrics and Board Reporting |
-| Your role | Rasheed (ISSE / Engineer), engineer: you design, deploy, test, and hand over to operation; you also run the end-of-program teardown |
+| Your role | Faris (ISSM), builder by owner takeover on 2026-12-11 (see #40). Rasheed (ISSE), code review backup. |
 | Your partner | Adam (ISSO) |
-| Reviewer or validator | Code review: Maria. Sign-off and validation: Adam, on the Final report item, with a link to his results. Final approval: Faris, who merges. |
+| Reviewer or validator | Code review: Maria (takeover 2026-12-11, see #40); backup: Rasheed. Sign-off and validation: Adam, on the Final report item, with a link to his results. Final approval: Faris, as a pull request comment. |
 | Phase | Phase 4, 2 points (M); needs data from 06, 11, and 07 |
 | Week | Week 4, Nov 9 to 15, 2026 |
 | Jira epic | [GRC-13](https://340collective.atlassian.net/browse/GRC-13) |
@@ -75,8 +75,26 @@ ISO 27001:2022 clauses 9.1 and 9.3, NIST CSF 2.0 GV.OV, SOC 2 CC4.1.
 An AWS-native metrics layer for the GRC analyst and for leadership. A daily job reads the stores of the other projects and Security Hub, computes key risk indicators (KRIs) and key performance indicators (KPIs), keeps a daily history, shows trends on a CloudWatch dashboard, posts results to a GRC Metrics issue in Jira, and builds a monthly board pack that is emailed to leadership. It supports ISO 27001:2022 clause 9.1 (monitoring, measurement, analysis, and evaluation) and clause 9.3 (management review), NIST CSF 2.0 GV.OV, and SOC 2 CC4.1. Collection, calculation, history, the dashboard, the board pack, and threshold alerts are automated; the 340 Collective owner approves each board pack before it is sent.
 
 Status: target design, not yet deployed.
+Offline build: metrics tool only. No AWS resource.
 
 ![GRC Metrics and Board Reporting AWS architecture](diagram/grc-metrics-aws-architecture.png)
+
+## Offline build (2026-12-11)
+Standard library only, no network calls. Files:
+- [metrics.py](metrics.py): `run` calculates M-01 to M-08 from one synthetic source extract, merges one snapshot per metric per day into a history file, and writes a red-metric alert file and a daily Markdown table. `pack` writes the monthly board pack with current value, status, trend and daily series per metric, the month's reds, and two commentary placeholders for the ISSO.
+- [metric_definitions.json](metric_definitions.json): the eight metric definitions from the requirements, with source, query, unit, target, thresholds, owner and control IDs. Thresholds are data, so a threshold change is a reviewed change.
+- [tests/](tests/): unit tests for the calculations, thresholds, history, alerts, board pack and input checks.
+- [examples/](examples/): three days of synthetic source extracts and the expected results.
+
+Run from this folder with Python 3:
+```bash
+python3 -B -m unittest discover -s tests -v
+python3 -B metrics.py run --definitions metric_definitions.json --sources examples/sources-2026-12-01.json --history /tmp/m12/history.json --out-dir /tmp/m12
+python3 -B metrics.py pack --definitions metric_definitions.json --history /tmp/m12/history.json --month 2026-12 --out /tmp/m12/pack-2026-12.md
+```
+An unavailable source (`null`) gives no value and no status, never zero. Outputs are files only: nothing posts to Jira, sends an alert, or runs on a schedule. The scheduler, metrics tables, Parquet history, CloudWatch dashboard, Jira poster, SES delivery and alarms in the design below are target design.
+
+Control IDs from the read-only control matrix: CCF-GOV-05 for the build, CCF-GOV-05.1 for the KPIs, CCF-GOV-05.2 for the KRIs, CCF-RSK-11 for M-03 and M-04, CCF-VPM-05.3 for M-05, and CCF-GOV-01.2 and CCF-MON-06.2 for the board pack. The mapping is a design reference.
 
 ## Example metrics
 
@@ -105,6 +123,11 @@ Status: target design, not yet deployed.
 | [diagram/build_diagram.py](diagram/build_diagram.py) | Script that regenerates the diagram and runs its layout and sensitive-text checks |
 | [GRC-Metrics-Architecture.md](GRC-Metrics-Architecture.md) | Stage-by-stage breakdown: metric sources, aggregation, metrics store, dashboard, board pack, thresholds, data model, security, cost note, build order |
 | [LAB-STEPS.md](LAB-STEPS.md) | Engineering lab steps: design, deploy, test, partner test, end-of-program teardown |
+| [metrics.py](metrics.py) | Offline metrics tool: daily run, history, alerts, daily table, monthly board pack |
+| [metric_definitions.json](metric_definitions.json) | Metric definitions and thresholds, as data |
+| [tests/test_metrics.py](tests/test_metrics.py) | Unit tests for the metrics tool |
+| [examples/README.md](examples/README.md) | Synthetic source extracts and their expected results |
+| [FINAL-REPORT.md](FINAL-REPORT.md) | Final report, draft, not signed |
 | [Partner lab steps](../../non-engineering/Adam-12-Metrics-Reporting/LAB-STEPS.md) | The partner's non-engineering lab steps and records, kept current by the partner |
 
 ## Regenerate the diagram

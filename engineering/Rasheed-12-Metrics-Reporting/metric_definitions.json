@@ -1,0 +1,141 @@
+[
+  {
+    "metric_id": "M-01",
+    "name": "Control pass rate",
+    "type": "KPI",
+    "source": "controls",
+    "query": "In-scope controls with status PASSED divided by in-scope controls, times 100.",
+    "unit": "percent",
+    "target": 90,
+    "direction": "higher",
+    "green_at_least": 90,
+    "amber_at_least": 75,
+    "owner": "ISSO",
+    "informed": "ISSM",
+    "control_ids": [
+      "CCF-GOV-05.1"
+    ]
+  },
+  {
+    "metric_id": "M-02",
+    "name": "Evidence freshness",
+    "type": "KPI",
+    "source": "evidence",
+    "query": "For each in-scope control, take its latest collection at or before the run time. The control is fresh when that age is at most its window in days, boundary included. Fresh controls divided by in-scope controls, times 100. Future rows, duplicate rows and rows for other controls do not count.",
+    "unit": "percent",
+    "target": 100,
+    "direction": "higher",
+    "green_at_least": 100,
+    "amber_at_least": 80,
+    "owner": "ISSO",
+    "informed": "ISSM",
+    "control_ids": [
+      "CCF-GOV-05.1"
+    ]
+  },
+  {
+    "metric_id": "M-03",
+    "name": "High risks past their review date",
+    "type": "KRI",
+    "source": "risks",
+    "query": "Count of risks with residual rating High whose review date is before the run date.",
+    "unit": "count",
+    "target": 0,
+    "direction": "lower",
+    "green_at_most": 0,
+    "amber_at_most": 1,
+    "owner": "ISSO",
+    "informed": "ISSM",
+    "control_ids": [
+      "CCF-GOV-05.2",
+      "CCF-RSK-11"
+    ]
+  },
+  {
+    "metric_id": "M-04",
+    "name": "High residual risks without written ISSM acceptance",
+    "type": "KRI",
+    "source": "risks",
+    "query": "Count of risks with residual rating High and no recorded written ISSM acceptance.",
+    "unit": "count",
+    "target": 0,
+    "direction": "lower",
+    "green_at_most": 0,
+    "amber_at_most": null,
+    "owner": "ISSO",
+    "informed": "ISSM",
+    "control_ids": [
+      "CCF-GOV-05.2",
+      "CCF-RSK-11"
+    ]
+  },
+  {
+    "metric_id": "M-05",
+    "name": "Findings remediated within SLA",
+    "type": "KPI",
+    "source": "findings",
+    "query": "Findings remediated on or before their due date divided by findings whose outcome is decided (remediated, or open and past due), times 100. Open findings not yet due are left out.",
+    "unit": "percent",
+    "target": 90,
+    "direction": "higher",
+    "green_at_least": 90,
+    "amber_at_least": 75,
+    "owner": "ISSO",
+    "informed": "ISSM",
+    "control_ids": [
+      "CCF-GOV-05.1",
+      "CCF-VPM-05.3"
+    ]
+  },
+  {
+    "metric_id": "M-06",
+    "name": "Policy attestation rate",
+    "type": "KPI",
+    "source": "attestations",
+    "query": "Sum of attestations received divided by sum of attestations required across policies, times 100.",
+    "unit": "percent",
+    "target": 100,
+    "direction": "higher",
+    "green_at_least": 100,
+    "amber_at_least": 90,
+    "owner": "ISSO",
+    "informed": "ISSM",
+    "control_ids": [
+      "CCF-GOV-05.1"
+    ]
+  },
+  {
+    "metric_id": "M-07",
+    "name": "Days since last access review",
+    "type": "KRI",
+    "source": "access_reviews",
+    "query": "Days from the latest completed access review to the run date.",
+    "unit": "days",
+    "target": 90,
+    "direction": "lower",
+    "green_at_most": 90,
+    "amber_at_most": 120,
+    "owner": "ISSO",
+    "informed": "ISSM",
+    "control_ids": [
+      "CCF-GOV-05.2"
+    ]
+  },
+  {
+    "metric_id": "M-08",
+    "name": "Vendors past reassessment date",
+    "type": "KRI",
+    "source": "vendors",
+    "query": "Count of vendors whose next reassessment date is before the run date.",
+    "unit": "count",
+    "target": 0,
+    "direction": "lower",
+    "green_at_most": 0,
+    "amber_at_most": 1,
+    "owner": "ISSO",
+    "informed": "ISSM",
+    "control_ids": [
+      "CCF-GOV-05.2"
+    ]
+  }
+]

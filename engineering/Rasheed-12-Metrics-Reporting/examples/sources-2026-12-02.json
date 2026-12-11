@@ -1,0 +1,63 @@
+{
+  "as_of": "2026-12-02T12:00:00Z",
+  "sources": {
+    "controls": [
+      {"control_id": "C-01", "in_scope": true, "status": "PASSED"},
+      {"control_id": "C-02", "in_scope": true, "status": "PASSED"},
+      {"control_id": "C-03", "in_scope": true, "status": "PASSED"},
+      {"control_id": "C-04", "in_scope": true, "status": "PASSED"},
+      {"control_id": "C-05", "in_scope": true, "status": "PASSED"},
+      {"control_id": "C-06", "in_scope": true, "status": "PASSED"},
+      {"control_id": "C-07", "in_scope": true, "status": "PASSED"},
+      {"control_id": "C-08", "in_scope": true, "status": "PASSED"},
+      {"control_id": "C-09", "in_scope": true, "status": "FAILED"},
+      {"control_id": "C-10", "in_scope": true, "status": "FAILED"},
+      {"control_id": "C-11", "in_scope": false, "status": "FAILED"}
+    ],
+    "evidence": {
+      "controls": [
+        {"control_id": "E-01", "window_days": 7},
+        {"control_id": "E-02", "window_days": 7},
+        {"control_id": "E-03", "window_days": 7},
+        {"control_id": "E-04", "window_days": 7},
+        {"control_id": "E-05", "window_days": 7},
+        {"control_id": "E-06", "window_days": 7}
+      ],
+      "collections": [
+        {"control_id": "E-01", "collected_at": "2026-12-02T09:00:00Z"},
+        {"control_id": "E-02", "collected_at": "2026-12-02T09:00:00Z"},
+        {"control_id": "E-03", "collected_at": "2026-12-02T09:00:00Z"},
+        {"control_id": "E-04", "collected_at": "2026-12-02T09:00:00Z"},
+        {"control_id": "E-05", "collected_at": "2026-12-02T09:00:00Z"},
+        {"control_id": "E-06", "collected_at": "2026-12-02T09:00:00Z"}
+      ]
+    },
+    "risks": [
+      {"risk_id": "R-001", "residual_rating": "High", "review_date": "2026-12-02", "issm_acceptance_recorded": true},
+      {"risk_id": "R-002", "residual_rating": "High", "review_date": "2026-11-20", "issm_acceptance_recorded": true},
+      {"risk_id": "R-003", "residual_rating": "Medium", "review_date": "2026-11-01", "issm_acceptance_recorded": false},
+      {"risk_id": "R-004", "residual_rating": "High", "review_date": "2027-01-15", "issm_acceptance_recorded": false}
+    ],
+    "findings": [
+      {"finding_id": "F-001", "due_on": "2026-11-10", "remediated_on": "2026-11-08"},
+      {"finding_id": "F-002", "due_on": "2026-11-15", "remediated_on": "2026-11-20"},
+      {"finding_id": "F-003", "due_on": "2026-12-02", "remediated_on": null},
+      {"finding_id": "F-004", "due_on": "2026-12-20", "remediated_on": null},
+      {"finding_id": "F-005", "due_on": "2026-11-25", "remediated_on": "2026-11-25"},
+      {"finding_id": "F-006", "due_on": "2026-11-25", "remediated_on": "2026-11-25"},
+      {"finding_id": "F-007", "due_on": "2026-11-25", "remediated_on": "2026-11-25"},
+      {"finding_id": "F-008", "due_on": "2026-11-25", "remediated_on": "2026-11-25"},
+      {"finding_id": "F-009", "due_on": "2026-11-25", "remediated_on": "2026-11-25"},
+      {"finding_id": "F-010", "due_on": "2026-11-25", "remediated_on": "2026-11-25"},
+      {"finding_id": "F-011", "due_on": "2026-11-25", "remediated_on": "2026-11-25"},
+      {"finding_id": "F-012", "due_on": "2026-11-25", "remediated_on": "2026-11-25"}
+    ],
+    "attestations": [
+      {"policy_id": "POL-01", "required": 6, "attested": 6},
+      {"policy_id": "POL-02", "required": 6, "attested": 5},
+      {"policy_id": "POL-03", "required": 8, "attested": 8}
+    ],
+    "access_reviews": null,
+    "vendors": []
+  }
+}
