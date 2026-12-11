@@ -3,9 +3,9 @@
 | Field | Value |
 | --- | --- |
 | Project | 15 AWS Continuous Monitoring and Notifications |
-| Your role | Rasheed (ISSE / Engineer), engineer: you design, deploy, test, and hand over to operation; you also run the end-of-program teardown |
+| Your role | Faris (ISSM), builder by owner takeover on 2026-12-11 (see #43). Rasheed (ISSE), code review backup. |
 | Your partner | Adam (ISSO) |
-| Reviewer or validator | Code review: Maria. Sign-off and validation: Adam, on the Final report item, with a link to his results. Final approval: Faris, who merges. Jason assesses in integration week (Nov 23 to 25). |
+| Reviewer or validator | Code review: Maria (takeover 2026-12-11, see #43); backup: Rasheed. Sign-off and validation: Adam, on the Final report item, with a link to his results. Final approval: Faris, who merges. Jason assesses in integration week (Nov 23 to 25). |
 | Phase | Phase 5, 2 points (M); needs findings from 01 and 11, and posts to 12's GRC Metrics issue |
 | Week | Week 5, Nov 16 to 22, 2026 |
 | Jira epic | [GRC-31](https://340collective.atlassian.net/browse/GRC-31) |
@@ -76,8 +76,24 @@ NIST SP 800-53 CA-7, RA-5, SI-2, SI-4, IR-4, and CA-5; SOC 2 CC7.1 to CC7.3 and 
 A NIST CA-7 style continuous monitoring (ConMon) layer built only on native AWS services. EventBridge rules pick CRITICAL and HIGH Security Hub findings (Inspector and Config feed Security Hub; GuardDuty would too once it is enabled), plus specific CloudTrail events and Config compliance changes. Each becomes a Jira remediation issue with an SLA due date, critical and high email in real time through SNS, and a daily digest, a free-tier CloudWatch dashboard, and a monthly ConMon report follow. It supports NIST SP 800-53 CA-7, RA-5, SI-2, SI-4, IR-4, and CA-5, SOC 2 CC7.1 to CC7.3 and CC4.2, ISO 27001:2022 A.8.8 and A.8.16, and NIST CSF 2.0 DE.CM.
 
 Status: target design, not yet deployed.
+Offline build: ConMon routing and reporting tool only. No AWS resource.
 
 ![AWS Continuous Monitoring and Notifications architecture](diagram/aws-conmon-architecture.png)
+
+## Offline build (2026-12-11)
+Standard library only, no network calls and no AWS calls. Files:
+- [conmon.py](conmon.py): `ingest` routes synthetic Security Hub, Config and CloudTrail observations into a local ticket register (a JSON state file) that stands in for Jira. It sets severity, SLA due date and owner, dedupes on finding ID, closes and reopens tickets, and writes notification records for Critical and High (roles only, nothing sent). `digest` prints the daily digest. `report` prints the monthly ConMon report with a KPI block for project 12, posted nowhere. `digest` and `report` write no files.
+- [tests/](tests/): unit tests for routing, SLAs, the digest and the report, using synthetic fixtures.
+- [examples/](examples/): synthetic observations. Example data only, with no addresses and no real resources.
+
+Run from this folder with Python 3:
+```bash
+python3 -B -m unittest discover -s tests -v
+python3 -B conmon.py ingest examples/synthetic_events.json --state /tmp/conmon15-state.json
+python3 -B conmon.py digest --state /tmp/conmon15-state.json --date 2026-12-03 --format text
+python3 -B conmon.py report --state /tmp/conmon15-state.json --month 2026-12 --format markdown
+```
+No AWS resource exists for this build. The EventBridge rules, SNS, the dead-letter queue, the dashboard, Jira and email in the design below are target design.
 
 ## How 15 differs from 01
 
@@ -106,6 +122,9 @@ Status: target design, not yet deployed.
 | [diagram/aws-conmon-architecture.svg](diagram/aws-conmon-architecture.svg) | Same diagram as a scalable SVG |
 | [diagram/build_diagram.py](diagram/build_diagram.py) | Script that regenerates the diagram and runs its layout and sensitive-text checks |
 | [AWS-ConMon-Architecture.md](AWS-ConMon-Architecture.md) | Sources, rules, Jira path, email, dashboard, reliability, monthly report, security, cost note, build order, end-of-program teardown |
+| [conmon.py](conmon.py) | Offline ConMon routing, SLA, digest and report tool (standard library only) |
+| [tests/](tests/) | Unit tests for conmon.py |
+| [examples/](examples/) | Synthetic observations for the tests and the run commands |
 | [LAB-STEPS.md](LAB-STEPS.md) | Engineering lab steps: design, deploy, test, partner test, end-of-program teardown |
 | [Partner lab steps](../../non-engineering/Adam-15-AWS-ConMon/LAB-STEPS.md) | The partner's non-engineering lab steps and records, kept current by the partner |
 
