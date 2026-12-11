@@ -8,22 +8,22 @@ Nothing was deployed. No AWS write calls were made. Only read-only calls were us
 
 | # | Finding | Change | Evidence |
 | --- | --- | --- | --- |
-| 1 | UpdateAssumeRolePolicy blocked by boundary | Policy unchanged, comment added on boundary `AllowGrcRoleAdmin`. See note below: the existing `iam:*RolePolicy` wildcard already matches `iam:UpdateAssumeRolePolicy`, so the finding was a false positive. Two new simulation scenarios added. | engineer `iam:UpdateAssumeRolePolicy` on `role/grc-evidence-lambda` = allowed; on `role/collective340-blog-generator` = explicitDeny (new); on `role/collective340-intake-IntakeRole-...` = explicitDeny (existing) |
+| 1 | UpdateAssumeRolePolicy blocked by boundary | Policy unchanged, comment added on boundary `AllowRoles`. See note below: the existing `iam:*RolePolicy` wildcard already matches `iam:UpdateAssumeRolePolicy`, so the finding was a false positive. Two new simulation scenarios added. | engineer `iam:UpdateAssumeRolePolicy` on `role/grc-evidence-lambda` = allowed; on `role/collective340-blog-generator` = explicitDeny (new); on `role/collective340-intake-IntakeRole-...` = explicitDeny (existing) |
 | 2 | S3 grc- prefix not pinned to this account | `Condition: StringEquals aws:ResourceAccount: !Ref AWS::AccountId` added to engineer `S3GrcBuckets` (grc-engineer-build) and analyst `AllowEvidenceExportWrite` (grc-analyst). Boundary untouched. Validator now sets `aws:ResourceAccount` = account ID in the default simulation context (AWS populates it on real requests). | engineer PutObject and GetObject on `grc-evidence-test` with ResourceAccount 111122223333 = implicitDeny; analyst PutObject same = implicitDeny; same-account PutObject and `s3:CreateBucket` = allowed |
 | 3 | Engineer direct role assumption | New `DenyDirectRoleAssumption` (Deny `sts:AssumeRole` on `*`) in grc-engineer-limits. PassRole rules unchanged. | engineer `sts:AssumeRole` on grc- and collective340- roles = explicitDeny. Deploys still work: `cloudformation:CreateStack` with no service role = allowed, `CreateStack` with `cloudformation:RoleArn` = `role/grc-cfn-deploy` = allowed, `iam:PassRole` `grc-cfn-deploy` to cloudformation.amazonaws.com = allowed. CloudFormation uses the caller's credentials or a passed service role, neither of which is `sts:AssumeRole` by the user. Workload `sts:AssumeRole` scenarios unchanged |
 | 4 | Person-name defaults | `Default: rasheed` and `Default: adam` removed from `EngineerUserName` and `AnalystUserName`. Both keep `AllowedPattern ^[A-Za-z0-9+=,._-]{1,64}$` and gained a `ConstraintDescription`. README table and deploy command use `<from private roster>` placeholders. Validator `--engineer` and `--analyst` are now `required=True` with no default. | validate-template returns no `DefaultValue` for any of the 3 parameters. grep for rasheed/adam in access-model/: 0 hits |
 | 5 | Offboarding misses outside trust | README "Access changes and offboarding" is now a 5-step procedure: remove login profile, keys, MFA; review every grc- role trust policy; review grc- resource policies (S3 bucket policies, KMS key policies, Lambda resource permissions and function URLs, SNS topic policies, SQS queue policies) with the read commands for each; delete orphaned grc- resources; PR to remove the user | README diff |
 | 6 | README overstates read baseline | Engineer and analyst "Can" cells now point to a new "Effective read scope" subsection listing what is readable (the boundary's in-scope services plus its visibility read list) and what is not (RDS, ECR, ELB, EKS, ECS, Organizations, SES, Cognito, Secrets Manager, Health, X-Ray, Cost Explorer, and every other service). The boundary size-trims paragraph was corrected. Also added a line that new production resources must use the collective340-/340collective prefixes to stay protected (from the same review's finding 1 action) | README diff |
-| 7 | Detective controls SoD gap | No denies added. README known gaps now records: accepted risk that the engineer can delete the Config recorder, delete the GuardDuty detector, or disable Security Hub (needed for teardown per GOVERNANCE.md), with compensating controls `DenyAuditTampering` (CloudTrail stays on and unaltered), ISSM teardown review, and the 1 USD ACTUAL budget alert; and a cost gap for Lambda provisioned concurrency and DynamoDB provisioned capacity on grc- resources, caught after the fact by the 1 USD ACTUAL alert | README diff |
+| 7 | Detective controls SoD gap | No denies added. README known gaps now records: accepted risk that the engineer can delete the Config recorder, delete the GuardDuty detector, or disable Security Hub (needed for teardown per GOVERNANCE.md), with compensating controls `DenyAudit` (CloudTrail stays on and unaltered), ISSM teardown review, and the 1 USD ACTUAL budget alert; and a cost gap for Lambda provisioned concurrency and DynamoDB provisioned capacity on grc- resources, caught after the fact by the 1 USD ACTUAL alert | README diff |
 
 ### Note on fix 1 (false positive in the prior review)
 
 IAM action wildcards match any characters, so `iam:*RolePolicy` matches `iam:UpdateAssumeRolePolicy` ("UpdateAssume" + "RolePolicy") as well as Put/Delete/Get/List/Attach/Detach RolePolicy. Two read-only checks confirm it:
 
-1. With `iam:UpdateAssumeRolePolicy` added explicitly to `AllowGrcRoleAdmin`, Access Analyzer returned `SUGGESTION REDUNDANT_ACTION` on GrcPermissionsBoundary: "The 2 action(s) are redundant because they provide similar permissions. Update the policy to remove the redundant action such as: iam:UpdateAssumeRolePolicy." (101 of 101 scenarios passed on that run too.)
+1. With `iam:UpdateAssumeRolePolicy` added explicitly to `AllowRoles`, Access Analyzer returned `SUGGESTION REDUNDANT_ACTION` on GrcPermissionsBoundary: "The 2 action(s) are redundant because they provide similar permissions. Update the policy to remove the redundant action such as: iam:UpdateAssumeRolePolicy." (101 of 101 scenarios passed on that run too.)
 2. With the boundary action list left as it was (the committed version), `simulate-custom-policy` returns `allowed` for engineer `iam:UpdateAssumeRolePolicy` on `role/grc-evidence-lambda`, with the boundary applied as the permissions boundary.
 
-So the boundary and `IamManageGrcRoles` already agreed, and a CloudFormation update that changes a grc- role trust policy would not have failed. I kept the action list unchanged to avoid the redundant-action finding and added a YAML comment above `AllowGrcRoleAdmin` saying the wildcard covers trust updates. The boundary JSON is byte-identical to the previous version (6,002 chars). This is the final state recorded below. If the reviewer prefers the explicit action anyway, it fits (6,031 chars) at the cost of one non-blocking SUGGESTION.
+So the boundary and `IamManageGrcRoles` already agreed, and a CloudFormation update that changes a grc- role trust policy would not have failed. I kept the action list unchanged to avoid the redundant-action finding and added a YAML comment above `AllowRoles` saying the wildcard covers trust updates. The boundary JSON is byte-identical to the previous version (6,002 chars). This is the final state recorded below. If the reviewer prefers the explicit action anyway, it fits (6,031 chars) at the cost of one non-blocking SUGGESTION.
 
 ## Commands and results (final state)
 
@@ -96,18 +96,18 @@ BudgetAlertEmail is still a parameter with no default.
 
 | Sid | Result |
 | --- | --- |
-| DenyOwnIdentityChanges | identical |
-| DenyAssumeNonGrcRoles | identical |
-| DenyAccessModelTampering | identical |
-| DenyRoleWithoutGrcBoundary | identical |
-| DenyPrivilegedPolicyAttach | identical |
+| DenyOwnId | identical |
+| DenyAssume | identical |
+| DenyModelEdit | identical |
+| DenyNoBoundary | identical |
+| DenyPrivAttach | identical |
 | DenyProtectedProduction | identical |
-| DenyS3WritesOutsideGrc | identical |
-| DenyS3DataReadsOutsideGrc | identical |
-| DenyParametersOutsideGrc | identical |
-| DenyAuditTampering | identical |
-| DenyOrgAdminAndCostly | identical |
-| DenyOutsideUsEast1 | identical |
+| DenyS3Writes | identical |
+| DenyS3Reads | identical |
+| DenyParams | identical |
+| DenyAudit | identical |
+| DenyOrgCost | identical |
+| DenyRegion | identical |
 
 ## Hygiene
 

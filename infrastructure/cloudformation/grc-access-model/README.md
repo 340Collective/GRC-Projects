@@ -43,8 +43,8 @@ Every user in these three groups must enroll MFA before anything else works (see
 
 - A group, not an assumable role, to match every other GRC seat (plain IAM users in groups, no SSO) and the 14 Okta group `GRC-Auditor` one to one.
 - Its own stack, `grc-internal-auditor` ([grc-internal-auditor.yaml](../grc-internal-auditor.yaml)). Adding these resources to this template took it past the 51,200 byte limit for an inline template, so they live apart and `grc-access-model` is unchanged. The group attaches `grc-require-mfa` by its literal ARN, with no export. Deploy `grc-access-model` first and delete `grc-internal-auditor` first.
-- The `grc-internal-auditor` stack name matches the engineer's `stack/grc-*` CloudFormation rights and is not in `DenyProtectedProduction` (adding it would change `grc-access-model`). The engineer still cannot change the auditor's access through that stack: CloudFormation runs with the caller's credentials or a bounded `grc-*` role, and both are denied every write to IAM users, groups, and non-`grc-` policies (`DenyIdentityAdmin`, `DenyIamWritesOutsideGrc`, the boundary's narrow IAM allow). A stack update or delete by the engineer fails on those resources. The ISSM reviews any CloudTrail `UpdateStack` or `DeleteStack` call on this stack that the ISSM did not make.
-- The policy names `internal-auditor-read` and `internal-auditor-guardrails` deliberately do not start with `grc-`. The engineer may edit any `grc-*` policy, so a `grc-` name would let the engineer widen or weaken the auditor's access. Non-`grc-` names are covered by `DenyIamWritesOutsideGrc` and the boundary's narrow IAM allow, with no change to the boundary (which is at 6,131 of 6,144 characters).
+- The `grc-internal-auditor` stack name matches the engineer's `stack/grc-*` CloudFormation rights and is not in `DenyProtectedProduction` (adding it would change `grc-access-model`). The engineer still cannot change the auditor's access through that stack: CloudFormation runs with the caller's credentials or a bounded `grc-*` role, and both are denied every write to IAM users, groups, and non-`grc-` policies (`DenyIdentityAdmin`, `DenyIamWrites`, the boundary's narrow IAM allow). A stack update or delete by the engineer fails on those resources. The ISSM reviews any CloudTrail `UpdateStack` or `DeleteStack` call on this stack that the ISSM did not make.
+- The policy names `internal-auditor-read` and `internal-auditor-guardrails` deliberately do not start with `grc-`. The engineer may edit any `grc-*` policy, so a `grc-` name would let the engineer widen or weaken the auditor's access. Non-`grc-` names are covered by `DenyIamWrites` and the boundary's narrow IAM allow, with no change to the boundary (which is at 6,131 of 6,144 characters).
 - No permissions boundary on the auditor user. The boundary caps reads to the services the engineer may build with, and an auditor needs the full SecurityAudit view (Organizations, SES, Secrets Manager metadata, and so on). The boundary exists to cap identities that can create roles. The auditor cannot create, pass, or assume roles.
 - MFA twice: `grc-require-mfa` on the group, and an `aws:MultiFactorAuthPresent` condition on every allow in `internal-auditor-read`.
 - Secrets: `DenySecretValues` denies every SSM parameter read (`GetParameter`, `GetParameters`, `GetParametersByPath`, `GetParameterHistory`) and every secret value, so no SecureString can be read by any path. `kms:Decrypt` through SSM is denied on its own as well.
@@ -72,21 +72,21 @@ Recommendation for a later access-change PR, not done here: move `Leadership` fr
 | Requirement | Where it is enforced (Sid) |
 | --- | --- |
 | Engineer works only on `grc-*` resources | Resource scoping in `grc-engineer-build` and `grc-engineer-security` |
-| Roles only `grc-*`, only with the boundary | `IamCreateBoundedGrcRoles` (allow), `DenyRoleWithoutGrcBoundary`, `DenyIamWritesOutsideGrc`, boundary `AllowGrcRoleAdmin` |
-| Engineer never assumes roles directly | `DenyDirectRoleAssumption` (in `grc-engineer-limits`), boundary `DenyAssumeNonGrcRoles` |
+| Roles only `grc-*`, only with the boundary | `IamCreateBoundedGrcRoles` (allow), `DenyNoBoundary`, `DenyIamWrites`, boundary `AllowRoles` |
+| Engineer never assumes roles directly | `DenyDirectRoleAssumption` (in `grc-engineer-limits`), boundary `DenyAssume` |
 | `grc-*` S3 rights only on buckets in this account | `aws:ResourceAccount` condition on `S3GrcBuckets` and analyst `AllowEvidenceExportWrite` |
-| PassRole only `grc-*`, only to AWS services | `IamPassGrcRolesToServices`, boundary `AllowPassGrcRoles` |
-| No admin or non-grc managed policies on roles | `DenyPrivilegedPolicyAttach`, `DenyAttachAccessModelPolicies` |
+| PassRole only `grc-*`, only to AWS services | `IamPassGrcRolesToServices`, boundary `AllowPass` |
+| No admin or non-grc managed policies on roles | `DenyPrivAttach`, `DenyAttachModel` |
 | Protect `collective340-*`, the trail stack, this stack, production APIs | `DenyProtectedProduction` |
-| Protect the 340 buckets | `DenyS3WritesOutsideGrc`, `DenyS3DataReadsOutsideGrc`, analyst `DenyProductionBucketData` and `DenyNonGrcObjectData` |
-| Protect `/340collective/*` and other non-grc parameters | `DenyParametersOutsideGrc`, analyst `DenyProductionParameters` |
-| No IAM user or group changes, no boundary edits | `DenyIdentityAdmin`, `DenyOwnIdentityChanges`, `DenyAccessModelTampering` |
+| Protect the 340 buckets | `DenyS3Writes`, `DenyS3Reads`, analyst `DenyProductionBucketData` and `DenyNonGrcObjectData` |
+| Protect `/340collective/*` and other non-grc parameters | `DenyParams`, analyst `DenyProductionParameters` |
+| No IAM user or group changes, no boundary edits | `DenyIdentityAdmin`, `DenyOwnId`, `DenyModelEdit` |
 | No credentials for other users | `DenyCredentialsForOthers` (in `grc-require-mfa`, so it covers both groups) |
 | No budget edits or deletes | `DenyBudgetAndBillingChanges`, and the boundary does not allow budget writes |
-| Stay in us-east-1 | `DenyOutsideUsEast1` |
-| Engineers use CloudShell, standard environments only, MFA first | `CloudShellNoVpc` (in `grc-engineer-security`), boundary `AllowServices`, `DenyAllExceptMfaSetupWithoutMfa`, `DenyOutsideUsEast1` |
-| Budget breakers from GOVERNANCE.md | `DenyBudgetBreakers` (QuickSight, EC2 instances and fleets, NAT gateways, RDS, Redshift, SageMaker, OpenSearch, ELB, EKS, ECS, ElastiCache, MSK, Macie, Shield Advanced, domains, Savings Plans, Marketplace, Secrets Manager), `DenyOrgAdminAndCostly` (Glue jobs and sessions, DynamoDB reserved capacity, paid analyzers) |
-| Evidence and audit trail stay intact | `DenyAuditTampering` (CloudTrail changes, S3 governance-mode bypass) |
+| Stay in us-east-1 | `DenyRegion` |
+| Engineers use CloudShell, standard environments only, MFA first | `CloudShellNoVpc` (in `grc-engineer-security`), boundary `AllowServices`, `DenyAllExceptMfaSetupWithoutMfa`, `DenyRegion` |
+| Budget breakers from GOVERNANCE.md | `DenyBudgetBreakers` (QuickSight, EC2 instances and fleets, NAT gateways, RDS, Redshift, SageMaker, OpenSearch, ELB, EKS, ECS, ElastiCache, MSK, Macie, Shield Advanced, domains, Savings Plans, Marketplace, Secrets Manager), `DenyOrgCost` (Glue jobs and sessions, DynamoDB reserved capacity, paid analyzers) |
+| Evidence and audit trail stay intact | `DenyAudit` (CloudTrail changes, S3 governance-mode bypass) |
 | CloudFormation cannot run as a privileged role | `DenyCloudFormationNonGrcServiceRole` |
 | MFA before anything | `DenyAllExceptMfaSetupWithoutMfa` |
 | Self-service password, MFA, and keys | `AllowManageOwnCredentials`, `AllowCreateOwnVirtualMfa`, `AllowDeactivateOwnMfaOnlyWithMfa` |
@@ -221,7 +221,7 @@ CloudShell change (checked before its 2026-10-17 deploy): cfn-lint clean, valida
 - Until it is retired, the former external auditor user is not required to use MFA. See deviation DEV-001 below. The Internal Auditor user in `GRC-Auditor` requires MFA.
 - This account is the organization's management account, so SCPs (project 11) cannot apply here. The permissions boundary is the preventive control.
 - Trust policies and resource policies on `grc-*` resources can still name outside principals. The offboarding review above is the backstop. A free account-level IAM Access Analyzer through a later PR would flag that automatically.
-- Accepted risk (separation of duties): the engineer can delete the Config recorder, delete the GuardDuty detector, or disable Security Hub once they are enabled. This is deliberate, because the engineer must scale them down or pause them under the running system cost rule, and turn them off in the end-of-program teardown, per GOVERNANCE.md. Compensating controls: `DenyAuditTampering` keeps CloudTrail running and unaltered, so every disable or delete call is logged; the ISSM reviews each pause and the teardown; and the 1 USD ACTUAL budget alert flags unexpected spend.
+- Accepted risk (separation of duties): the engineer can delete the Config recorder, delete the GuardDuty detector, or disable Security Hub once they are enabled. This is deliberate, because the engineer must scale them down or pause them under the running system cost rule, and turn them off in the end-of-program teardown, per GOVERNANCE.md. Compensating controls: `DenyAudit` keeps CloudTrail running and unaltered, so every disable or delete call is logged; the ISSM reviews each pause and the teardown; and the 1 USD ACTUAL budget alert flags unexpected spend.
 - Cost gap: Lambda provisioned concurrency and DynamoDB provisioned capacity on `grc-*` resources are not pre-denied. The 1 USD ACTUAL budget alert catches them after the fact, not before.
 - The analyst cannot build infrastructure for 07, 08, and 12. SES, Cognito, QuickSight, Macie, EC2, and Secrets Manager each need a later access-change PR.
 
@@ -240,7 +240,7 @@ Recorded in the format from GOVERNANCE.md (what was required and why it is not d
   - The account is read-only: `ReadOnlyAccess` has no write, delete, or IAM change actions.
   - The account password policy requires at least 14 characters with all four character types and blocks reuse of the last 24 passwords.
   - The password was reset with a forced change at the next sign-in, delivered only to his own address.
-  - CloudTrail records every API call, and `DenyAuditTampering` keeps the trail running.
+  - CloudTrail records every API call, and `DenyAudit` keeps the trail running.
   - The quarterly access review (project 08) re-certifies this account and checks for MFA and last activity.
 - Revisit: at the next 08 access review, or by 2027-01-14, whichever is first. At that point, either attach `grc-require-mfa` to `ExtAuditor` or move the Auditor to `SecurityAudit` plus `ViewOnlyAccess` (no object-data reads) to shrink what a stolen password exposes.
 - Closure (planned): Jason is now the Internal Auditor, an internal role, so the rationale above ("an independent contractor who assesses the program from outside it") no longer holds. His access moves into this access model as the `GRC-Auditor` group (stack `grc-internal-auditor`), with MFA required and the SecurityAudit plus ViewOnlyAccess baseline. He cannot change that access: he has no IAM writes, the `internal-auditor-*` policy names are outside the engineer's `grc-*` rights, and every change is an ISSM-approved PR. DEV-001 closes when the new user is live and has signed in with MFA, and `Jason-Contractor-Auditor` is retired (IAM-CHANGES section 9). His work is internal audit, not independent attestation.

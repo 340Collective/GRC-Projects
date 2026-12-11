@@ -50,6 +50,6 @@ The approved region list (us-east-1) is the proposed list in REQUIREMENTS.md GR-
 
 ## Compensating controls today
 
-- The permissions boundary in [grc-access-model.yaml](../../infrastructure/cloudformation/grc-access-model.yaml) already denies these actions, for GRC identities only. Its `DenyAuditTampering` statement denies `cloudtrail:Create*`, `Delete*`, `Update*`, `Put*` and `Stop*` (GR-03). Its `DenyOutsideUsEast1` statement denies every action outside us-east-1 except the same global services as above (GR-06).
+- The permissions boundary in [grc-access-model.yaml](../../infrastructure/cloudformation/grc-access-model.yaml) already denies these actions, for GRC identities only. Its `DenyAudit` statement denies `cloudtrail:Create*`, `Delete*`, `Update*`, `Put*` and `Stop*` (GR-03). Its `DenyRegion` statement denies every action outside us-east-1 except the same global services as above (GR-06).
 - The boundary does not cover the management account's other identities. An SCP would cover every identity in a member account, but not the management account.
 - The `NotAction` list is copied from the boundary. An SCP for a member account would need AWS's fuller list of global-service exemptions (for example AWS Organizations, Support and the other global services AWS documents for region-deny SCPs), or it would break those services.

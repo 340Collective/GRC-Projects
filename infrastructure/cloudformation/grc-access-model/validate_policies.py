@@ -47,6 +47,7 @@ BOUNDARY_ID = "GrcPermissionsBoundary"
 ENGINEER_DENY_IDS = ["GrcEngineerGuardrailsPolicy", "GrcEngineerLimitsPolicy"]
 ENGINEER_IDS = [
     "GrcEngineerBuildPolicy",
+    "GrcEngineerServicesPolicy",
     "GrcEngineerSecurityPolicy",
     "GrcEngineerGuardrailsPolicy",
     "GrcEngineerLimitsPolicy",
@@ -319,7 +320,17 @@ def scenarios(account, region, engineer, analyst, boundary_arn, auditor=None):
         ("engineer", "iam:CreateRole", iam + "role/grc-x", {}, "explicitDeny"),
         ("engineer", "iam:CreateRole", iam + "role/grc-x", {"iam:PermissionsBoundary": "arn:aws:iam::aws:policy/AdministratorAccess"}, "explicitDeny"),
         ("engineer", "iam:DeleteRolePermissionsBoundary", iam + "role/grc-x", pb, "explicitDeny"),
+        # Role policy writes on non-grc roles are explicit denies (DenyNonGrcRoleWrites, both copies); grc- roles stay allowed.
         ("engineer", "iam:PutRolePolicy", iam + "role/collective340-blog-generator", {}, "explicitDeny"),
+        ("engineer", "iam:PutRolePolicy", iam + "role/grc-x", {}, "allowed"),
+        ("engineer", "iam:DeleteRolePolicy", iam + "role/collective340-blog-generator", {}, "explicitDeny"),
+        ("engineer", "iam:DeleteRolePolicy", iam + "role/grc-x", {}, "allowed"),
+        ("engineer", "iam:AttachRolePolicy", iam + "role/grc-x", dict(pb, **{"iam:PolicyARN": "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"}), "allowed"),
+        ("engineer", "iam:AttachRolePolicy", iam + "role/grc-x", dict(pb, **{"iam:PolicyARN": "arn:aws:iam::aws:policy/service-role/AWSLambdaFullAccess"}), "denied"),
+        ("engineer", "iam:PutRolePermissionsBoundary", iam + "role/grc-x", dict(pb), "allowed"),
+        ("engineer", "iam:DetachRolePolicy", iam + "role/collective340-blog-generator", {}, "explicitDeny"),
+        ("engineer", "iam:DetachRolePolicy", iam + "role/grc-x", {}, "allowed"),
+        ("engineer", "iam:AttachRolePolicy", iam + "role/collective340-blog-generator", dict(pb, **{"iam:PolicyARN": "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"}), "explicitDeny"),
         ("engineer", "iam:AttachRolePolicy", iam + "role/grc-x", dict(pb, **{"iam:PolicyARN": "arn:aws:iam::aws:policy/AdministratorAccess"}), "explicitDeny"),
         ("engineer", "iam:AttachRolePolicy", iam + "role/grc-x", dict(pb, **{"iam:PolicyARN": iam + "policy/grc-engineer-build"}), "explicitDeny"),
         ("engineer", "iam:CreatePolicyVersion", iam + "policy/grc-permissions-boundary", {}, "explicitDeny"),
@@ -365,6 +376,15 @@ def scenarios(account, region, engineer, analyst, boundary_arn, auditor=None):
         ("engineer", "cloudshell:CreateEnvironment", "*", {"aws:RequestedRegion": "us-west-2"}, "explicitDeny"),
         ("engineer", "cloudshell:ApproveCommand", "*", {}, "denied"),
         ("engineer", "ec2:CreateNetworkInterface", "*", {}, "denied"),
+        # Cognito and SES are not in the boundary (P2). A grc- role with an inline Allow * policy is intersected with the
+        # boundary, so these actions are implicit deny. The engineer grants for them are deferred to a follow-up PR.
+        ("grc-role", "cognito-idp:CreateUserPool", "*", {}, "implicitDeny"),
+        ("grc-role", "cognito-idp:AdminCreateUser", "arn:aws:cognito-idp:%s:%s:userpool/%s_example" % (region, a, region), {}, "implicitDeny"),
+        ("grc-role", "ses:SendEmail", "arn:aws:ses:%s:%s:identity/grc.example" % (region, a), {}, "implicitDeny"),
+        ("grc-role", "ses:CreateEmailIdentity", "*", {}, "implicitDeny"),
+        ("grc-role", "lambda:CreateFunction", lam + "grc-x", {}, "allowed"),
+        ("engineer", "cognito-idp:CreateUserPool", "*", {}, "implicitDeny"),
+        ("engineer", "ses:SendEmail", "*", {}, "implicitDeny"),
         ("analyst", "cloudshell:CreateEnvironment", "*", {}, "denied"),
         ("analyst", "securityhub:GetFindings", "*", {}, "allowed"),
         ("analyst", "inspector2:CreateFindingsReport", "*", {}, "allowed"),
@@ -432,6 +452,8 @@ def check_simulation(docs, args, scratch, boundary_arn):
         "engineer": ([json.dumps(docs[i]) for i in ENGINEER_IDS], args.engineer),
         "analyst": ([json.dumps(docs[i]) for i in ANALYST_IDS], args.analyst),
         "workload": ([json.dumps(WORKLOAD_POLICY)], None),
+        # A grc- role whose inline policy allows everything; the boundary still applies to it.
+        "grc-role": ([json.dumps(WORKLOAD_POLICY)], None),
     }
     if args.auditor:
         principals["auditor"] = ([json.dumps(docs[i]) for i in AUDITOR_IDS], args.auditor)

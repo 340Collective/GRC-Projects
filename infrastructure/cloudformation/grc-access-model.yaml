@@ -106,20 +106,20 @@ Resources:
           # IAM is allowed only on grc- policies, MFA devices, and the caller's own
           # user; roles only as grc- roles. Every other user, group, role, and
           # account setting is implicitly denied by this boundary.
-          - Sid: AllowIamGrcScope
+          - Sid: AllowIam
             Effect: Allow
             Action: iam:*
             Resource:
               - !Sub "arn:aws:iam::${AWS::AccountId}:policy/grc-*"
               - !Sub "arn:aws:iam::${AWS::AccountId}:mfa/*"
               - !Sub "arn:aws:iam::${AWS::AccountId}:user/${!aws:username}"
-          - Sid: AllowGrcRoleAdmin
+          - Sid: AllowRoles
             Effect: Allow
             # iam:*RolePolicy also matches iam:UpdateAssumeRolePolicy, so grc- role
             # trust changes are allowed here, matching IamManageGrcRoles.
             Action: [iam:CreateRole, iam:DeleteRole, iam:UpdateRole*, iam:*agRole, iam:*RolePolicy, iam:PutRolePermissionsBoundary]
             Resource: !Sub "arn:aws:iam::${AWS::AccountId}:role/grc-*"
-          - Sid: AllowPassGrcRoles
+          - Sid: AllowPass
             Effect: Allow
             Action: iam:PassRole
             Resource:
@@ -139,15 +139,15 @@ Resources:
             Effect: Allow
             Action: [iam:Get*, iam:List*, iam:Generate*, iam:Simulate*, budgets:View*, budgets:Describe*, ec2:Describe*, route53:Get*, route53:List*, cloudfront:Get*, cloudfront:List*, acm:Describe*, acm:List*, servicequotas:Get*, servicequotas:List*]
             Resource: "*"
-          - Sid: DenyOwnIdentityChanges
+          - Sid: DenyOwnId
             Effect: Deny
             Action: [iam:DeleteUser*, iam:UpdateUser, iam:*tachUserPolicy, iam:PutUser*, iam:*agUser, iam:Create*LoginProfile, iam:Update*LoginProfile, iam:Delete*LoginProfile, iam:CreateServiceSpecificCredential]
             Resource: "*"
-          - Sid: DenyAssumeNonGrcRoles
+          - Sid: DenyAssume
             Effect: Deny
             Action: sts:AssumeRole
             NotResource: !Sub "arn:aws:iam::${AWS::AccountId}:role/grc-*"
-          - Sid: DenyAccessModelTampering
+          - Sid: DenyModelEdit
             Effect: Deny
             Action: [iam:CreatePolicy, iam:CreatePolicyVersion, iam:DeletePolicyVersion, iam:SetDefaultPolicyVersion, iam:DeletePolicy, iam:*agPolicy]
             Resource:
@@ -155,22 +155,23 @@ Resources:
               - arn:aws:iam::*:policy/grc-engineer*
               - arn:aws:iam::*:policy/grc-analyst*
               - arn:aws:iam::*:policy/grc-require-mfa*
-          - Sid: DenyRoleWithoutGrcBoundary
+          - Sid: DenyNoBoundary
             Effect: Deny
-            Action: [iam:CreateRole, iam:PutRolePermissionsBoundary, iam:PutRolePolicy, iam:DeleteRolePolicy, iam:AttachRolePolicy, iam:DetachRolePolicy]
+            Action: [iam:CreateRole, iam:PutRolePermissionsBoundary]
             Resource: "*"
             Condition:
               StringNotEquals:
                 iam:PermissionsBoundary: !Sub "arn:aws:iam::${AWS::AccountId}:policy/grc-permissions-boundary"
-          - Sid: DenyPrivilegedPolicyAttach
+          - Sid: DenyPrivAttach
             Effect: Deny
             Action: iam:AttachRolePolicy
             Resource: "*"
             Condition:
               ArnNotLike:
                 iam:PolicyARN:
-                  - arn:aws:iam::aws:policy/service-role/*
+                  - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
                   - !Sub "arn:aws:iam::${AWS::AccountId}:policy/grc-*"
+          - {Sid: DenyNonGrcRoleWrites, Effect: Deny, Action: [iam:PutRolePolicy, iam:DeleteRolePolicy, iam:AttachRolePolicy, iam:DetachRolePolicy], NotResource: !Sub "arn:aws:iam::${AWS::AccountId}:role/grc-*"}
           - Sid: DenyProtectedProduction
             Effect: Deny
             NotAction: [iam:Get*, iam:List*, cloudformation:Describe*, cloudformation:Get*, cloudformation:List*, lambda:Get*, lambda:List*, dynamodb:Describe*, dynamodb:List*, sns:Get*, sns:List*, scheduler:Get*, scheduler:List*, logs:Describe*, logs:List*, cloudwatch:Describe*, cloudwatch:Get*, cloudwatch:List*, apigateway:GET, cloudtrail:Describe*, cloudtrail:Get*, cloudtrail:List*, ssm:Describe*, ssm:List*, budgets:View*, budgets:Describe*, tag:Get*]
@@ -190,32 +191,32 @@ Resources:
               - arn:aws:apigateway:*::/apis/0ku5nvdmdd*
               - arn:aws:apigateway:*::/apis/joa1gx45pg*
               - arn:aws:apigateway:*::/apis/omhmmdi35f*
-          - Sid: DenyS3WritesOutsideGrc
+          - Sid: DenyS3Writes
             Effect: Deny
             Action: [s3:Put*, s3:Delete*, s3:Create*, s3:Replicate*, s3:Restore*, s3:ObjectOwnerOverrideToBucketOwner]
             NotResource: arn:aws:s3:::grc-*
-          - Sid: DenyS3DataReadsOutsideGrc
+          - Sid: DenyS3Reads
             Effect: Deny
             Action: [s3:GetObject*, s3:ListBucket, s3:ListBucketVersions, s3:ListMultipartUploadParts]
             NotResource:
               - arn:aws:s3:::grc-*
               - !Sub "arn:aws:s3:::340collective-cloudtrail-${AWS::AccountId}"
               - !Sub "arn:aws:s3:::340collective-cloudtrail-${AWS::AccountId}/AWSLogs/*"
-          - Sid: DenyParametersOutsideGrc
+          - Sid: DenyParams
             Effect: Deny
             Action: [ssm:GetParameter*, ssm:PutParameter, ssm:DeleteParameter*, ssm:*abelParameterVersion]
             NotResource:
               - !Sub "arn:aws:ssm:*:${AWS::AccountId}:parameter/grc"
               - !Sub "arn:aws:ssm:*:${AWS::AccountId}:parameter/grc/*"
-          - Sid: DenyAuditTampering
+          - Sid: DenyAudit
             Effect: Deny
             Action: [s3:BypassGovernanceRetention, cloudtrail:Create*, cloudtrail:Delete*, cloudtrail:Update*, cloudtrail:Put*, cloudtrail:Stop*]
             Resource: "*"
-          - Sid: DenyOrgAdminAndCostly
+          - Sid: DenyOrgCost
             Effect: Deny
             Action: [securityhub:*Organization*, securityhub:*eMembers, guardduty:*Organization*, guardduty:*eMembers, inspector2:*DelegatedAdmin*, inspector2:*OrganizationConfiguration*, config:*Organization*, auditmanager:*OrganizationAdmin*, access-analyzer:CreateAnalyzer, glue:CreateJob, glue:StartJobRun, glue:CreateDevEndpoint, glue:CreateSession, dynamodb:Purchase*]
             Resource: "*"
-          - Sid: DenyOutsideUsEast1
+          - Sid: DenyRegion
             Effect: Deny
             NotAction: [iam:*, sts:*, budgets:*, cloudfront:*, route53:*, s3:ListAllMyBuckets]
             Resource: "*"
@@ -422,6 +423,7 @@ Resources:
             Effect: Allow
             Action: [backup:CreateBackupPlan, backup:UpdateBackupPlan, backup:DeleteBackupPlan, backup:CreateBackupSelection, backup:DeleteBackupSelection, backup:GetBackupPlan, backup:ListBackupPlans, backup-storage:MountCapsule]
             Resource: "*"
+
           - Sid: SsmGrcParameters
             Effect: Allow
             Action: [ssm:PutParameter, ssm:GetParameter, ssm:GetParameters, ssm:GetParametersByPath, ssm:DeleteParameter, ssm:DeleteParameters, ssm:LabelParameterVersion, ssm:AddTagsToResource, ssm:RemoveTagsFromResource]
@@ -525,7 +527,7 @@ Resources:
             Resource: "*"
           # CloudShell, standard environments only: no ec2 network-interface
           # rights, so no VPC environments. grc-require-mfa still requires MFA
-          # and DenyOutsideUsEast1 keeps it in us-east-1.
+          # and DenyRegion keeps it in us-east-1.
           - Sid: CloudShellNoVpc
             Effect: Allow
             Action: [cloudshell:CreateEnvironment, cloudshell:CreateSession, cloudshell:GetEnvironmentStatus, cloudshell:StartEnvironment, cloudshell:StopEnvironment, cloudshell:DeleteEnvironment, cloudshell:DescribeEnvironments, cloudshell:PutCredentials, cloudshell:GetFileUploadUrls, cloudshell:GetFileDownloadUrls]
@@ -546,22 +548,22 @@ Resources:
             Effect: Deny
             Action: [iam:CreateUser, iam:DeleteUser*, iam:UpdateUser, iam:*tachUserPolicy, iam:PutUser*, iam:*agUser, iam:CreateGroup, iam:DeleteGroup*, iam:UpdateGroup, iam:*tachGroupPolicy, iam:PutGroupPolicy, iam:*UserToGroup, iam:*UserFromGroup, iam:Create*LoginProfile, iam:Update*LoginProfile, iam:Delete*LoginProfile, iam:DeleteRolePermissionsBoundary, iam:DeleteServiceLinkedRole, iam:Create*Provider, iam:Update*Provider*, iam:Delete*Provider, iam:*ClientID*, iam:*AccountAlias, iam:Update*PasswordPolicy, iam:Delete*PasswordPolicy, iam:SetSecurityTokenServicePreferences, iam:CreateServiceSpecificCredential]
             Resource: "*"
-          - Sid: DenyOwnIdentityChanges
+          - Sid: DenyOwnId
             Effect: Deny
             Action: [iam:DeleteUser*, iam:UpdateUser, iam:*tachUserPolicy, iam:PutUser*, iam:*agUser, iam:Create*LoginProfile, iam:Update*LoginProfile, iam:Delete*LoginProfile, iam:CreateServiceSpecificCredential]
             Resource: "*"
-          - Sid: DenyAssumeNonGrcRoles
+          - Sid: DenyAssume
             Effect: Deny
             Action: sts:AssumeRole
             NotResource: !Sub "arn:aws:iam::${AWS::AccountId}:role/grc-*"
-          - Sid: DenyIamWritesOutsideGrc
+          - Sid: DenyIamWrites
             Effect: Deny
             Action: [iam:CreateRole, iam:DeleteRole, iam:UpdateRole*, iam:UpdateAssumeRolePolicy, iam:*agRole, iam:PutRolePermissionsBoundary, iam:PassRole, iam:CreatePolicy, iam:DeletePolicy, iam:CreatePolicyVersion, iam:DeletePolicyVersion, iam:SetDefaultPolicyVersion, iam:*agPolicy]
             NotResource:
               - !Sub "arn:aws:iam::${AWS::AccountId}:role/grc-*"
               - !Sub "arn:aws:iam::${AWS::AccountId}:policy/grc-*"
               - !Sub "arn:aws:iam::${AWS::AccountId}:role/aws-service-role/config.amazonaws.com/AWSServiceRoleForConfig"
-          - Sid: DenyAccessModelTampering
+          - Sid: DenyModelEdit
             Effect: Deny
             Action: [iam:CreatePolicy, iam:CreatePolicyVersion, iam:DeletePolicyVersion, iam:SetDefaultPolicyVersion, iam:DeletePolicy, iam:*agPolicy]
             Resource:
@@ -569,7 +571,7 @@ Resources:
               - arn:aws:iam::*:policy/grc-engineer*
               - arn:aws:iam::*:policy/grc-analyst*
               - arn:aws:iam::*:policy/grc-require-mfa*
-          - Sid: DenyAttachAccessModelPolicies
+          - Sid: DenyAttachModel
             Effect: Deny
             Action: iam:AttachRolePolicy
             Resource: "*"
@@ -580,22 +582,23 @@ Resources:
                   - arn:aws:iam::*:policy/grc-engineer*
                   - arn:aws:iam::*:policy/grc-analyst*
                   - arn:aws:iam::*:policy/grc-require-mfa*
-          - Sid: DenyRoleWithoutGrcBoundary
+          - Sid: DenyNoBoundary
             Effect: Deny
-            Action: [iam:CreateRole, iam:PutRolePermissionsBoundary, iam:PutRolePolicy, iam:DeleteRolePolicy, iam:AttachRolePolicy, iam:DetachRolePolicy]
+            Action: [iam:CreateRole, iam:PutRolePermissionsBoundary]
             Resource: "*"
             Condition:
               StringNotEquals:
                 iam:PermissionsBoundary: !Sub "arn:aws:iam::${AWS::AccountId}:policy/grc-permissions-boundary"
-          - Sid: DenyPrivilegedPolicyAttach
+          - Sid: DenyPrivAttach
             Effect: Deny
             Action: iam:AttachRolePolicy
             Resource: "*"
             Condition:
               ArnNotLike:
                 iam:PolicyARN:
-                  - arn:aws:iam::aws:policy/service-role/*
+                  - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
                   - !Sub "arn:aws:iam::${AWS::AccountId}:policy/grc-*"
+          - {Sid: DenyNonGrcRoleWrites, Effect: Deny, Action: [iam:PutRolePolicy, iam:DeleteRolePolicy, iam:AttachRolePolicy, iam:DetachRolePolicy], NotResource: !Sub "arn:aws:iam::${AWS::AccountId}:role/grc-*"}
           - Sid: DenyProtectedProduction
             Effect: Deny
             NotAction: [iam:Get*, iam:List*, cloudformation:Describe*, cloudformation:Get*, cloudformation:List*, lambda:Get*, lambda:List*, dynamodb:Describe*, dynamodb:List*, sns:Get*, sns:List*, scheduler:Get*, scheduler:List*, logs:Describe*, logs:List*, cloudwatch:Describe*, cloudwatch:Get*, cloudwatch:List*, apigateway:GET, cloudtrail:Describe*, cloudtrail:Get*, cloudtrail:List*, ssm:Describe*, ssm:List*, budgets:View*, budgets:Describe*, tag:Get*]
@@ -615,32 +618,32 @@ Resources:
               - arn:aws:apigateway:*::/apis/0ku5nvdmdd*
               - arn:aws:apigateway:*::/apis/joa1gx45pg*
               - arn:aws:apigateway:*::/apis/omhmmdi35f*
-          - Sid: DenyS3WritesOutsideGrc
+          - Sid: DenyS3Writes
             Effect: Deny
             Action: [s3:Put*, s3:Delete*, s3:Create*, s3:Replicate*, s3:Restore*, s3:ObjectOwnerOverrideToBucketOwner]
             NotResource: arn:aws:s3:::grc-*
-          - Sid: DenyS3DataReadsOutsideGrc
+          - Sid: DenyS3Reads
             Effect: Deny
             Action: [s3:GetObject*, s3:ListBucket, s3:ListBucketVersions, s3:ListMultipartUploadParts]
             NotResource:
               - arn:aws:s3:::grc-*
               - !Sub "arn:aws:s3:::340collective-cloudtrail-${AWS::AccountId}"
               - !Sub "arn:aws:s3:::340collective-cloudtrail-${AWS::AccountId}/AWSLogs/*"
-          - Sid: DenyParametersOutsideGrc
+          - Sid: DenyParams
             Effect: Deny
             Action: [ssm:GetParameter*, ssm:PutParameter, ssm:DeleteParameter*, ssm:*abelParameterVersion]
             NotResource:
               - !Sub "arn:aws:ssm:*:${AWS::AccountId}:parameter/grc"
               - !Sub "arn:aws:ssm:*:${AWS::AccountId}:parameter/grc/*"
-          - Sid: DenyAuditTampering
+          - Sid: DenyAudit
             Effect: Deny
             Action: [s3:BypassGovernanceRetention, cloudtrail:Create*, cloudtrail:Delete*, cloudtrail:Update*, cloudtrail:Put*, cloudtrail:Stop*]
             Resource: "*"
-          - Sid: DenyOrgAdminAndCostly
+          - Sid: DenyOrgCost
             Effect: Deny
             Action: [securityhub:*Organization*, securityhub:*eMembers, guardduty:*Organization*, guardduty:*eMembers, inspector2:*DelegatedAdmin*, inspector2:*OrganizationConfiguration*, config:*Organization*, auditmanager:*OrganizationAdmin*, access-analyzer:CreateAnalyzer, glue:CreateJob, glue:StartJobRun, glue:CreateDevEndpoint, glue:CreateSession, dynamodb:Purchase*]
             Resource: "*"
-          - Sid: DenyOutsideUsEast1
+          - Sid: DenyRegion
             Effect: Deny
             NotAction: [iam:*, sts:*, budgets:*, cloudfront:*, route53:*, s3:ListAllMyBuckets]
             Resource: "*"
@@ -788,6 +791,18 @@ Resources:
   # which do not return S3 object data or SSM parameter values.
   # ReadOnlyAccess is deliberately not used.
   # ---------------------------------------------------------------------------
+  # Tags on grc- backup plans and SSM documents.
+  GrcEngineerServicesPolicy:
+    Type: AWS::IAM::ManagedPolicy
+    Properties:
+      ManagedPolicyName: grc-engineer-services
+      Description: Tags on grc- backup plans and SSM documents, in us-east-1.
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - {Sid: BackupTagGrc, Effect: Allow, Action: [backup:TagResource, backup:UntagResource, backup:ListTags], Resource: !Sub "arn:aws:backup:${AWS::Region}:${AWS::AccountId}:backup-plan:grc-*"}
+          - {Sid: SsmDocumentTagsGrc, Effect: Allow, Action: [ssm:AddTagsToResource, ssm:RemoveTagsFromResource, ssm:ListTagsForResource], Resource: !Sub "arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:document/grc-*"}
+
   GrcEngineerGroup:
     Type: AWS::IAM::Group
     Properties:
@@ -796,6 +811,7 @@ Resources:
         - arn:aws:iam::aws:policy/SecurityAudit
         - arn:aws:iam::aws:policy/job-function/ViewOnlyAccess
         - !Ref GrcEngineerBuildPolicy
+        - !Ref GrcEngineerServicesPolicy
         - !Ref GrcEngineerSecurityPolicy
         - !Ref GrcEngineerGuardrailsPolicy
         - !Ref GrcEngineerLimitsPolicy
@@ -927,6 +943,8 @@ Outputs:
     Value: !Ref GrcRequireMfaPolicy
   EngineerBuildPolicyArn:
     Value: !Ref GrcEngineerBuildPolicy
+  EngineerServicesPolicyArn:
+    Value: !Ref GrcEngineerServicesPolicy
   EngineerSecurityPolicyArn:
     Value: !Ref GrcEngineerSecurityPolicy
   EngineerGuardrailsPolicyArn:
