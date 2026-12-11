@@ -1,0 +1,30 @@
+{
+  "source": "Synthetic IAM credential report extract (06 evidence)",
+  "status": "available",
+  "items": [
+    {
+      "id": "user-001",
+      "mfa_active": true
+    },
+    {
+      "id": "user-002",
+      "mfa_active": false
+    },
+    {
+      "id": "user-003",
+      "mfa_active": true
+    },
+    {
+      "id": "user-004",
+      "mfa_active": true
+    },
+    {
+      "id": "user-005",
+      "mfa_active": false
+    },
+    {
+      "id": "user-006",
+      "mfa_active": true
+    }
+  ]
+}

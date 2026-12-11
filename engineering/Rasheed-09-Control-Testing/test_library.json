@@ -1,0 +1,214 @@
+{
+  "procedure_version": "1.0",
+  "requirements": "non-engineering/Jason-09-Control-Testing/REQUIREMENTS.md v0.1a",
+  "controls": [
+    {
+      "control_id": "CT-01",
+      "iso": "8.5",
+      "control": "MFA for console users",
+      "asff_control_id": "CCF-IAC-06",
+      "method": "inspection",
+      "test_types": [
+        "design",
+        "operating"
+      ],
+      "steps": [
+        "Obtain the IAM credential report from the 06 evidence for the period.",
+        "List every user with a console password.",
+        "Inspect each listed user for an active MFA device.",
+        "Record an exception for each console user without MFA."
+      ],
+      "population_source": "IAM credential report (06 evidence)",
+      "sample_rule": {
+        "type": "all"
+      }
+    },
+    {
+      "control_id": "CT-02",
+      "iso": "8.2",
+      "control": "Privileged access limited",
+      "asff_control_id": "CCF-IAC-16",
+      "method": "inspection",
+      "test_types": [
+        "design",
+        "operating"
+      ],
+      "steps": [
+        "Obtain the list of IAM principals with administrator rights.",
+        "Compare each principal with the approved privileged access list.",
+        "Record an exception for each principal not on the approved list."
+      ],
+      "population_source": "IAM principals with administrator rights",
+      "sample_rule": {
+        "type": "all"
+      }
+    },
+    {
+      "control_id": "CT-03",
+      "iso": "8.15",
+      "control": "Trail logging and validation",
+      "asff_control_id": "CCF-MON-02",
+      "method": "re-performance",
+      "test_types": [
+        "design",
+        "operating"
+      ],
+      "steps": [
+        "Obtain the daily trail evidence from 06 for each sampled day.",
+        "Re-perform the check that the trail was logging on that day.",
+        "Re-perform the check that log file validation was on.",
+        "Record an exception for each sampled day that fails either check."
+      ],
+      "population_source": "Daily trail evidence (06, CCF-MON-02)",
+      "sample_rule": {
+        "type": "random_days",
+        "count": 5
+      }
+    },
+    {
+      "control_id": "CT-04",
+      "iso": "8.24",
+      "control": "Encryption at rest",
+      "asff_control_id": "CCF-CRY-05",
+      "method": "inspection",
+      "test_types": [
+        "design",
+        "operating"
+      ],
+      "steps": [
+        "Obtain the S3 encryption evidence from 06 for the period.",
+        "Inspect each bucket for default encryption at rest.",
+        "Record an exception for each bucket without default encryption."
+      ],
+      "population_source": "S3 encryption evidence (06, CCF-CRY-05)",
+      "sample_rule": {
+        "type": "all"
+      }
+    },
+    {
+      "control_id": "CT-05",
+      "iso": "8.9",
+      "control": "Configuration recording",
+      "asff_control_id": "CCF-CFG-02",
+      "method": "re-performance",
+      "test_types": [
+        "design",
+        "operating"
+      ],
+      "steps": [
+        "Obtain the Config recorder evidence from 06 for each sampled day.",
+        "Re-perform the check that the recorder was on and recording all supported resources.",
+        "Record an exception for each sampled day that fails the check."
+      ],
+      "population_source": "Config recorder evidence (06, CCF-CFG-02)",
+      "sample_rule": {
+        "type": "random_days",
+        "count": 5
+      }
+    },
+    {
+      "control_id": "CT-06",
+      "iso": "8.16",
+      "control": "Monitoring and findings",
+      "asff_control_id": "CCF-MON-01",
+      "method": "inspection",
+      "test_types": [
+        "design",
+        "operating"
+      ],
+      "steps": [
+        "Obtain the Security Hub evidence from 06 for each sampled day.",
+        "Inspect that Security Hub was enabled and findings were reviewed.",
+        "Record an exception for each sampled day that fails the check."
+      ],
+      "population_source": "Security Hub evidence (06, CCF-MON-01)",
+      "sample_rule": {
+        "type": "random_days",
+        "count": 5
+      },
+      "note": "If Security Hub is off in the period, the outcome is input_unavailable, never a pass."
+    },
+    {
+      "control_id": "CT-07",
+      "iso": "8.32",
+      "control": "Change management",
+      "asff_control_id": "CCF-CHG-02",
+      "method": "re-performance",
+      "test_types": [
+        "design",
+        "operating"
+      ],
+      "steps": [
+        "List every running program stack.",
+        "Compare each running stack with its template on main.",
+        "Record an exception for each stack that differs from main."
+      ],
+      "population_source": "Running stacks compared with templates on main",
+      "sample_rule": {
+        "type": "all"
+      }
+    },
+    {
+      "control_id": "CT-08",
+      "iso": "5.18",
+      "control": "Access review",
+      "asff_control_id": "CCF-IAC-17",
+      "method": "inspection",
+      "test_types": [
+        "design",
+        "operating"
+      ],
+      "steps": [
+        "Obtain the 08 review campaign results for the period.",
+        "Inspect each review action for a decision and a reviewer role.",
+        "Record an exception for each action with no decision or no follow-up."
+      ],
+      "population_source": "08 review campaign results",
+      "sample_rule": {
+        "type": "all"
+      }
+    },
+    {
+      "control_id": "CT-09",
+      "iso": "8.13",
+      "control": "Backup",
+      "asff_control_id": "CCF-BCD-11",
+      "method": "inspection",
+      "test_types": [
+        "design",
+        "operating"
+      ],
+      "steps": [
+        "Obtain the AWS Backup jobs for the period.",
+        "Inspect each job for a completed status.",
+        "Record an exception for each failed or missing job."
+      ],
+      "population_source": "AWS Backup jobs",
+      "sample_rule": {
+        "type": "all"
+      }
+    },
+    {
+      "control_id": "CT-10",
+      "iso": "5.24",
+      "control": "Incident response readiness",
+      "asff_control_id": "CCF-IRO-04",
+      "method": "inquiry",
+      "test_types": [
+        "design",
+        "operating"
+      ],
+      "steps": [
+        "Obtain the 07 risk register entry and the 13 IR records.",
+        "Select the sampled IR record and ask its owner role how it was handled.",
+        "Inspect the record for an owner, a date and a closure note.",
+        "Record an exception if the record or the register entry is incomplete."
+      ],
+      "population_source": "07 risk register entry and 13 IR records",
+      "sample_rule": {
+        "type": "random",
+        "count": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "source": "Synthetic 13 IR records",
+  "status": "available",
+  "items": [
+    {
+      "id": "ir-rec-01",
+      "owner_role": "ISSO",
+      "closed": true
+    },
+    {
+      "id": "ir-rec-02",
+      "owner_role": "ISSO",
+      "closed": true
+    },
+    {
+      "id": "ir-rec-03",
+      "owner_role": "ISSO",
+      "closed": true
+    }
+  ]
+}

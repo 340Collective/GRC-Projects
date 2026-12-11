@@ -1,8 +1,9 @@
 # Control Testing and Assessment - Lab Steps (engineering)
+Note: The Deploy and Test sections describe the target AWS build and are deferred. The 2026-12-11 offline build is in README.md, Offline build.
 
 Build and test the Control Testing and Assessment design on AWS, then hand it to operation as part of the running shared system. It is removed only in the end-of-program teardown. 340 Collective is the subject organization.
 
-Track: engineering. You: Rasheed (ISSE / Engineer). Partner: Jason (Internal Auditor). Mirror: [non-engineering/Jason-09-Control-Testing/LAB-STEPS.md](../../non-engineering/Jason-09-Control-Testing/LAB-STEPS.md). General guide: [shared/labs/README.md](../../shared/labs/README.md).
+Track: engineering. Builder: Faris (ISSM), by owner takeover on 2026-12-11 (see #37). Code review: Maria, with Rasheed (ISSE) as backup. Partner: Jason (Internal Auditor). Mirror: [non-engineering/Jason-09-Control-Testing/LAB-STEPS.md](../../non-engineering/Jason-09-Control-Testing/LAB-STEPS.md). General guide: [shared/labs/README.md](../../shared/labs/README.md).
 
 ## Design
 

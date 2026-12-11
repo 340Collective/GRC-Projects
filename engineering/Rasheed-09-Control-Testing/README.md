@@ -3,9 +3,9 @@
 | Field | Value |
 | --- | --- |
 | Project | 09 Control Testing and Assessment |
-| Your role | Rasheed (ISSE / Engineer), engineer: you design, deploy, test, and hand over to operation; you also run the end-of-program teardown |
+| Your role | Faris (ISSM), builder by owner takeover on 2026-12-11 (see #37). Rasheed (ISSE), backup code reviewer. |
 | Your partner | Jason (Internal Auditor) |
-| Reviewer or validator | Code review: Maria. Sign-off: Jason, a pass or findings record on the Final report item, not an approval. Validation: Adam, on the Final report item. Final approval: Faris, who merges. |
+| Reviewer or validator | Code review: Maria (takeover 2026-12-11, see #37); backup: Rasheed. Sign-off: Jason, a pass or findings record on the Final report item, not an approval. Validation: Adam, on the Final report item. Final approval: Faris, as a pull request comment. |
 | Phase | Phase 3, 2 points (M) |
 | Week | Week 3, Nov 2 to 8, 2026 |
 | Jira epic | [GRC-10](https://340collective.atlassian.net/browse/GRC-10) |
@@ -74,6 +74,28 @@ An AWS-native control testing workbench for an internal assessor. A library of c
 
 Status: target design, not yet deployed.
 
+Offline build: the smaller build (sampler and recorder, workpapers by hand). No AWS resource.
+
+## Offline build (2026-12-11)
+
+The smaller build from REQUIREMENTS.md section 5 item 5, chosen on #95. Standard library only, no network calls. Files:
+- [control_sampler.py](control_sampler.py): `sample` draws a seeded sample for one control and writes it to a new JSON file with the seed and a population hash. `redraw` draws again with the stored seed and prints `reproduced` or names what differs. `record` appends one result to a CSV register and never changes earlier rows; a retest gets the next version. `history` prints every version for a control and writes no files. A population that cannot be obtained is `input_unavailable`, and one with no eligible records is `verified_empty`; neither can be recorded as a pass.
+- [test_library.json](test_library.json): the ten controls from REQUIREMENTS.md section 3 (CT-01 to CT-10), with method, steps, population source, sample rule and ASFF `SecurityControlId`.
+- [WORKPAPER-TEMPLATE.md](WORKPAPER-TEMPLATE.md): the workpaper per control, filled by hand outside git.
+- [tests/](tests/): unit tests for the sampler and recorder, using synthetic fixtures.
+- [examples/](examples/): synthetic populations. Example data only, with fictional IDs.
+
+Run from this folder with Python 3:
+```bash
+python3 -B -m unittest discover -s tests -v
+python3 -B control_sampler.py sample --library test_library.json --control CT-03 --population examples/population-ct03-trail-days.json --period-start 2026-11-01 --period-end 2026-11-30 --run-id run-example --seed 20261211 --out /tmp/09-ct03.json
+python3 -B control_sampler.py redraw --library test_library.json --sample /tmp/09-ct03.json --population examples/population-ct03-trail-days.json
+python3 -B control_sampler.py record --register /tmp/09-register.csv --sample /tmp/09-ct03.json --item trail-day-2026-11-04 --test-type operating --result pass --evidence-ref wp-ct03-2026-11-04 --tested-by "Internal Auditor" --tested-at 2026-12-11
+python3 -B control_sampler.py history --register /tmp/09-register.csv --control CT-03
+rm /tmp/09-ct03.json /tmp/09-register.csv
+```
+No AWS resource exists for this build. The DynamoDB tables, Step Functions workflow, workpaper bucket, report builder and SES notice in the design below are target design.
+
 ![Control Testing and Assessment AWS architecture](diagram/control-testing-aws-architecture.png)
 
 ## Automation moving parts
@@ -100,6 +122,12 @@ Status: target design, not yet deployed.
 | [Control-Testing-Architecture.md](Control-Testing-Architecture.md) | Stage-by-stage breakdown: test library, test workflow, results, workpapers and report, delivery, data model, security, cost note, build order |
 | [LAB-STEPS.md](LAB-STEPS.md) | Engineering lab steps: design, deploy, test, partner test, end-of-program teardown |
 | [Partner lab steps](../../non-engineering/Jason-09-Control-Testing/LAB-STEPS.md) | The partner's non-engineering lab steps and records, kept current by the partner |
+| [control_sampler.py](control_sampler.py) | Offline sampler and append-only result recorder (smaller build) |
+| [test_library.json](test_library.json) | Test library: the ten controls, procedures, population sources and sample rules |
+| [WORKPAPER-TEMPLATE.md](WORKPAPER-TEMPLATE.md) | Workpaper template, one per control, filled by hand |
+| [tests/test_control_sampler.py](tests/test_control_sampler.py) | Unit tests for the sampler and recorder |
+| [examples/README.md](examples/README.md) | Synthetic populations used by the tests |
+| [FINAL-REPORT.md](FINAL-REPORT.md) | Final report (draft, not signed) |
 
 ## Regenerate the diagram
 
