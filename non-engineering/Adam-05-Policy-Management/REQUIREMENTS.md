@@ -17,7 +17,7 @@ Write, version, publish and track acknowledgment of 340 Collective's six core se
 | POL-05 | Incident Response | ISSO | ISSM |
 | POL-06 | Data Retention | ISSO | ISSM |
 
-Each policy is one Markdown file. Approved policies are published on the 340 Collective website for collaborators to review and read (ISSM decision, 2026-11-16). Policy text is not committed to this public repo; this folder holds only the requirements, sanitized results and schedules.
+Each policy is one Markdown file. Approved policies are published on the 340 Collective website for collaborators to review and read (ISSM decision, 2026-11-16). Policy text is not committed to this repo; this folder holds only the requirements, sanitized results and schedules.
 
 ## 3. Required header block
 Every policy starts with the same header. The build must reject a policy that is missing any field.
@@ -37,10 +37,10 @@ Planned dates for version 1.0 of all six policies:
 
 | Field | Planned value |
 |---|---|
-| Effective Date | 2026-11-22 (end of Phase 5, on ISSM approval) |
-| Next Review Date | 2027-11-22 (annual review) |
+| Effective Date | `pending` while the status is `draft`; set to the actual ISSM approval date |
+| Next Review Date | One year after the actual approval date |
 
-If approval happens on a different day, the Effective Date is the actual approval date and the Next Review Date is one year later.
+A draft shows `pending`. When the ISSM approves a version, the Effective Date is the actual approval date and the Next Review Date is one year later.
 
 ## 4. Content rules (how 340 Collective actually operates)
 - **POL-01 Information Security:** the umbrella policy. Points to the other five policies, names the ISSM as accountable and the ISSO as responsible, and references the risk register (project 07).
@@ -57,7 +57,7 @@ If approval happens on a different day, the Effective Date is the actual approva
 
 | Policy | Frequency | Next review | Reviewer |
 |---|---|---|---|
-| POL-01 to POL-06 | Annual, or after a major change | 2027-11-22 | ISSO, approved by ISSM |
+| POL-01 to POL-06 | Annual, or after a major change | One year after approval | ISSO, approved by ISSM |
 
 ## 6. Build requirements (Maria)
 1. Validates the header block in section 3 and fails the build if a field is missing or the Next Review Date is in the past.
@@ -87,7 +87,7 @@ Results go in RESULTS.md under Test results.
 2. Approved policies are published on the 340 Collective website; no policy repo access is needed.
 
 ## 10. Data handling
-This repo is public. Do not commit policy text, personal emails, account IDs, ARNs, real resource names or client data. Attestation records in git use first names or roles only.
+This repo is private, and its content is classified Internal. Do not commit policy text, personal emails, account IDs, ARNs, real resource names or client data. Attestation records in git use first names or roles only.
 
 ## 11. Sign-off
 Day 7: Maria commits FINAL-REPORT.md. Adam compares it with RESULTS.md and signs off on the Final report item ("Accepted by: Adam", or findings). Faris merges after sign-off.
