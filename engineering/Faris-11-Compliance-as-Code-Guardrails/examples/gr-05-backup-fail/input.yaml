@@ -7,7 +7,7 @@ deploy:
   commit: example
 template:
   AWSTemplateFormatVersion: "2010-09-09"
-  Description: Synthetic GR-05 failing example. A backup plan tagged only with grc-project, and a vault with no tags.
+  Description: Synthetic GR-05 failing example. A backup plan tagged only with owner, and a vault with no tags.
   Resources:
     ExampleBackupPlan:
       Type: AWS::Backup::BackupPlan
@@ -19,7 +19,7 @@ template:
               TargetBackupVault: example-backup-vault
               ScheduleExpression: "cron(0 5 ? * * *)"
         BackupPlanTags:
-          grc-project: "11"
+          owner: example-team
     ExampleBackupVault:
       Type: AWS::Backup::BackupVault
       Properties:

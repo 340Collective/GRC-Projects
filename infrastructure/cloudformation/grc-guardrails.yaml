@@ -46,10 +46,11 @@ Parameters:
   RequiredTagKey:
     Type: String
     Description: >-
-      Tag key every resource must carry (REQUIREMENTS.md GR-05, which says
-      owner). Open finding F2 asks whether the key should be grc-project
-      instead; change this value once the ISSO decides.
-    Default: owner
+      Tag key every resource must carry (REQUIREMENTS.md GR-05: every
+      resource carries a grc-project tag; ISSO decision F2 on #184). Pinned
+      to the approved key, the same key the Rego gate enforces.
+    Default: grc-project
+    AllowedValues: [grc-project]
     AllowedPattern: "^[A-Za-z0-9_.:/=+-]{1,128}$"
   EvaluationFrequency:
     Type: String
@@ -106,16 +107,19 @@ Resources:
       Source:
         Owner: AWS
         SourceIdentifier: CLOUD_TRAIL_ENABLED
-  # maxAccessKeyAge 1 flags any active access key older than one day, which
-  # is the closest managed check to "no IAM users with access keys".
+  # maxAccessKeyAge 1 flags an active access key older than one day. It does
+  # not flag a younger active key, so it does not show that no active key
+  # exists. The Rego gate flags any declared AWS::IAM::AccessKey, and the
+  # grc-require-mfa policy covers MFA sign-in.
   Gr04IamAccessKeysRule:
     Type: AWS::Config::ConfigRule
     Condition: AccessKeyRuleOn
     Properties:
       ConfigRuleName: grc-guardrails-gr04-iam-access-keys
       Description: >-
-        GR-04 (CCF-IAC-10): No IAM users with access keys. REQUIREMENTS.md
-        section 2.
+        GR-04 (CCF-IAC-10), partial: flags an active IAM access key older than
+        one day. Does not confirm no active key exists or check MFA sign-in
+        (grc-require-mfa). REQUIREMENTS.md section 2.
       MaximumExecutionFrequency: !Ref EvaluationFrequency
       InputParameters:
         maxAccessKeyAge: "1"
@@ -128,7 +132,7 @@ Resources:
     Properties:
       ConfigRuleName: grc-guardrails-gr05-required-tags
       Description: >-
-        GR-05 (CCF-AST-03): Every resource carries the required owner tag.
+        GR-05 (CCF-AST-03): Every resource carries the grc-project tag.
         REQUIREMENTS.md section 2.
       InputParameters:
         tag1Key: !Ref RequiredTagKey

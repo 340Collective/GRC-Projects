@@ -7,7 +7,7 @@ deploy:
   commit: example
 template:
   AWSTemplateFormatVersion: "2010-09-09"
-  Description: Synthetic GR-05 passing example. A backup plan and vault with the owner tag in their map tag properties.
+  Description: Synthetic GR-05 passing example. A backup plan and vault with the grc-project tag in their map tag properties.
   Resources:
     ExampleBackupPlan:
       Type: AWS::Backup::BackupPlan
@@ -19,10 +19,10 @@ template:
               TargetBackupVault: example-backup-vault
               ScheduleExpression: "cron(0 5 ? * * *)"
         BackupPlanTags:
-          owner: example-team
+          grc-project: "11"
     ExampleBackupVault:
       Type: AWS::Backup::BackupVault
       Properties:
         BackupVaultName: example-backup-vault
         BackupVaultTags:
-          owner: example-team
+          grc-project: "11"

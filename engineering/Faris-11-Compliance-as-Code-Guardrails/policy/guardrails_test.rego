@@ -215,14 +215,14 @@ test_gr_08_all_protocols if {
 	denied(case) == {"GR-08"}
 }
 
-# GR-05: stack tags propagate, so an owner stack tag satisfies the rule.
-test_gr_05_stack_tag_owner_passes if {
-	case := object.union(data["gr-05-fail"], {"deploy": {"tags": {"owner": "example-team"}}})
+# GR-05: stack tags propagate, so a grc-project stack tag satisfies the rule.
+test_gr_05_stack_tag_grc_project_passes if {
+	case := object.union(data["gr-05-fail"], {"deploy": {"tags": {"grc-project": "11"}}})
 	denied(case) == set()
 }
 
 # GR-05: AWS Backup plans and vaults keep their tags in BackupPlanTags and
-# BackupVaultTags (maps). The gate checks both for the owner tag.
+# BackupVaultTags (maps). The gate checks both for the grc-project tag.
 test_gr_05_backup_pass if denied(data["gr-05-backup-pass"]) == set()
 
 test_gr_05_backup_fail if {

@@ -6,11 +6,11 @@ deploy:
   commit: example
 template:
   AWSTemplateFormatVersion: "2010-09-09"
-  Description: Synthetic GR-06 passing example. An owner-tagged topic deployed in us-east-1.
+  Description: Synthetic GR-06 passing example. A grc-project-tagged topic deployed in us-east-1.
   Resources:
     ExampleTopic:
       Type: AWS::SNS::Topic
       Properties:
         Tags:
-          - Key: owner
-            Value: example-team
+          - Key: grc-project
+            Value: "11"

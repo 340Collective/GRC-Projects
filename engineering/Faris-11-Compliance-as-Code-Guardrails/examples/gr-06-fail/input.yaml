@@ -12,5 +12,5 @@ template:
       Type: AWS::SNS::Topic
       Properties:
         Tags:
-          - Key: owner
-            Value: example-team
+          - Key: grc-project
+            Value: "11"

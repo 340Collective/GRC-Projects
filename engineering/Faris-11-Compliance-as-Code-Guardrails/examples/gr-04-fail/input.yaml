@@ -12,8 +12,8 @@ template:
       Type: AWS::IAM::User
       Properties:
         Tags:
-          - Key: owner
-            Value: example-team
+          - Key: grc-project
+            Value: "11"
     ExampleAccessKey:
       Type: AWS::IAM::AccessKey
       Properties:

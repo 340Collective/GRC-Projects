@@ -18,5 +18,5 @@ template:
             ToPort: 22
             CidrIp: 0.0.0.0/0
         Tags:
-          - Key: owner
-            Value: example-team
+          - Key: grc-project
+            Value: "11"

@@ -110,16 +110,16 @@ Each control ID is an ASFF `SecurityControlId` from the [ASFF control matrix](..
 | GR-01 | S3 buckets block public access unless excepted | yes | `grc-guardrails-gr01-s3-public-access` (`S3_BUCKET_LEVEL_PUBLIC_ACCESS_PROHIBITED`) | no | `CCF-NET-04` | HIGH |
 | GR-02 | S3 buckets are encrypted at rest (SSE-S3 or SSE-KMS) | yes | `grc-guardrails-gr02-s3-encryption` (`S3_BUCKET_SERVER_SIDE_ENCRYPTION_ENABLED`) | no | `CCF-CRY-05` | MEDIUM |
 | GR-03 | CloudTrail stays on; `StopLogging` and `DeleteTrail` denied | no | `grc-guardrails-gr03-cloudtrail-enabled` (`CLOUD_TRAIL_ENABLED`) | yes | `CCF-MON-02` | not in the gate |
-| GR-04 | No IAM users with access keys | yes | `grc-guardrails-gr04-iam-access-keys` (`ACCESS_KEYS_ROTATED`, max age 1 day; off by default) | no | `CCF-IAC-10` | MEDIUM |
-| GR-05 | Every resource carries an `owner` tag | yes | `grc-guardrails-gr05-required-tags` (`REQUIRED_TAGS`) | no | `CCF-AST-03` | LOW |
+| GR-04 | Partial: the gate flags any declared IAM access key; the optional Config rule flags an active key older than one day. Neither confirms that no active key exists. MFA sign-in is not checked here | yes | `grc-guardrails-gr04-iam-access-keys` (`ACCESS_KEYS_ROTATED`, max age 1 day; off by default) | no | `CCF-IAC-10` | MEDIUM |
+| GR-05 | Every resource carries a `grc-project` tag | yes | `grc-guardrails-gr05-required-tags` (`REQUIRED_TAGS`) | no | `CCF-AST-03` | LOW |
 | GR-06 | Resources deploy only in approved regions (us-east-1) | yes | none required | yes | `CCF-CLD-09` | MEDIUM |
 | GR-07 | Root user has MFA and no access keys | no | `grc-guardrails-gr07-root-mfa` (`ROOT_ACCOUNT_MFA_ENABLED`), `grc-guardrails-gr07-root-access-key` (`IAM_ROOT_ACCESS_KEY_CHECK`) | no | `CCF-IAC-16` | not in the gate |
 | GR-08 | Security groups do not allow 0.0.0.0/0 or ::/0 on SSH (22) or RDP (3389) | yes | `grc-guardrails-gr08-sg-admin-ports` (`VPC_SG_PORT_RESTRICTION_CHECK`) | no | `CCF-NET-04.1` | HIGH |
 
 Readings where the requirements are silent or open:
 
-- GR-04 enforces "no IAM access keys" only. The clause "humans use IAM Identity Center" is not enforced, because Identity Center was removed on 2026-10-22 (open finding F1).
-- GR-05 uses `owner` as written. The key is one Rego constant and the `RequiredTagKey` template parameter (open finding F2). No current GRC resource carries `owner`, so in an offline dry run 13 of the 15 templates in `infrastructure/cloudformation/` fail GR-05, across 298 resources. The count includes the AWS Backup plan and vault in `grc-bcdr.yaml`, which GR-05 started checking with the AWS Backup fix. The other two, `grc-uar-sim-base.yaml` and `grc-guardrails.yaml`, have no taggable resource.
+- GR-04 covers the access key part only. The gate flags any `AWS::IAM::AccessKey` a template declares, including an inactive one. The `grc-guardrails-gr04-iam-access-keys` rule (`ACCESS_KEYS_ROTATED`, max age 1 day) flags only an active key older than one day, so it does not show that no active key exists. Neither layer checks MFA sign-in (the F1 wording on #184). MFA sign-in is enforced by the `grc-require-mfa` policy in [shared/access-model/README.md](../../shared/access-model/README.md).
+- GR-05 requires a `grc-project` tag, as ISSO decision F2 on #184 set it (2026-12-07). An `owner` tag no longer satisfies it. The key is one Rego constant and the `RequiredTagKey` template parameter, which allows only `grc-project` (`AllowedValues`), so both layers enforce the same key. In an offline dry run with the `grc-project` key, 12 of the 15 templates in `infrastructure/cloudformation/` fail GR-05, with 263 resources without the tag. `grc-foundation.yaml`, `grc-guardrails.yaml` and `grc-uar-sim-base.yaml` pass. The same dry run with the `owner` key on `main` gave 13 failing templates and 299 resources.
 - GR-06 uses us-east-1, the proposed list. The ISSM decided on 2026-11-26 that us-east-1 is the approved region ([decision on #207](https://github.com/340Collective/GRC-Projects/issues/207#issuecomment-7185982772)), which answers REQUIREMENTS.md open question 1 (finding F7).
 
 ### Examples
