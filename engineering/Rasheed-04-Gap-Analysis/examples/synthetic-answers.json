@@ -1,0 +1,11 @@
+{
+  "assessment_id": "synthetic-2026-12",
+  "answers": {
+    "Q-5.16": {"answer": "Yes", "evidence": "synthetic: access model stack template on main", "checked_on": "2026-12-11"},
+    "Q-5.18": {"answer": "Yes", "evidence": "synthetic: 08 access review results", "checked_on": "2026-12-11"},
+    "Q-5.19": {"answer": "Yes", "evidence": "synthetic: AWS Artifact ISO 27001 and SOC 2 reports reviewed", "checked_on": "2026-12-11"},
+    "Q-5.23": {"answer": "Partly", "evidence": "synthetic: budget alerts; region decision pending", "checked_on": "2026-12-11"},
+    "Q-5.24": {"answer": "Yes", "evidence": "", "checked_on": "2026-12-11"},
+    "Q-5.26": {"answer": "No", "evidence": "synthetic: no tabletop record", "checked_on": "2026-12-11"}
+  }
+}
