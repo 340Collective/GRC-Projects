@@ -336,11 +336,9 @@ def build_pack(definitions, history, month):
                          "| No status | no snapshot this month | none |")
             continue
         current = series[-1]
-        earlier = sorted((row for row in history if row["metric_id"] == metric_id
-                          and row["date"] < current["date"] and row["value"] is not None),
-                         key=lambda row: row["date"])
+        earlier = [row for row in series[:-1] if row["value"] is not None]
         daily = "; ".join(f"{row['date']} {fmt(row['value'])} {word(row['status'])}" for row in series)
-        change = trend(current["value"], earlier[-1]["value"] if earlier else None)
+        change = trend(current["value"], earlier[0]["value"] if earlier else None)
         lines.append(f"| {metric_id} | {name} | {definition['type']} | {fmt(current['value'])} "
                      f"| {definition['unit']} | {word(current['status'])} | {change} | {daily} |")
         red_days = [row["date"] for row in series if row["status"] == "red"]

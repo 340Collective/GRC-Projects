@@ -162,6 +162,11 @@ class MetricsTests(unittest.TestCase):
             self.assertTrue(cells[3] and cells[5] and cells[6], row)
         self.assertIn("| M-03 | High risks past their review date | KRI | 2 | count | Red | up 1 |", pack)
         self.assertIn("| Amber | down 8.18 |", pack)
+        trends = {line.split("|")[1].strip(): line.split("|")[7].strip()
+                  for line in pack.splitlines() if line.startswith("| M-")}
+        self.assertEqual("down 10.00", trends["M-01"])
+        self.assertEqual("up 16.67", trends["M-02"])
+        self.assertEqual("flat", trends["M-08"])
         self.assertIn("- M-03 High risks past their review date: red on 2026-12-03.", pack)
         self.assertIn("Biggest change since the last review: to be written by the ISSO.", pack)
         self.assertIn("Top action needed: to be written by the ISSO.", pack)
