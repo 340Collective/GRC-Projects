@@ -1,0 +1,19 @@
+Control ID,Requirement,Type,Inputs,Crosswalk,Current Status,Owner,Action Needed
+5.15,Access to systems follows a written rule set and no resource is shared outside the account by mistake,Technical,IAM-BOUNDARY AA-EXTERNAL,SOC2=CC6.1 CC6.6; CSF=PR.AA-05; ASFF=CCF-IAC-01,Partial,ISSE,Create the free external access analyzer through a reviewed change and record its findings
+5.16,Every identity is created and removed through reviewed code,Technical and process,IAM-USERS-IN-CODE Q-5.16,SOC2=CC6.2; CSF=PR.AA-01; ASFF=CCF-IAC-07,Partial,ISSE,Move the one IAM user created outside a stack into the access model stack or remove it
+5.17,Passwords and access keys are strong and rotated,Technical,CR-KEY-AGE PW-POLICY,SOC2=CC6.1; CSF=PR.AA-01; ASFF=CCF-IAC-10,Partial,ISSE,Raise the minimum password length in the account password policy to 14
+5.18,Access rights are reviewed on a schedule and review actions are closed,Process,Q-5.18,SOC2=CC6.2; CSF=PR.AA-05; ASFF=CCF-IAC-17,Met,ISSO,
+5.19,Supplier security duties are recorded and supplier reports are reviewed,Process,Q-5.19,SOC2=CC3.3 CC9.1 CC9.2; CSF=GV.SC-04 GV.SC-06 GV.SC-07; ASFF=CCF-TPM-01,Met,Internal Auditor,
+5.23,Cloud use stays inside agreed guardrails for cost and region,Technical and process,BUDGET-ALERTS REGION-ONLY CONFIG-RECORDING Q-5.23,SOC2=CC9.2; CSF=GV.SC-05; ASFF=CCF-CLD-01,Partial,ISSM,Turn on the Config recorder and record the approved region decision
+5.24,An incident response plan names roles and escalation and approval points,Process,Q-5.24,SOC2=CC7.3 CC7.4; CSF=RS.MA-01; ASFF=CCF-IRO-04,Not Met,ISSO,Name the location of the approved incident response plan in the questionnaire answer
+5.26,The incident response plan has been exercised,Process,Q-5.26,SOC2=CC7.3 CC7.4; CSF=RS.MA-02; ASFF=CCF-IRO-02,Not Met,ISSO,Run a tabletop exercise of the incident response plan and keep the record
+8.2,Privileged access is limited and every admin maps to a program role,Technical,ROOT-MFA ROOT-NO-KEYS ADMIN-MAPPED,SOC2=CC6.1; CSF=PR.AA-05; ASFF=CCF-IAC-16,Partial,ISSM,Map the one administrator principal without a program role or remove its access
+8.5,Console sign-in uses multi-factor authentication,Technical,CONSOLE-MFA,SOC2=CC6.1; CSF=PR.AA-03; ASFF=CCF-IAC-06 CCF-SEA-17,Not Met,ISSE,Enable MFA for every console user
+8.8,Vulnerabilities in account workloads are scanned and owned,Technical,SH-INSPECTOR-LAMBDA,SOC2=CC7.1; CSF=ID.RA-01; ASFF=CCF-VPM-01,Not Met,ISSE,Provide a Security Hub or Inspector input for Lambda scanning within the cost cap
+8.9,Resource configuration is recorded and comes from tagged stacks,Technical,CONFIG-RECORDING RES-IN-STACKS,SOC2=CC7.1; CSF=PR.PS-01; ASFF=CCF-CFG-01,Partial,Automation Engineer,Turn on the Config recorder
+8.13,In scope data is backed up and a restore has been tested,Technical,BACKUP-PLAN RESTORE-TEST,SOC2=A1.2 CC7.5; CSF=PR.DS-11; ASFF=CCF-BCD-11 CCF-BCD-11.1,Partial,ISSO,Run and record one completed restore test
+8.15,Account activity is logged in every region with tamper checks,Technical,TRAIL-MULTI-REGION TRAIL-LOG-VALIDATION,SOC2=CC7.2; CSF=DE.AE-03 PR.PS-04; ASFF=CCF-MON-02 CCF-MON-03,Met,ISSE,
+8.16,Alarms and findings reach an owner,Technical,SH-FINDINGS-ROUTED,SOC2=CC7.2; CSF=DE.CM-01; ASFF=CCF-MON-01,Not Met,ISSE,Provide a Security Hub input with findings routed to an owner within the cost cap
+8.20,No network rule opens admin ports to the internet,Technical,SG-NO-ADMIN-OPEN,SOC2=CC6.1 CC6.6; CSF=PR.IR-01; ASFF=CCF-NET-01,Met,Automation Engineer,
+8.24,Stored data is encrypted and customer keys rotate,Technical,S3-ENCRYPTED KMS-ROTATION,SOC2=CC6.1 CC6.7; CSF=PR.DS-01; ASFF=CCF-CRY-05 CCF-CRY-09,Met,Automation Engineer,
+8.32,Every change to running infrastructure comes from reviewed code with a deploy tag,Technical,STACKS-IN-REPO DEPLOY-TAGS HAND-RESOURCES-RECORDED,SOC2=CC3.4 CC8.1; CSF=ID.RA-07; ASFF=CCF-CHG-02,Partial,ISSM,Add the missing deploy tag for the one running stack without one
