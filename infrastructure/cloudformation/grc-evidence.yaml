@@ -335,9 +335,14 @@ Resources:
                   if src in ("iam", "mfa") and users is None:
                       users = cred_report()
                   if src not in cache:
-                      cache[src] = {"iam": lambda: ev_iam(users), "mfa": lambda: ev_mfa(users),
-                                    "cloudtrail": ev_cloudtrail, "s3": ev_s3,
-                                    "securityhub": ev_securityhub, "config": ev_config}[src]()
+                      try:  # one unavailable source marks only its own controls ERROR
+                          cache[src] = {"iam": lambda: ev_iam(users), "mfa": lambda: ev_mfa(users),
+                                        "cloudtrail": ev_cloudtrail, "s3": ev_s3,
+                                        "securityhub": ev_securityhub, "config": ev_config}[src]()
+                      except Exception as e:
+                          code = getattr(e, "response", {}).get("Error", {}).get("Code", type(e).__name__)
+                          print(json.dumps({"source": src, "error": code}))
+                          cache[src] = ("ERROR", {"error": code})
                   status, data = cache[src]
                   doc = {"control_id": cid, "collected_at": ts, "run_id": run, "source": src,
                          "trigger": event.get("detail-type", "schedule"), "status": status, "data": data}
