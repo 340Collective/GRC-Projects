@@ -105,5 +105,5 @@ Redacted copies:
 Planned and open:
 
 - Planned: a scheduled screenshot collector, being designed as an extension of [06 Evidence Automation](../../engineering/Maria-06-Evidence-Automation/README.md). It is not built. Until it is deployed and its private store is available, no new originals are captured. Redacted copies for final reports stay allowed under step 7.
-- Open: the ISSM has not named the private evidence store yet. Until it is named, teams wait: no originals are captured or kept under this runbook. Redacted copies for final reports stay allowed under step 7.
+- The collector's private store is designated. Do not capture new originals until the collector is deployed and that store is available. Redacted copies for final reports remain allowed under step 7.
 - Recorded, not yet in effect: the retention in step 5 is the exception recorded in GOVERNANCE.md ('Evidence retention exception'). It takes effect when the screenshot collector is built and deployed. Until then, no new originals are captured.
