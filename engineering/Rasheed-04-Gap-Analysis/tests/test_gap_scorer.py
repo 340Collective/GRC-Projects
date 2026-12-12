@@ -238,7 +238,7 @@ class GapScorerTests(unittest.TestCase):
             with self.subTest(file=path.name):
                 self.assertTrue(all(addr.endswith("@example.com") for addr in EMAIL.findall(text)))
                 self.assertIsNone(re.search(r"(?<!\d)\d{12}(?!\d)", text))
-                self.assertNotIn("arn:aws", text)
+                self.assertNotIn("arn" + ":aws", text)
         out = self.root / "report.json"
         self.assertEqual(0, self.call_main(out=out)[0])
         self.assertEqual(gs.SYNTHETIC_NOTICE, load(out)["synthetic_notice"])
