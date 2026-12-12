@@ -46,7 +46,7 @@ Builder's offline checks, run on head d130165 (full output is in the pull reques
 
 The builder ran read-only AWS template validation on `d130165`; it exited 0. No stack was deployed. This report made no AWS call.
 
-Offline GR-05 dry run, with the `grc-project` key and no stack-level tags supplied (https://github.com/340Collective/GRC-Projects/pull/184#issuecomment-7539655213, on head 8a89445): 12 of the 15 templates fail, with 263 resources without the tag. Three pass: `grc-foundation.yaml`, `grc-guardrails.yaml` and `grc-uar-sim-base.yaml`. With the old `owner` key on `main`, 13 templates fail and 299 resources lack the tag. PR #278 (draft, head b0014bb) changes the tag key that the gate and the Config template enforce from `owner` to `grc-project`. No current stack carries the `owner` tag, so the 263 resources need the `grc-project` tag before their stacks deploy.
+Offline GR-05 dry run, with the `grc-project` key and no stack-level tags supplied (https://github.com/340Collective/GRC-Projects/pull/184#issuecomment-7539655213, on head 8a89445): 263 resources across 12 of the 15 templates were flagged without stack-level tags in the input. Three pass: `grc-foundation.yaml`, `grc-guardrails.yaml` and `grc-uar-sim-base.yaml`. With the old `owner` key on `main`, 13 templates fail and 299 resources lack the tag. PR #278 (draft, head b0014bb) changes the tag key that the gate and the Config template enforce from `owner` to `grc-project`. These are offline flags; the ISSO's decision on taggable resource types and rollout is pending on #184.
 
 Live metrics, to fill after deploy:
 
