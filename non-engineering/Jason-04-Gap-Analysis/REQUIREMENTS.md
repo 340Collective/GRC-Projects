@@ -1,10 +1,10 @@
 # Project 04: Gap Analysis Requirements
 
 **Organization:** 340 Collective
-**Document status:** Draft version 0.1c. Submitted for requirements acceptance; not accepted
+**Document status:** Draft version 0.1c. Version 0.1a was accepted by the ISSM on 7 December 2026 (#75); 0.1b and 0.1c are submitted for the ISSM to confirm the acceptance carries over
 **Prepared by:** Internal Auditor (lead for 04)
 **Engineering partner:** ISSE (monthly scoring run only)
-**Requirements acceptance:** ISSM, at kickoff; not yet recorded
+**Requirements acceptance:** ISSM. v0.1a accepted at kickoff, 7 December 2026, with answers to open questions 1, 2 and 2a (#75)
 **Date:** 29 November 2026; v0.1a 6 December 2026; v0.1b 7 December 2026; v0.1c 30 December 2026
 **Repository location:** `non-engineering/Jason-04-Gap-Analysis/REQUIREMENTS.md`
 **Jira:** GRC-5 (epic)
@@ -108,6 +108,7 @@ The matrix is committed to this folder as a CSV so the scoring run can load it a
 3. **Evidence source:** technical controls use the Config rule or Security Hub control result on the run date. Process controls use the questionnaire answer, which must name its evidence. An answer without named evidence scores Not Met. A Partly answer with named evidence counts as half a pass, so a process control with one Partly answer scores Partial.
 4. **Traceability:** every score records the input IDs and results that produced it.
 5. **Assessor override:** I may change a score only with a written reason stored with that control's result. Overrides are listed in the gap report.
+6. **Empty populations:** a technical control whose source was read and returned no items to check (for example no customer managed keys, or no console users) scores Met, and the gap report labels it "Met, no population" so it is not read as a tested pass. A source that is unavailable or unreadable never scores Met.
 
 ## 7. Questionnaire
 
@@ -157,17 +158,17 @@ Because I lead 04 and also assess, my phase assessment of 04 is marked partner a
 
 ## 11. Open questions
 
-| # | For | Question |
-| --- | --- | --- |
-| 1 | The ISSM | Confirm Google Workspace and Stripe are excluded (GRC-115, GRC-116). |
-| 2 | The ISSM | Security Hub and GuardDuty are not enabled (checked 29 November). Should 8.8 and 8.16 be scored as input unavailable, or should Security Hub be re-enabled within the cap? |
-| 2a | The ISSM | May a free external access analyzer be created for 5.15? |
-| 3 | The ISSE | Can the scoring run load the matrix from CSV in this folder, or do you need another format? |
-| 4 | The ISSE | No Config rules exist (22 November). Which technical controls will you score by direct service reads, and which would need a rule (with cost)? |
+| # | For | Question | Answer |
+| --- | --- | --- | --- |
+| 1 | The ISSM | Confirm Google Workspace and Stripe are excluded (GRC-115, GRC-116). | Excluded. ISSM, 7 December 2026 (#75) |
+| 2 | The ISSM | Security Hub and GuardDuty are not enabled (checked 29 November). Should 8.8 and 8.16 be scored as input unavailable, or should Security Hub be re-enabled within the cap? | Scored from Security Hub once it is enabled for 01 (decision on #63); until then, input unavailable. ISSM, 7 December 2026 (#75) |
+| 2a | The ISSM | May a free external access analyzer be created for 5.15? | Yes, as a reviewed change; not yet made. ISSM, 7 December 2026 (#75) |
+| 3 | The ISSE | Can the scoring run load the matrix from CSV in this folder, or do you need another format? | CSV works; control IDs stay text, with input IDs and the section 5 crosswalk. ISSE (#75). Layout agreed on #292 (P1) |
+| 4 | The ISSE | No Config rules exist (22 November). Which technical controls will you score by direct service reads, and which would need a rule (with cost)? | No new Config rule for the first pass. Direct reads: IAM for 5.17, 8.2 and 8.5; CloudTrail for 8.15; security groups for 8.20; S3 and KMS for 8.24. Inventory against approved templates and change records for 5.16, 5.23, 8.9 and 8.32. A backup plan alone does not pass 8.13. 5.15 analyzer input and 8.8 and 8.16 Security Hub inputs stay unavailable until available. Any paid rule needs a cost check. ISSE (#75) |
 
 ## 12. Handling
 
-This repository is private, but the program's data rules still apply: no account IDs, ARNs, real resource names, personal emails, credentials, client data or raw evidence. Evidence stays in AWS or in a restricted location; the repository holds sanitized results only.
+Whatever the repository's visibility, the program's data rules apply: no account IDs, ARNs, real resource names, personal emails, credentials, client data or raw evidence. Evidence stays in AWS or in a restricted location; the repository holds sanitized results only.
 
 ## 13. Change log
 
@@ -176,4 +177,4 @@ This repository is private, but the program's data rules still apply: no account
 | 0.1 | 29 Nov 2026 | First draft for acceptance: 18 controls (ISO 8.8 added), evidence access checked |
 | 0.1a | 6 Dec 2026 | Engineering partner named by first name and role; repository visibility corrected to private (#228); one version label and role labels in body text (#240). No change to scope, controls or scoring |
 | 0.1b | 7 Dec 2026 | Header lines name roles, not people; 0.1a date reconciled; folder reference replaced with project number (#228). No change to scope, controls or scoring |
-| 0.1c | 30 Dec 2026 | Partner answers to the builder's questions on #292: 5.17 thresholds stated (90 days, 14 characters) in section 4; scoring of Partly answers with named evidence stated in section 6 rule 3. No change to scope or controls |
+| 0.1c | 30 Dec 2026 | Partner answers to the builder's questions on #292: 5.17 thresholds stated (90 days, 14 characters) in section 4; scoring of Partly answers with named evidence stated in section 6 rule 3; empty populations added as section 6 rule 6. Header records the ISSM's v0.1a acceptance (#75). Section 12 visibility wording made neutral. Section 11 records the answers given on #75. No change to scope or controls |
