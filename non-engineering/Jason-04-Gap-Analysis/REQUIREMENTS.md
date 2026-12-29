@@ -1,11 +1,11 @@
 # Project 04: Gap Analysis Requirements
 
 **Organization:** 340 Collective
-**Document status:** Draft version 0.1b. Submitted for requirements acceptance; not accepted
+**Document status:** Draft version 0.1c. Submitted for requirements acceptance; not accepted
 **Prepared by:** Internal Auditor (lead for 04)
 **Engineering partner:** ISSE (monthly scoring run only)
 **Requirements acceptance:** ISSM, at kickoff; not yet recorded
-**Date:** 29 November 2026; v0.1a 6 December 2026; v0.1b 7 December 2026
+**Date:** 29 November 2026; v0.1a 6 December 2026; v0.1b 7 December 2026; v0.1c 30 December 2026
 **Repository location:** `non-engineering/Jason-04-Gap-Analysis/REQUIREMENTS.md`
 **Jira:** GRC-5 (epic)
 
@@ -51,7 +51,7 @@ The 04 LAB-STEPS list Stripe, Google Workspace and GitHub as in scope. The ISSM 
 | --- | --- | --- | --- |
 | 5.15 | Access control | Technical | IAM policies and permissions boundary in the access model stack; IAM Access Analyzer external access findings |
 | 5.16 | Identity management | Technical and process | IAM users and groups are created only by CloudFormation stacks in this repository; no user outside code |
-| 5.17 | Authentication information | Technical | IAM credential report: active access keys, key age, password policy |
+| 5.17 | Authentication information | Technical | IAM credential report: active access keys, key age, password policy. An active access key older than 90 days fails; the password policy fails if its minimum length is below 14 characters (CIS AWS Foundations values) |
 | 5.18 | Access rights | Process | Evidence that an access review ran and its actions were closed (link to 08 results) |
 | 5.19 | Information security in supplier relationships | Process | AWS shared responsibility recorded; AWS compliance reports reviewed |
 | 5.23 | Information security for use of cloud services | Technical and process | Account guardrails: budget and alerts in place; resources only in the approved region (us-east-1, pending ISSM confirmation); Config recording on |
@@ -105,7 +105,7 @@ The matrix is committed to this folder as a CSV so the scoring run can load it a
    - **Partial:** at least one mapped input passes and at least one fails.
    - **Not Met:** no mapped input passes, or no evidence exists. The scoring run calls this "gap".
 2. **Points:** Met = 2, Partial = 1, Not Met = 0. The overall score is total points divided by 36 (18 controls times 2), as a percentage.
-3. **Evidence source:** technical controls use the Config rule or Security Hub control result on the run date. Process controls use the questionnaire answer, which must name its evidence. An answer without named evidence scores Not Met.
+3. **Evidence source:** technical controls use the Config rule or Security Hub control result on the run date. Process controls use the questionnaire answer, which must name its evidence. An answer without named evidence scores Not Met. A Partly answer with named evidence counts as half a pass, so a process control with one Partly answer scores Partial.
 4. **Traceability:** every score records the input IDs and results that produced it.
 5. **Assessor override:** I may change a score only with a written reason stored with that control's result. Overrides are listed in the gap report.
 
@@ -176,3 +176,4 @@ This repository is private, but the program's data rules still apply: no account
 | 0.1 | 29 Nov 2026 | First draft for acceptance: 18 controls (ISO 8.8 added), evidence access checked |
 | 0.1a | 6 Dec 2026 | Engineering partner named by first name and role; repository visibility corrected to private (#228); one version label and role labels in body text (#240). No change to scope, controls or scoring |
 | 0.1b | 7 Dec 2026 | Header lines name roles, not people; 0.1a date reconciled; folder reference replaced with project number (#228). No change to scope, controls or scoring |
+| 0.1c | 30 Dec 2026 | Partner answers to the builder's questions on #292: 5.17 thresholds stated (90 days, 14 characters) in section 4; scoring of Partly answers with named evidence stated in section 6 rule 3. No change to scope or controls |
